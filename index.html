@@ -1,4 +1,985 @@
 <!DOCTYPE html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flesh and Blood klubliga</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12201a;color:#f3e2ae;font:600 22px system-ui,sans-serif;text-align:center}small{display:block;color:#9aa39b;font-weight:400;font-size:15px;margin-top:8px}</style></head>
-<body><div>Flesh and Blood klubliga<small>Siden er på vej.</small></div></body></html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flesh and Blood klubliga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12201a;--panel:#1b2e24;--line:#3c5443;--ink:#eee5cd;--mut:#b3ad92;--gink:#22190b;--bar:#0b140f;--bar2:#1f3328;--g1:#f3e2ae;--g2:#c9a45a;--g3:#93702f;--red:#e0675a;--ok:#9fd38a;--moss:#4e6b3a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(60% 40% at 50% 0%,#2d4a35 0,transparent 70%),radial-gradient(40% 30% at 0% 35%,#203a2a 0,transparent 70%),radial-gradient(40% 30% at 100% 65%,#26392b 0,transparent 70%),var(--bg)}
+h1,h2{font-family:Montserrat,system-ui,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.05;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(30px,4.4vw,46px);text-align:center}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{font:600 15px Oswald,sans-serif;text-transform:uppercase;text-align:center;color:var(--mut);margin-top:6px}
+.gold{background:linear-gradient(180deg,var(--g1),var(--g2) 60%,var(--g3));color:var(--gink)}
+.tab{display:inline-block;font:700 18px Oswald,sans-serif;text-transform:uppercase;padding:4px 14px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+button,input,select{font:inherit;font-size:16px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:#0f1a14;color:var(--ink)}
+button{min-height:44px;padding:8px 20px;border:0;border-radius:3px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);font:600 17px Oswald,sans-serif;text-transform:uppercase;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+.small{font-size:14px;color:var(--mut)}
+.msg{min-height:22px;font-size:15px;margin-top:8px}
+.dia{flex:none;width:46px;height:46px;transform:rotate(45deg);border:3px solid var(--g2);display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.25);background:var(--c,#7a1f22)}
+.dia span{transform:rotate(-45deg);font:700 15px Oswald,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.dia{overflow:hidden}
+.dia{position:relative}
+.dia.pic .ph{position:absolute;inset:-22%;transform:rotate(-45deg);background-repeat:no-repeat;background-color:var(--c)}
+.dia.pic .ph img{position:absolute;left:50%;top:50%;max-width:none;height:auto;display:block;pointer-events:none}
+.land{display:flex;gap:12px;align-items:center}.land select{flex:1}#fFlag .flag{width:44px;height:auto;display:block}
+.flag{display:block;width:34px;height:auto;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.35)}
+.row .fl{grid-column:4;grid-row:1;align-self:stretch;display:flex;align-items:center;padding:0 14px;background:var(--bar)}
+.row.out .fl{background:#2a3a30}
+.qr .rk{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:4px;line-height:1}
+.qr .rk .flag{width:24px}
+.champ .flag,.pm .flag{display:inline-block;width:26px;vertical-align:middle;margin-left:8px;position:relative;top:-2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.tbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px}
+.tbar a{color:#22190b;text-decoration:none;padding:6px 12px;border:1px solid rgba(34,25,11,.5);min-height:36px;display:inline-flex;align-items:center}
+.tbar a[aria-current=true]{background:#22190b;color:#f3e2ae}
+</style>
+
+<style>
+header{position:relative;overflow:hidden;border-bottom:4px solid var(--g2);background:linear-gradient(90deg,rgba(8,14,11,.95) 0%,rgba(8,14,11,.86) 34%,rgba(8,14,11,.35) 58%,rgba(8,14,11,0) 75%),linear-gradient(0deg,rgba(8,14,11,.9) 0%,rgba(8,14,11,0) 35%),url(art/header.webp) right 30%/cover no-repeat #0b140f;min-height:min(620px,85vh);display:flex;align-items:flex-end}
+header .orn{display:none}
+
+header h1,header p,header h1 small{text-shadow:0 2px 8px rgba(0,0,0,.7)}
+@media(max-width:760px){header{background:linear-gradient(0deg,rgba(8,14,11,.97) 0%,rgba(8,14,11,.88) 50%,rgba(8,14,11,.2) 100%),url(art/header.webp) 72% 20%/cover no-repeat #0b140f}}
+header .orn{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}
+.top{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+header h1{font-size:clamp(40px,6.4vw,74px);text-align:left}
+header h1 small{display:block;font:700 clamp(16px,2vw,21px) Oswald,sans-serif;color:var(--mut);letter-spacing:.04em;margin-bottom:8px}
+header p{max-width:58ch;margin:14px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+nav a{font:600 16px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;color:var(--g1);background:var(--bar);border:1px solid var(--line);padding:9px 14px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--bar2)}
+.badge{justify-self:end;display:grid;place-items:center;text-align:center;width:150px;aspect-ratio:1;border:3px solid var(--g2);transform:rotate(45deg);background:radial-gradient(circle,#2a4733,#0f1a14);box-shadow:0 0 0 6px var(--bar),0 0 0 8px var(--g3)}
+.badge div{transform:rotate(-45deg);font:700 15px/1.15 Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
+.badge b{display:block;font:900 30px/1 Montserrat,sans-serif;color:var(--g2)}
+.stats{display:grid;gap:8px}
+.st{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:64px;box-shadow:0 3px 6px rgba(60,40,10,.18)}
+.st b{display:grid;place-items:center;font:700 30px Oswald,sans-serif}
+.st span{background:var(--bar);color:var(--ink);display:flex;align-items:center;padding:6px 18px;font:500 18px Oswald,sans-serif;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+</style>
+<style>
+header>.wrap.top{display:block;width:100%}
+header .top>div:first-child{max-width:700px}
+header .stats{display:flex;align-items:stretch;margin-top:40px;background:rgba(8,14,11,.78);border-block:2px solid var(--g2);width:fit-content;max-width:100%;flex-wrap:wrap;backdrop-filter:blur(2px)}
+header .st{display:flex;flex-direction:column;justify-content:center;padding:14px 30px;min-height:0;box-shadow:none}
+header .st+.st{border-left:1px solid rgba(201,164,90,.35)}
+header .st b{background:none!important;color:var(--g1);font:700 46px/1 Oswald,sans-serif;display:block;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+header .st span{background:none;clip-path:none;padding:4px 0 0;font:500 14px Oswald,sans-serif;color:var(--ink);opacity:.85}
+header .badge{width:64px;margin:22px 30px 22px 28px;align-self:center;justify-self:auto;box-shadow:0 0 0 4px var(--bar),0 0 0 6px var(--g3)}
+header .badge b{font-size:17px}header .badge div{font-size:10px}
+@media(max-width:600px){header{padding-top:260px!important;background-position:68% 0!important;background-size:auto 520px!important}header .stats{width:100%;flex-wrap:nowrap}header .st{padding:12px 12px;flex:1}header .st b{font-size:32px}header .st span{font-size:12px}header .badge{display:none}}
+</style>
+<style>
+.live{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;padding:7px 14px;background:rgba(8,14,11,.75);border:1px solid var(--g3);font:600 15px Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(159,211,138,.7);animation:pulse 1.8s infinite}
+.live.fin i{background:var(--g1)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(159,211,138,.6)}70%{box-shadow:0 0 0 10px rgba(159,211,138,0)}100%{box-shadow:0 0 0 0 rgba(159,211,138,0)}}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:24px}
+.cta{display:inline-flex;align-items:center;min-height:50px;padding:10px 24px;font:700 18px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.cta.alt{background:rgba(8,14,11,.7);color:var(--g1);border:2px solid var(--g2)}
+.cta:hover{filter:brightness(1.08)}
+.lnk{color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+</style>
+<header class="band">
+ <svg class="orn" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#b88a3c" stroke-width="2">
+   <path d="M600 520 V170 A170 170 0 0 1 940 170 V520"/>
+   <path d="M630 520 V180 A140 140 0 0 1 910 180 V520"/>
+   <path d="M770 40 V520"/>
+   <circle cx="770" cy="250" r="110"/><circle cx="770" cy="250" r="70"/>
+   <path d="M60 480 C160 380 120 300 220 260 S340 140 300 60"/><path d="M1140 480 C1060 400 1100 320 1010 280 S900 160 950 60"/>
+   <path d="M210 270 c30 -40 80 -30 90 10 M250 150 c-40 -10 -60 40 -20 60 M1020 290 c-30 -40 -80 -30 -90 10 M990 170 c40 -10 60 40 20 60"/>
+  </g>
+ </svg>
+ <div class="wrap top">
+  <div>
+   <div class="live" id="live"></div>
+   <h1><small>Flesh and Blood · tirsdage i klubben</small>Klubliga</h1>
+   <p id="intro">Hver tirsdag spiller vi i klubben. Finaleaften er den første tirsdag hver måned, hvor de otte bedste spiller Top 8 om præmiepuljen. De andre tirsdage er play-in, hvor du samler point: sejr giver 2 og uafgjort 1.</p>
+   <div class="ctas"><a class="cta" href="#stilling">Se stillingen</a><a class="cta alt" href="#top8">Se Top 8</a><a class="lnk" href="#ny">Ny i ligaen? Regler og tilmelding →</a></div>
+  </div>
+  <div class="stats">
+   <div class="badge" aria-hidden="true"><div>Klubliga<b id="bMon">Jan</b>Tirsdag</div></div>
+   <div class="st"><b class="gold" id="sPlayers">0</b><span>Tilmeldte spillere</span></div>
+   <div class="st"><b class="gold" id="sPool">0</b><span>Boosters i puljen</span></div>
+   <div class="st"><b class="gold" id="sGames">0</b><span>Kampe spillet</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:20;display:flex;justify-content:center;gap:0;background:rgba(8,14,11,.92);border-bottom:2px solid var(--g3);backdrop-filter:blur(4px)}
+.tabs button{background:none!important;color:var(--mut);border:0;border-bottom:4px solid transparent;border-radius:0;min-height:58px;padding:8px 34px;font:700 20px Oswald,sans-serif;text-transform:uppercase;box-shadow:none}
+.tabs button[aria-selected=true]{color:var(--g1);border-bottom-color:var(--g1)}
+.tabs button:hover{color:var(--ink)}
+.tabs small{display:block;font:500 11px Oswald,sans-serif;color:var(--mut);letter-spacing:.03em}
+.pane[hidden]{display:none}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end;margin:26px auto 10px;max-width:900px}
+.pc{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;padding:26px 14px 18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.25)),var(--panel);border:1px solid var(--line);border-top:4px solid var(--m);cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.pc:focus-visible{outline:3px solid var(--g1);outline-offset:3px}
+.pc.p1{--m:#e9c46a;padding-top:34px;padding-bottom:26px;transform:translateY(-14px)}
+.pc.p2{--m:#c9ced6}.pc.p3{--m:#c98a4b}
+.pc .pr{font:700 34px/1 Oswald,sans-serif;color:var(--m);display:flex;align-items:flex-start}
+.pc .pr small{font-size:15px;margin:3px 0 0 1px;text-transform:uppercase}
+.pc .dia{width:104px;height:104px;margin:22px 0 20px;border-width:4px;border-color:var(--m)}
+.pc.p1 .dia{width:130px;height:130px}
+.pc .dia span{font-size:28px}
+.pc b{font:700 22px/1.1 Oswald,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.pc b .flag{width:22px}
+.pc i{font:500 13px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--mut)}
+.pc .ps{display:flex;gap:16px;margin-top:6px;font:700 18px Oswald,sans-serif}
+.pc .ps span{color:var(--g1)}
+.pc.on{border-color:var(--g2)}
+.podrop{max-width:900px;margin:0 auto 14px}
+.podrop .drop{display:block;margin:0 0 10px}
+.podrop h4{margin:12px 0 0;font:600 15px Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
+@media(max-width:600px){.pod{gap:8px}.pc{padding:18px 6px 12px}.pc .dia{width:64px;height:64px;margin:14px 0 12px}.pc.p1 .dia{width:80px;height:80px}.pc b{font-size:15px}.pc .pr{font-size:24px}.pc .ps{font-size:14px;gap:8px}.tabs button{padding:8px 18px;font-size:17px}}
+</style>
+<style>
+.nm .fm{display:none}
+@media(max-width:600px){
+.row{grid-template-columns:44px 30px minmax(0,1fr) auto auto}
+.row .rk{font-size:20px}
+.row .dia{width:40px;height:40px;margin-left:-6px}
+.row .nm{padding:4px 8px 4px 26px}
+.row .fl{display:none}
+.nm .fm{display:inline-block;vertical-align:middle;margin-left:6px}
+.nm .fm .flag{width:18px;display:block}
+.rcd{grid-column:4;min-width:56px;padding:2px 6px}
+.rcd b{font-size:18px}
+.row .sc{grid-column:5;min-width:52px;padding:2px 6px}
+.row .sc b{font-size:22px}
+.row .sc span{font-size:10px}
+}
+</style>
+<style>
+.list .row{cursor:pointer}
+.list .row:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.chev{display:inline-block;margin-left:8px;font-size:15px;color:var(--g2);transition:transform .15s}
+.pl.open .chev{transform:rotate(180deg)}
+.drop{display:none;margin:0 0 6px 60px;background:#0f1a14;border:1px solid var(--line);border-top:0;border-left:3px solid var(--g2);padding:6px 14px 10px}
+.pl.open .drop{display:block}
+.pl.open .row{filter:none}
+.ml2{list-style:none;margin:0;padding:0}
+.ml2 li{display:grid;grid-template-columns:70px 84px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;border-top:1px solid #1c2c22}
+.ml2 li:first-child{border-top:0}
+.ml2 li.nf{border-top-color:var(--line)}
+.ml2 .dt{font:600 15px Oswald,sans-serif;text-transform:uppercase;color:var(--mut)}
+.ml2 .rs{font:700 15px Oswald,sans-serif;text-transform:uppercase}
+.ml2 .rs.w{color:var(--ok)}.ml2 .rs.d{color:var(--g1)}.ml2 .rs.l{color:var(--red)}
+.ml2 .op{display:flex;align-items:center;gap:14px;min-width:0}
+.ml2 .op .dia{width:30px;height:30px;border-width:2px;flex:none;margin-left:6px}
+.ml2 .op .dia span{font-size:11px}
+.ml2 .op b{display:block;font:600 16px/1.1 Oswald,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml2 .op i{display:block;font:500 12px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--mut)}
+.ml2 .op>span{min-width:0}
+.ml2 .pt{font:700 16px Oswald,sans-serif;color:var(--ink)}
+.ml2 .nc{font:500 12px Oswald,sans-serif;text-transform:uppercase;color:var(--mut)}
+.none{margin:8px 0;color:var(--mut)}
+@media(max-width:600px){.drop{margin-left:0}.ml2 li{grid-template-columns:52px 62px minmax(0,1fr) auto;gap:8px}.ml2 .dt,.ml2 .rs{font-size:13px}}
+</style>
+<style>
+.months{align-items:flex-start!important}
+.months button.ms{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;min-height:0;padding:0 18px;margin:0;line-height:1;background:color-mix(in srgb,var(--sc) 14%,#0b140f);border:2px solid color-mix(in srgb,var(--sc) 60%,transparent);color:var(--ink);font:600 16px Oswald,sans-serif;text-transform:uppercase}
+.months button.ms::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sc);flex:none}
+.months button.ms.live::before,.months button.ms.fin::before{animation:pulse2 1.6s infinite}
+.months button.ms.done{--sc:#9aa39b}.months button.ms.live{--sc:#9fd38a}.months button.ms.fin{--sc:#f3e2ae}.months button.ms.soon{--sc:#8fb3c9;border-style:dashed}
+.months button.ms[aria-pressed=true]{background:var(--sc);border-color:var(--sc);color:#0b140f}
+.months button.ms[aria-pressed=true]::before{background:#0b140f}
+.mleg{flex-basis:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font:500 13px Oswald,sans-serif;text-transform:uppercase;color:var(--mut)}
+.mleg span{display:inline-flex;align-items:center;gap:6px}.mleg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chs{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;margin:4px 8px 4px 0;font:600 14px Oswald,sans-serif;text-transform:uppercase;border:1px solid currentColor;vertical-align:middle}
+.chs.live{color:var(--ok);background:rgba(159,211,138,.08)}
+.chs.fin{color:var(--g1);background:rgba(243,226,174,.08)}
+.chs.done{color:var(--mut);background:rgba(255,255,255,.03)}
+.chs.soon{color:#8fb3c9;border-style:dashed}
+.chs i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse2 1.6s infinite}
+.chs b{font-size:13px}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.35}}
+.sub .rd{display:inline-block;vertical-align:middle}
+.pm .tab::after{content:" ✓"}
+</style>
+<style>
+.stb{display:flex;align-items:center;gap:18px;max-width:900px;margin:18px auto 6px;padding:14px 22px;text-align:left;border:1px solid var(--line);border-left:6px solid var(--c);background:linear-gradient(90deg,var(--bgc),rgba(0,0,0,0) 85%),#0f1a14;color:var(--ink)}
+.stb .ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--c);color:#0b140f;font:700 24px/1 Oswald,sans-serif}
+.stb .tx{display:grid;gap:2px}
+.stb b{font:700 clamp(22px,3vw,30px)/1.05 Oswald,sans-serif;text-transform:uppercase;color:var(--c)}
+.stb .tx span{font:500 15px Oswald,sans-serif;text-transform:uppercase;color:var(--ink);opacity:.85}
+.stb.done{--c:#c9a45a;--bgc:rgba(201,164,90,.18)}
+.stb.live{--c:#9fd38a;--bgc:rgba(159,211,138,.16)}
+.stb.fin{--c:#f3e2ae;--bgc:rgba(243,226,174,.16)}
+.stb.soon{--c:#8fb3c9;--bgc:rgba(143,179,201,.14);border-style:dashed}
+.stb.live .ic,.stb.fin .ic{animation:pulse2 1.6s infinite;font-size:18px}
+.stb.go{cursor:pointer;transition:filter .15s}
+.stb .tx .sm{font:500 13px Oswald,sans-serif!important;color:var(--mut)!important;opacity:1!important;margin-top:2px}
+#top8 .stb{max-width:900px;margin:18px auto 6px}
+.stb.go:hover{filter:brightness(1.12)}
+.stb.go:focus-visible{outline:3px solid var(--g1);outline-offset:3px}
+.stb .nx{margin-left:auto;white-space:nowrap;display:grid;justify-items:end;font:700 18px/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--ink);text-align:right;padding-left:16px;border-left:1px solid var(--line)}
+.stb .nx small{font:500 12px Oswald,sans-serif;color:var(--mut)}
+.stb .nx em{font-style:normal;color:var(--c);font-size:22px}
+@media(max-width:600px){.stb{flex-wrap:wrap}.stb .nx{margin-left:0;width:100%;border-left:0;border-top:1px solid var(--line);padding:8px 0 0;justify-items:start;grid-auto-flow:column;justify-content:space-between;align-items:center}}
+@media(max-width:600px){.stb{padding:12px 14px;gap:12px}.stb .ic{width:38px;height:38px;font-size:19px}.stb .tx span{font-size:13px}}
+</style>
+<style>
+.stb{gap:16px!important;padding:12px 18px!important;border:1px solid color-mix(in srgb,var(--c) 30%,transparent)!important;border-left:3px solid var(--c)!important;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 70%),rgba(8,14,11,.6)!important;margin:16px auto 8px!important}
+.stb .ic{width:auto!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--c)!important;font:700 16px/1 Oswald,sans-serif!important;animation:none!important}
+.stb.live .ic,.stb.fin .ic{width:9px!important;height:9px!important;border-radius:50%!important;background:var(--c)!important;font-size:0!important;box-shadow:0 0 0 0 var(--c);animation:ring 1.8s infinite!important}
+.stb.soon .ic{width:9px!important;height:9px!important;border-radius:50%!important;border:2px solid var(--c);font-size:0!important;box-sizing:border-box}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.stb .tx{display:flex!important;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:2px}
+.stb .tx b{font:600 16px/1.2 Oswald,sans-serif!important;letter-spacing:.12em;color:var(--c)!important}
+.stb .tx span{font:400 15px/1.3 "Source Sans 3",sans-serif!important;text-transform:none!important;color:var(--ink)!important;opacity:.85}
+.stb .tx .sm{flex-basis:100%;font:400 13px "Source Sans 3",sans-serif!important;color:var(--mut)!important}
+.stb .nx{font:600 15px/1.2 Oswald,sans-serif!important;letter-spacing:.04em}
+.stb .nx small{font:400 11px Oswald,sans-serif!important;letter-spacing:.08em}
+.stb .nx em{font-size:17px!important}
+@media(max-width:600px){.stb{padding:10px 12px!important}.stb .tx span{font-size:14px!important}}
+</style>
+<style>#round,#t8sub{display:none!important}</style>
+<style>
+.joinnext{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;margin-top:24px;max-width:1000px;margin-inline:auto}
+.joinnext h3{font:700 clamp(24px,3vw,32px)/1.1 Oswald,sans-serif;text-transform:uppercase;margin:12px 0 10px}
+.joinnext p{margin:0 0 10px;color:var(--ink);opacity:.9}
+.joinnext #tilmeld{margin-top:14px}
+.jl{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.jl b{font:600 15px Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}.jl>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}.jl span{display:flex;align-items:center;gap:14px;padding:8px 12px 8px 14px;background:var(--bar);border:1px solid var(--line)}.jl span .dia{width:36px;height:36px;border-width:2px;flex:none}.jl em{font-style:normal;display:grid;min-width:0}.jl em b{display:flex;align-items:center;gap:6px;font:600 16px Oswald,sans-serif;text-transform:uppercase;color:var(--ink)}.jl em i{font:500 12px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jl .flag{width:18px}
+@media(max-width:760px){.joinnext{grid-template-columns:1fr}}
+</style>
+<section class="band" id="stilling">
+ <div class="wrap">
+  <h2>Stilling</h2>
+  <div class="months" id="months"></div>
+  <div class="sub" id="round">Før første spilleaften</div>
+  <div id="status" class="small" style="text-align:center;margin-top:8px">Henter ligaen…</div>
+  <div id="podium"></div>
+  <div id="tableWrap"></div>
+  <p class="small" style="text-align:center;margin-top:14px">Tryk på en spiller for at se hans kampe. Tallene før pointene er sejre, uafgjort og tab.</p>
+ </div>
+</section>
+
+<style>
+#top8{background:radial-gradient(70% 60% at 50% 40%,#22392b,#0e1913);border-block:4px solid var(--g2)}
+.br{display:grid;grid-template-columns:minmax(0,1.3fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:20px 28px;margin-top:24px;align-items:center}
+.col{display:grid;gap:10px}
+.col>.tab{justify-self:start}
+.qf{display:grid;gap:6px;margin-bottom:10px}
+.qr{display:grid;grid-template-columns:54px minmax(0,1fr) 46px;align-items:center;min-height:58px;filter:drop-shadow(0 3px 4px rgba(60,40,10,.2))}
+.qr .rk{align-self:stretch;display:grid;place-items:center;font:700 22px Oswald,sans-serif}
+.qr .nm{align-self:stretch;background:var(--bar);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:4px 30px 4px 12px}
+.qr .nm b{font:600 18px/1.1 Oswald,sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qr .nm i{font:500 12px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:#e3cf9e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qr .dia{margin-left:-26px;width:50px;height:50px}
+.qr .dia span{font-size:13px}
+.slot{display:grid;grid-template-columns:44px minmax(0,1fr);height:56px;filter:drop-shadow(0 3px 4px rgba(60,40,10,.2))}
+.slot i{background:linear-gradient(180deg,var(--g1),var(--g2))}
+.slot b{background:var(--bar);clip-path:polygon(0 0,100% 0,calc(100% - 24px) 50%,100% 100%,0 100%)}
+.pair{display:grid;gap:6px}
+button.qr{background:none;padding:0;border:0;width:100%;text-align:left;color:inherit;font:inherit;text-transform:none;border-radius:0;cursor:pointer}
+button.qr:disabled{opacity:1;cursor:default}
+button.qr.lose,button.qr.lose:disabled{opacity:.4}
+.qr.win .nm{box-shadow:inset 4px 0 0 var(--g1)}
+.qr.tbd .nm b{color:var(--mut)}
+#sfs .qf:first-child{margin-bottom:clamp(20px,6vw,90px)}
+.champ{margin-top:24px;display:flex;align-items:center;gap:18px;padding:14px 22px;max-width:700px;font:700 clamp(20px,3vw,28px)/1.1 Oswald,sans-serif;text-transform:uppercase}
+.champ small{display:block;font:600 14px Oswald,sans-serif;color:#4a3a1c}
+.spacer{height:clamp(20px,6vw,90px)}
+.arw{display:grid;align-self:stretch;align-content:space-around;padding-top:44px;justify-items:center;color:var(--g3);font:700 34px Oswald,sans-serif;opacity:.8}
+.prizes{display:grid;gap:8px;margin-top:14px;max-width:700px}
+.pr{display:grid;grid-template-columns:120px minmax(0,1fr) 84px;align-items:center;min-height:46px}
+.pr span{align-self:stretch;display:flex;align-items:center;padding-left:12px;font:600 16px Oswald,sans-serif;text-transform:uppercase}
+.pr div{align-self:stretch;background:var(--bar);display:flex;align-items:center;padding:0 12px}
+.pr div i{display:block;height:12px;background:linear-gradient(90deg,var(--g2),var(--g1))}
+.pr em{align-self:stretch;background:var(--bar);color:var(--ink);font:700 18px Oswald,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:flex-end;padding-right:12px}
+@media(max-width:860px){.br{grid-template-columns:1fr}.spacer,.arw{display:none}}
+</style>
+<style>
+.qr{grid-template-columns:66px minmax(0,1fr) 58px;min-height:74px}
+.qr .rk{gap:7px;font-size:24px}
+.qr .nm{padding:6px 50px 6px 14px}
+.br{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr)!important;column-gap:16px!important}
+.qr .nm b{font-size:20px}
+.qr .nm i{font-size:13px}
+.qr .dia{width:60px;height:60px;margin-left:-30px}
+.qr .dia span{font-size:16px}
+.qf{gap:8px;margin-bottom:16px}
+.qr .rk .sn{display:flex;align-items:flex-start;font:700 30px/1 Oswald,sans-serif}
+.qr .rk .sn small{font:700 14px/1 Oswald,sans-serif;text-transform:uppercase;margin:2px 0 0 1px}
+.qr .rk .flag{width:30px}
+.qr .nm i{color:#efe6cf}
+.slot{grid-template-columns:66px minmax(0,1fr)!important;height:74px!important}
+.slot b{clip-path:polygon(0 0,100% 0,calc(100% - 30px) 50%,100% 100%,0 100%)!important}
+.qf{gap:6px}
+#qfs .qf{margin-bottom:22px}
+@media(max-width:480px){.qr{grid-template-columns:58px minmax(0,1fr) 50px;min-height:66px}.qr .rk .flag{width:28px}.qr .dia{width:52px;height:52px;margin-left:-28px}}
+</style>
+<style>.t8note{max-width:760px;margin:20px auto 0;padding:12px 18px;text-align:center;border:1px dashed var(--line);color:var(--ink);background:rgba(8,14,11,.5)}.t8note b{color:var(--g1);font-weight:600}</style>
+<style>
+.pz{margin-top:46px;border-block:2px solid var(--g2);background:rgba(8,14,11,.78)}
+.pzhead{display:flex;align-items:stretch;flex-wrap:wrap;border-bottom:1px solid rgba(201,164,90,.35)}
+.pzpool{display:flex;flex-direction:column;justify-content:center;padding:18px 30px;border-right:1px solid rgba(201,164,90,.35);min-width:180px}
+.pzpool small{font:600 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.pzpool b{font:700 56px/1 Oswald,sans-serif;color:var(--g1);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pzpool span{font:500 14px Oswald,sans-serif;color:var(--ink);opacity:.85}
+.pztx{flex:1;min-width:240px;padding:18px 26px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.pztx .tab{align-self:flex-start}
+.pztx p{margin:0;color:var(--ink);max-width:56ch}
+.pztx p b{color:var(--g1);font-weight:600}
+.pzgrid{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr}
+.pc{position:relative;padding:20px 22px 22px;display:flex;flex-direction:column;gap:4px;min-height:150px}
+.pc+.pc{border-left:1px solid rgba(201,164,90,.35)}
+.pc .pl{display:flex;align-items:flex-start;font:900 30px/1 Montserrat,sans-serif;color:var(--g1);letter-spacing:-.01em}
+.pc .pl small{font:700 13px/1 Oswald,sans-serif;text-transform:uppercase;margin:3px 1px 0}
+.pc .pl em{font-style:normal;margin:0 4px;opacity:.7}
+.pc .n{margin-top:auto;font:700 48px/1 Oswald,sans-serif;color:var(--g1)}
+.pc .u{font:500 14px Oswald,sans-serif;color:var(--ink);opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+.pc .bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--g3),var(--g1))}
+.pc.first{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink)}
+.pc.first .pl,.pc.first .n{color:var(--gink)}
+.pc.first .u{color:var(--gink);opacity:.8}
+.pc.first .bar{background:var(--gink);opacity:.35}
+.pc .cr{position:absolute;top:16px;right:18px;font:600 12px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border:1px solid currentColor;opacity:.75}
+.pc.zero .n{color:var(--mut)}
+@media(max-width:760px){.pzgrid{grid-template-columns:1fr 1fr}.pc:nth-child(3){border-left:0}.pc:nth-child(n+3){border-top:1px solid rgba(201,164,90,.35)}.pzpool{border-right:0;border-bottom:1px solid rgba(201,164,90,.35);width:100%;flex-direction:row;align-items:baseline;gap:10px;padding:14px 20px}.pzpool b{font-size:44px}.pztx{padding:16px 20px}.pc{min-height:128px;padding:16px 18px 18px}.pc .n{font-size:40px}.pc .pl{font-size:26px}}
+</style>
+<style>
+.pz{margin-top:40px;border-block:1px solid rgba(201,164,90,.45);background:rgba(8,14,11,.55)}
+.pzpool{padding:14px 24px;min-width:150px}
+.pzpool b{font-size:38px;text-shadow:none}
+.pztx{padding:14px 22px;gap:8px}
+.pztx .tab{font-size:15px;padding:3px 11px}
+.pztx p{font-size:15px;opacity:.9}
+.pc{min-height:0;padding:14px 18px 16px;gap:2px}
+.pc .pl{font:700 18px/1 Oswald,sans-serif;color:var(--g2);letter-spacing:0}
+.pc .pl small{font-size:11px;margin-top:1px}
+.pc .n{margin-top:8px;font-size:30px}
+.pc .u{font-size:12px;opacity:.7}
+.pc .bar{height:2px;opacity:.8}
+.pc.first{background:linear-gradient(180deg,rgba(201,164,90,.12),rgba(201,164,90,.03));color:inherit;box-shadow:inset 0 2px 0 var(--g2)}
+.pc.first .pl{color:var(--g1)}.pc.first .n{color:var(--g1)}.pc.first .u{color:var(--ink);opacity:.7}
+.pc.first .bar{background:linear-gradient(90deg,var(--g3),var(--g1));opacity:.8}
+.pc .cr{top:13px;right:14px;font-size:10px;padding:2px 6px;border-color:rgba(201,164,90,.5);color:var(--g2);opacity:1}
+.pzgrid{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.pzgrid{grid-template-columns:1fr 1fr}.pzpool b{font-size:32px}.pc{padding:12px 14px 14px}.pc .n{font-size:26px}.pc .pl{font-size:16px}}
+</style>
+<style>
+.pzt{margin-top:44px;max-width:820px}
+.pzh{margin-bottom:16px;padding-left:14px;border-left:3px solid var(--g2)}
+.pzh h3{margin:0;font:700 24px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--g1)}.pzh p{margin:4px 0 0;color:var(--ink);font-size:16px;opacity:.85}
+.pzrow{display:grid;grid-template-columns:150px 150px minmax(0,1fr);align-items:center;border-bottom:1px solid rgba(201,164,90,.18)}
+.pzrow>span{padding:11px 16px}
+.pzcap{border-bottom:1px solid rgba(201,164,90,.45)}
+.pzcap>span{padding:6px 16px;font:600 12px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.pzr{background:rgba(8,14,11,.45)}
+.pzr:nth-child(even){background:rgba(8,14,11,.25)}
+.pzr .pl{display:flex;align-items:center;gap:10px;font:700 17px Oswald,sans-serif;color:var(--ink)}
+.pzr .pl .ot{white-space:nowrap}.pzr .pl small{font-size:11px;text-transform:uppercase;position:relative;top:-5px;margin-left:1px}
+.pzr .pl i{width:4px;align-self:stretch;margin:-11px 0 -11px -16px;background:var(--line)}
+.pzr.r1 .pl i{background:var(--g1)}.pzr.r2 .pl i{background:#c9ccc6}.pzr.r3 .pl i{background:#b07a45}
+.pzr.r1 .pl{color:var(--g1)}
+.pzr .pr2{font:600 17px Oswald,sans-serif;color:var(--ink)}
+.pzr .pr2 small{font:500 13px 'Source Sans 3',sans-serif;color:var(--mut);margin-left:4px}
+.pzr .who{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink);font-size:15px}
+.pzr .who b{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.pzr .who b .flag{width:18px}
+.pzr .who em{font-style:normal;color:var(--mut)}
+.pztot{border-bottom:0;border-top:1px solid rgba(201,164,90,.45)}
+.pztot>span:first-child{font:600 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.pztot #pzN{font:700 17px Oswald,sans-serif;color:var(--g1)}
+.pztot #pzSub{color:var(--mut);font-size:14px}
+@media(max-width:640px){.pzrow{grid-template-columns:96px 1fr}.pzrow>span:nth-child(3){grid-column:1/-1;padding-top:0}.pzcap>span:nth-child(3){display:none}.pzr .who{padding-left:16px}.pzr .pl i{margin-bottom:-38px}.pztot>span:nth-child(3){padding-top:0}}
+</style>
+<section class="band" id="top8">
+ <div class="wrap">
+  <h2 id="t8title">Finaleaften</h2>
+  <div class="sub" id="t8sub"></div>
+  <p class="t8note" id="t8note" hidden></p>
+  <div class="br">
+   <div class="col"><span class="tab">Kvartfinaler</span><div id="qfs"></div></div>
+   <div class="arw" aria-hidden="true"><span>›</span><span>›</span><span>›</span><span>›</span></div>
+   <div class="col"><span class="tab">Semifinaler</span><div id="sfs"></div></div>
+   <div class="arw" aria-hidden="true"><span>›</span><span>›</span></div>
+   <div class="col"><span class="tab">Finale</span><div id="fin"></div></div>
+  </div>
+  <div id="champ"></div>
+  <div class="actions"><button id="bLock" type="button">Lås Top 8</button><button id="bReset" type="button" class="ghost" hidden>Nulstil vindere</button></div>
+  <div class="msg" id="mBr" role="status"></div>
+  <p class="small" id="brHelp" style="margin:0"></p>
+  <div class="pzt">
+   <div class="pzh"><h3>Præmiefordeling</h3><p id="poolTxt"></p></div>
+   <div class="pzrow pzcap"><span>Placering</span><span>Præmie</span><span>Spillere</span></div>
+   <div id="prizes"></div>
+   <div class="pzrow pztot"><span>I alt</span><span id="pzN">0</span><span id="pzSub"></span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.past{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:24px}
+button.pm{display:grid;justify-items:center;gap:8px;padding:22px 16px 18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-align:center;text-transform:none;font:inherit;border-radius:0;box-shadow:0 6px 18px rgba(0,0,0,.35);min-height:0}
+button.pm:hover{border-color:var(--g2)}
+button.pm[aria-pressed=true]{border-color:var(--g1);box-shadow:0 0 0 2px var(--g2),0 6px 18px rgba(0,0,0,.35)}
+.pm .tab{font-size:18px}
+.pm .dia{width:118px;height:118px;margin:26px 0 22px;border-width:4px}
+.pm .dia span{font-size:30px}
+.pm b{font:700 24px/1.1 Oswald,sans-serif;text-transform:uppercase}
+.pm i{font:500 14px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--g1)}
+.pm small{color:var(--mut);font-size:14px}
+</style>
+<section class="band" id="tidligere">
+ <div class="wrap">
+  <h2>Tidligere måneder</h2>
+  <div class="sub">Tryk på en måned for at se dens stilling og bracket</div>
+  <div class="past" id="past"></div>
+ </div>
+</section>
+
+<style>
+#ny{border-top:1px solid var(--line)}
+#ny .nyg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:34px;row-gap:40px}
+#ny .rules{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#ny .forms{max-width:none}
+#ny #regler,#ny>section{padding:0}
+@media(max-width:860px){#ny .nyg{grid-template-columns:1fr}}
+</style>
+<style>
+#ny .nyh{margin:0 0 18px;font:700 22px/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--g1);letter-spacing:.02em}
+#ny #regler .wrap{padding:0}
+#ny #rules{display:block;margin-top:0}
+.steps .sn i{font-style:normal;transform:rotate(-45deg)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start;padding:16px 0;border-top:1px solid rgba(201,164,90,.2)}
+.steps li:first-child{border-top:0;padding-top:4px}
+.steps .sn{width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--g2);color:var(--g1);font:700 20px/1 Oswald,sans-serif;transform:rotate(45deg);margin:4px 0 0 6px}
+.steps .sn{line-height:1}
+.steps li b{display:block;font:600 19px/1.2 Oswald,sans-serif;text-transform:uppercase;color:var(--ink);letter-spacing:.01em}
+.steps li p{margin:4px 0 0;color:var(--ink);opacity:.82;font-size:16px;max-width:52ch}
+.sfine{margin:14px 0 0;padding-top:14px;border-top:1px solid rgba(201,164,90,.2);color:var(--mut);font-size:14px}
+#ny .panel{background:none;border:0;border-left:3px solid var(--g2);box-shadow:none;padding:4px 0 4px 26px}
+#ny .panel label{margin-top:12px}
+#ny .moved{border-left:3px solid var(--g2);padding:4px 0 4px 26px}
+#ny .moved p{margin:0 0 16px;color:var(--ink);opacity:.85}
+#ny .moved b{color:var(--g1);font-weight:600}
+#ny .moved .go{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);font:600 16px Oswald,sans-serif;text-transform:uppercase;text-decoration:none}
+</style>
+<section class="band" id="ny"><div class="wrap"><h2>Ny i ligaen?</h2><div class="sub">Sådan fungerer det, og sådan kommer du med</div><div class="nyg"><div id="ny-r"><style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px 28px;margin-top:28px}
+.rule{background:var(--panel);border:1px solid var(--line);padding:0 18px 18px}
+.rule .tab{transform:translateY(-14px);margin-left:-19px;font-size:16px}
+.rule p{margin:-4px 0 0}
+details{margin-top:28px;background:var(--panel);border:1px solid var(--line);padding:14px 18px}
+summary{cursor:pointer;font:600 17px Oswald,sans-serif;text-transform:uppercase;min-height:28px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-top:12px;align-items:start}
+.art{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bar);border:1px solid var(--line);padding:8px 10px}
+.art .dia{margin-left:4px}
+.art b{font:600 16px Oswald,sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.art b small{display:block;font:400 13px 'Source Sans 3',sans-serif;text-transform:none;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.art div.bt{display:flex;gap:6px}
+.frm{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.frm label{margin:0;font:600 13px Oswald,sans-serif;text-transform:uppercase;color:var(--mut)}
+.frm input{min-height:32px;padding:0;accent-color:var(--g2);border:0;background:none}
+.up{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;margin:0;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);font:600 14px Oswald,sans-serif;text-transform:uppercase;cursor:pointer}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.up:focus-within{outline:3px solid var(--g1)}
+.art button{min-height:40px;padding:4px 10px;font-size:14px}
+footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);padding:24px max(5vw,16px);font-size:14px;text-align:center}
+</style>
+<section id="regler">
+ <div class="wrap">
+  <h3 class="nyh">Sådan virker det</h3>
+  <div class="rules" id="rules"></div>
+ </div>
+</section>
+</div><div id="ny-f"><style>
+.forms{display:grid;gap:24px;max-width:680px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:0 clamp(18px,3vw,26px) clamp(18px,3vw,26px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.panel .tab{margin:-1px 0 8px -1px;transform:translateY(-14px)}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.res input{position:absolute;opacity:0;width:1px;height:1px}
+.res label{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;border:1px solid var(--line);cursor:pointer;font:500 15px Oswald,sans-serif;text-transform:uppercase;padding:4px;background:#0f1a14}
+.res input:checked+label{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);border-color:var(--g2)}
+.res input:focus-visible+label{outline:3px solid var(--g1)}
+.actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section>
+ <div class="wrap forms" id="tilmeldHome">
+  <div class="moved" id="tilmeldMoved" hidden></div>
+  <form class="panel" id="tilmeld">
+   <h3 class="nyh">Tilmeld dig</h3>
+   <p class="small" style="margin:0 0 4px">Én måned ad gangen. Indskud <b id="feeTxt">2 boosters</b>, afleveres til arrangøren.</p>
+   <label for="fMon">Måned</label>
+   <select id="fMon"></select>
+   <label for="fName">Navn</label>
+   <input id="fName" required maxlength="40" autocomplete="name">
+   <label for="fHero">Hero</label>
+   <select id="fHero" required><option value="">Vælg hero</option></select>
+   <label for="fLand">Land</label>
+   <div class="land"><select id="fLand"></select><span id="fFlag" aria-hidden="true"></span></div>
+   <div class="actions"><button id="bJoin">Tilmeld</button></div>
+   <div class="msg" id="mJoin" role="status"></div>
+  </form>
+
+ </div>
+</section>
+
+<style>
+.list{display:grid;gap:8px;margin-top:22px}
+.rcd{grid-column:5;grid-row:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:84px;padding:2px 12px;background:var(--bar2);border-left:2px solid var(--g3)}
+.rcd b{font:700 24px/1 Oswald,sans-serif;color:var(--ink);letter-spacing:.02em}
+.rcd span{font:500 12px Oswald,sans-serif;color:var(--mut);margin-top:2px}
+.row .sc{grid-column:6;grid-row:1}
+.row.out .rcd{background:#2a3a30}
+.list.two{grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.row{display:grid;grid-template-columns:60px 34px minmax(0,1fr) auto auto auto;align-items:center;min-height:58px;filter:drop-shadow(0 3px 4px rgba(60,40,10,.2))}
+.row .rk{align-self:stretch;display:grid;place-items:center;font:700 26px Oswald,sans-serif}
+.row .dia{grid-column:2/4;grid-row:1;margin-left:-4px;z-index:1}
+.row .nm{grid-column:3;grid-row:1;background:var(--bar);color:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:4px 14px 4px 36px;margin-left:-6px}
+.row .nm b{font:600 clamp(17px,2vw,21px)/1.1 Oswald,sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm i{font:500 13px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:#e3cf9e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sc{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2px 14px;min-width:84px}
+.row .sc b{font:700 26px/1 Oswald,sans-serif}
+.row .sc span{font:500 12px Oswald,sans-serif;text-transform:uppercase;color:#4a3a1c}
+.row.out .nm{background:#2a3a30}
+.row.out .rk{filter:saturate(.4) brightness(.8)}
+.cutl{display:flex;align-items:center;gap:10px;font:600 14px Oswald,sans-serif;text-transform:uppercase;color:var(--g3)}
+.cutl::before,.cutl::after{content:"";flex:1;height:2px;background:var(--g2)}
+.months{display:flex;flex-wrap:wrap;gap:8px;justify-content:safe center;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.months button{flex:none;background:var(--bar);color:var(--ink);border:1px solid var(--line);font-size:15px}
+.months button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);border-color:var(--g2)}
+.empty{border:2px dashed var(--line);padding:28px;text-align:center;color:var(--mut);background:rgba(11,20,15,.5)}
+@media(max-width:1239px){.list.two{grid-auto-flow:row;grid-template-columns:1fr}}
+</style>
+</div></div></div></section>
+<section class="band" id="admin" style="padding-top:0">
+ <div class="wrap">
+  <details>
+   <summary>Indstillinger for arrangøren</summary>
+   <p class="small">Ændringer gælder for alle med det samme, også point fra kampe, der allerede er spillet.</p>
+   <div class="cfg">
+    <div><label for="cStart">Ligaens første tirsdag</label><input id="cStart" type="date"></div>
+    <div><label for="cMax">Maks. kampe der tæller pr. aften</label><input id="cMax" type="number" min="1" max="30"></div>
+    <div><label for="cFee">Indskud (boosters)</label><input id="cFee" type="number" min="0" max="20"></div>
+    <div><label for="cFmt">Format</label><select id="cFmt"><option>Classic Constructed</option><option>Blitz</option><option>Silver Age</option><option>Living Legend</option><option>Fri format</option></select></div>
+   </div>
+   <div class="actions"><button id="bCfg" type="button">Gem indstillinger</button></div>
+   <div class="msg" id="mCfg" role="status"></div>
+  </details>
+  <details id="artBox" hidden>
+   <summary>Hero-billeder <span id="artCount" style="font:500 14px 'Source Sans 3',sans-serif;text-transform:none;color:var(--mut);margin-left:8px"></span></summary>
+   <p class="small">Hero-billederne ligger på GitHub sammen med siden. Nye eller udskiftede billeder: send dem til Claude, så lægges de op. Billedet vises i ruderne i stillingen og bracketten. Brug art, som den er hentet.</p>
+   <p class="small"><b>Udsnit:</b> Vandret og Lodret er det punkt i billedet, der lægges i midten af ruden, typisk ansigtet. Udsnittet gemmes automatisk, når du slipper en slider, og huskes næste gang du åbner siden.</p>
+   <div class="arts" id="artList"></div>
+   <div class="msg" id="mArt" role="status"></div>
+  </details>
+ </div>
+</section>
+<style>
+.lgn{margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;color:var(--mut)}
+.lgn button{min-height:36px;padding:4px 14px;font-size:14px}
+.lgn code{background:var(--bar);padding:3px 8px;color:var(--ink);user-select:all;word-break:break-all}
+.up{display:none!important}
+</style>
+<footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmtD=s=>parse(s).toLocaleDateString('da-DK',{day:'numeric',month:'short'});
+const fmtL=s=>parse(s).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+const monName=per=>{const d=parse(per+'-01');const t=d.toLocaleDateString('da-DK',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+const monShort=per=>{const t=parse(per+'-01').toLocaleDateString('da-DK',{month:'short'}).replace('.','');return t[0].toUpperCase()+t.slice(1)};
+const DAY=864e5;
+
+const DEF={start:'2027-01-05',min:0,max:3,fee:2,format:'Classic Constructed'};
+const openP=new Set();let pick=null;let tab=null;
+let ADMIN=false,me=null;let sav={};
+let cfg={...DEF},players=[],matches=[],entries=[],brackets={},showAll=false,db=null,sel=null,art={},assets=null;
+
+// hero -> klassefarve
+const CLS={warrior:'#b8892c',guardian:'#5b6b2f',brute:'#8c2a1c',ninja:'#2f7d6d',ranger:'#3e7a3a',runeblade:'#6b2f86',wizard:'#2d5aa8',mech:'#4c5d70',illusionist:'#c98fb6',assassin:'#3c2b48',pirate:'#1f4f6e',bard:'#a65a2a',necro:'#3d5a45',other:'#7a1f22'};
+const HC={Arakni:'assassin',Aurora:'runeblade',Azalea:'ranger',Benji:'ninja',Betsy:'brute',Boltyn:'warrior',Bravo:'guardian',Briar:'runeblade',Chane:'runeblade',Cindra:'ninja',Dash:'mech','Dash I/O':'mech','Data Doll':'mech',Dorinthea:'warrior',Dromai:'illusionist',Emperor:'wizard',Enigma:'illusionist',Fai:'ninja',Fang:'warrior',Florian:'runeblade','Gravy Bones':'pirate',Ira:'ninja',Iyslander:'wizard','Jarl Vetreiði':'guardian',Kano:'wizard',Kassai:'warrior',Katsu:'ninja',Kavdaen:'brute',Kayo:'brute',Levia:'brute',Lexi:'ranger',Malice:'necro',Marlynn:'pirate',Maxx:'mech',Nuu:'assassin',Oldhim:'guardian',Olympia:'warrior',Oscilio:'wizard',Pleiades:'guardian',Prism:'illusionist',Puffin:'pirate',Rhinar:'brute',Riptide:'ranger',Scurv:'pirate',Teklovossen:'mech',Uzuri:'assassin',Verdance:'wizard','Victor Goldmane':'guardian',Viserai:'runeblade',Zen:'ninja','Ser Boltyn':'warrior',Hala:'warrior',Valda:'guardian',Vynnset:'runeblade',Zyggy:'illusionist','Dr. Mortimer':'necro'};
+const HEROES=Object.keys(HC);
+// lovlige Classic Constructed-heroes (december 2026)
+const CCH=["Arakni, Huntsman", "Arakni, 5L!p3d 7hRu 7h3 cR4X", "Aurora, Legacy of Tempest", "Azalea, Ace of Spades", "Babaza, Bloodbeat Heartfather", "Betsy, Skin in the Game", "Bravo, Showstopper", "Dorinthea Ironsong", "Dr. Mortimer, Blight of the Pits", "Fang, Dracai of Blades", "Gravy Bones, Shipwrecked Looter", "Hala, Bladesaint of the Vow", "Huxley, Racketeer", "Ira, Scarlet Revenger", "Jarl Vetreiði", "Katsu, the Wanderer", "Kayo, Underhanded Cheat", "Levia, Shadowborn Abomination", "Lyath Goldmane, Vile Savant", "Malice, Domina of the Dead", "Marlynn, Treasure Hunter", "Maxx 'The Hype' Nitro", "Min, Genius", "Olympia, Prized Fighter", "Oscilio, Forked Continuum", "Pleiades, Superstar", "Puffin, Hightail", "Rhinar, Reckless Rampage", "Riptide, Lurker of the Deep", "Ser Boltyn, Breaker of Dawn", "Teklovossen, Esteemed Magnate", "Tuffnut, Bumbling Hulkster", "Uzuri, Switchblade", "Valda, Seismic Impact", "Viserai, the Forsaken", "Vynnset, Iron Maiden", "Vyle, Catalyst of Collapse", "Zuul, Clubcaste", "Zyggy Starlight"];
+const hs=h=>{const t=String(h||'').split(',')[0].trim();return t.includes(',')||t==='Jarl Vetreiði'?t:/^(Dorinthea|Maxx|Zyggy) /.test(t)?t.split(' ')[0]:t};
+const ccHero=h=>{const t=String(h||'').trim().toLowerCase();return CCH.find(x=>x.toLowerCase()===t)||null};
+const artOf=h=>{const s=hs(h),c=[hkey(h),hkey(s),hkey(s.replace(/^Ser /,'')),hkey(s.split(' ')[0])];for(const k of c)if(art[k])return art[k];return null};
+const shared=h=>CCH.filter(x=>hs(x)===hs(h)).length>1;
+const upK=h=>art[hkey(h)]||shared(h)?hkey(h):artK(h);
+const artK=h=>{const s=hs(h),c=[hkey(h),hkey(s),hkey(s.replace(/^Ser /,'')),hkey(s.split(' ')[0])];return c.find(k=>art[k])||hkey(h)};
+const heroCol=h=>{const k=HEROES.find(n=>String(h||'').toLowerCase().startsWith(n.toLowerCase()));return CLS[k?HC[k]:'other']};
+const init=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const CC=['dk','se','no','fi','is','fo','gl','de','nl','be','lu','fr','gb','ie','pl','es','it','pt','at','ch','cz','sk','hu','si','hr','rs','ba','me','mk','al','gr','bg','ro','md','ua','by','lt','lv','ee','tr','cy','mt','us','ca','mx','br','ar','cl','co','pe','au','nz','jp','cn','kr','tw','hk','sg','my','ph','th','id','vn','in','za','il','ae'];
+const CCS=new Set(CC);
+const CN={"dk": "Danmark", "se": "Sverige", "no": "Norge", "fi": "Suomi", "is": "Ísland", "fo": "Føroyar", "gl": "Kalaallit Nunaat", "de": "Deutschland", "nl": "Nederland", "be": "België / Belgique", "lu": "Lëtzebuerg", "fr": "France", "gb": "United Kingdom", "ie": "Éire / Ireland", "pl": "Polska", "es": "España", "it": "Italia", "pt": "Portugal", "at": "Österreich", "ch": "Schweiz / Suisse", "cz": "Česko", "sk": "Slovensko", "hu": "Magyarország", "si": "Slovenija", "hr": "Hrvatska", "rs": "Србија", "ba": "Bosna i Hercegovina", "me": "Crna Gora", "mk": "Северна Македонија", "al": "Shqipëria", "gr": "Ελλάδα", "bg": "България", "ro": "România", "md": "Moldova", "ua": "Україна", "by": "Беларусь", "lt": "Lietuva", "lv": "Latvija", "ee": "Eesti", "tr": "Türkiye", "cy": "Κύπρος", "mt": "Malta", "us": "United States", "ca": "Canada", "mx": "México", "br": "Brasil", "ar": "Argentina", "cl": "Chile", "co": "Colombia", "pe": "Perú", "au": "Australia", "nz": "New Zealand", "jp": "日本", "cn": "中国", "kr": "대한민국", "tw": "臺灣", "hk": "香港", "sg": "Singapore", "my": "Malaysia", "ph": "Pilipinas", "th": "ประเทศไทย", "id": "Indonesia", "vn": "Việt Nam", "in": "भारत / India", "za": "South Africa", "il": "ישראל", "ae": "الإمارات"};
+const cname=c=>CN[c]||c.toUpperCase();
+const ccOf=c=>{c=String(c||'dk').toLowerCase();return CCS.has(c)?c:'dk'};
+const flag=c=>{c=ccOf(c);return '<img class="flag" src="flags/'+c+'.svg" alt="'+esc(cname(c))+'" title="'+esc(cname(c))+'" width="36" height="27">'};
+const ord=n=>n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th';
+const hkey=h=>String(h||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const artSrc=h=>{const a=artOf(h);if(!a)return null;if(a.url&&/^(blob:|art\/[a-z0-9-]+\.webp$)/.test(a.url))return a.url;return a.asset?'/_blob/'+encodeURIComponent(a.asset):null};
+const artZoom=h=>{const a=artOf(h),z=a&&+a.zoom;return z>=0.3&&z<=8?Math.round(100*z):100};
+const artPos=h=>{const a=artOf(h);return a&&/^\d{1,3}% \d{1,3}%$/.test(a.pos||'')?a.pos:'50% 25%'};
+const dia=p=>{if(!p)return '<div class="dia" style="--c:#3c5443"><span>?</span></div>';const s=artSrc(p.hero);
+ const [fx,fy]=artPos(p.hero).split(' ');
+ return s?'<div class="dia pic" style="--c:'+heroCol(p.hero)+'" title="'+esc(p.hero)+'"><i class="ph"><img src="'+esc(s)+'" alt="" loading="lazy" style="width:'+artZoom(p.hero)+'%;transform:translate(-'+fx+',-'+fy+')"></i></div>':'<div class="dia" style="--c:'+heroCol(p.hero)+'" title="'+esc(p.hero)+'"><span>'+esc(init(p.hero))+'</span></div>'};
+function framer(k,h){const a=art[k]||{},z=(+a.zoom>=0.3&&+a.zoom<=8)?+a.zoom:1,[x,y]=artPos(h).split(' ').map(v=>parseInt(v));
+ const r=(f,l,min,max,st,v)=>'<label>'+l+'<input type="range" min="'+min+'" max="'+max+'" step="'+st+'" value="'+v+'" data-k="'+esc(k)+'" data-f="'+f+'"></label>';
+ return '<div class="frm">'+r('zoom','Zoom',0.3,8,0.05,z)+r('x','Vandret',0,100,1,x)+r('y','Lodret',0,100,1,y)+'</div>'}
+function renderArt(){
+ $('artBox').hidden=!assets;$('artCr').hidden=!Object.keys(art).length;
+ if(!assets)return;
+ const hl=[...new Set([...CCH,...players.map(x=>String(x.hero||'').trim()).filter(Boolean)])].sort((a,b)=>(!!artOf(b)-!!artOf(a))||a.localeCompare(b,'da'));
+ const nArt=hl.filter(h=>artOf(h)).length;$('artCount').textContent=nArt+' af '+hl.length+' heroes har billede';
+ $('artList').innerHTML=hl.length?hl.map(h=>{const k=artK(h),has=!!artOf(h);return '<div class="art">'+dia({hero:h})+'<b title="'+esc(h)+'">'+esc(hs(h))+'<small>'+esc(h.includes(',')?h.split(',').slice(1).join(',').trim():'')+'</small></b><div class="bt"><label class="up">'+(has?'Skift':'Upload')+'<input type="file" accept="image/png,image/jpeg,image/webp" data-h="'+esc(h)+'" aria-label="Billede til '+esc(h)+'"></label>'+(has?'<button type="button" class="ghost" data-rm="'+esc(k)+'">Fjern</button>':'')+'</div>'+(has?framer(k,h):'')+'</div>'}).join(''):'<p class="small">Når spillere har tilmeldt sig, kan du uploade billeder til deres heroes her.</p>';
+}
+{const o=[...CC].filter(c=>c!=='dk').sort((a,b)=>cname(a).localeCompare(cname(b),'da'));
+ // Hvert land står på sit eget sprog
+ $('fLand').innerHTML=['dk',...o].map(c=>'<option value="'+c+'">'+esc(cname(c))+'</option>').join('');
+ $('fLand').value='dk';const pv=()=>{$('fFlag').innerHTML=flag($('fLand').value)};pv();$('fLand').addEventListener('change',pv);
+ $('tilmeld').addEventListener('reset',()=>setTimeout(()=>{$('fLand').value='dk';pv()},0));}
+$('fHero').innerHTML='<option value="">Vælg hero</option>'+CCH.slice().sort((a,b)=>a.localeCompare(b,'da')).map(h=>'<option value="'+esc(h)+'">'+esc(h)+'</option>').join('');
+
+// kalender
+const today=()=>ymd(new Date());
+const per=s=>String(s).slice(0,7);
+const nextPer=p=>{const d=parse(p+'-01');return ymd(new Date(d.getFullYear(),d.getMonth()+1,1)).slice(0,7)};
+const prevPer=p=>{const d=parse(p+'-01');return ymd(new Date(d.getFullYear(),d.getMonth()-1,1)).slice(0,7)};
+function tuesdays(p){const d=parse(p+'-01'),out=[];while(d.getDay()!==2)d.setDate(d.getDate()+1);while(ymd(d).slice(0,7)===p){out.push(ymd(d));d.setDate(d.getDate()+7)}return out}
+const firstTue=p=>tuesdays(p)[0];
+const playins=p=>tuesdays(p).filter((t,i)=>t>=cfg.start&&(i>0||p===per(cfg.start)));
+const finalsOf=p=>firstTue(nextPer(p));
+const isPlayin=s=>playins(per(s)).includes(s);
+function periods(){const out=[];let p=per(cfg.start);const last=nextPer(per(today())>p?per(today()):p);while(p<=last&&out.length<120){out.push(p);p=nextPer(p)}
+ return out.filter(x=>playins(x).length)}
+function currentPer(){const t=today(),ps=periods();if(t<cfg.start)return ps[0];let p=per(t);if(t<=firstTue(p)&&p!==per(cfg.start))p=prevPer(p);return ps.includes(p)?p:ps[ps.length-1]}
+
+function autoSeeds(p){const s=standings(p).filter(x=>x.gp>0&&x.att>=cfg.min).slice(0,8).map(x=>x.id);while(s.length&&s.length<8)s.push(null);return s}
+function standings(p){
+ const P={};players.forEach(x=>P[x.id]={...x,pts:0,w:0,d:0,l:0,gp:0,nt:{}});
+ const EN=new Map(entries.filter(e=>e.period===p).map(e=>[e.player,e]));
+ EN.forEach((e,id)=>{if(P[id]&&e.hero)P[id].hero=e.hero});
+ const ms=matches.filter(m=>per(m.date)===p).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ for(const m of ms)for(const side of ['a','b']){
+  const x=P[m[side]];if(!x)continue;
+  x.gp++;x.nt[m.date]=(x.nt[m.date]||0)+1;
+  const r=m.r==='d'?'d':(m.r===side?'w':'l');x[r]++;
+  if(x.nt[m.date]<=cfg.max)x.pts+=r==='w'?2:r==='d'?1:0;
+ }
+ return Object.values(P).filter(x=>x.gp>0||EN.has(x.id)).map(x=>({...x,att:Object.keys(x.nt).length})).sort((x,y)=>y.pts-x.pts||y.w-x.w||x.gp-y.gp||x.name.localeCompare(y.name,'da'));
+}
+const P=id=>players.find(x=>x.id===id);
+const entered=p=>entries.filter(e=>e.period===p);
+const openMonths=()=>periods().filter(x=>{const k=stat(x);return k==='live'||k==='soon'});
+
+function matchList(pid,p){
+ const ms=matches.filter(m=>per(m.date)===p&&(m.a===pid||m.b===pid)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ if(!ms.length)return '<p class="none">Ingen kampe i perioden.</p>';
+ const cnt={};let last='';
+ return '<ol class="ml2">'+ms.map(m=>{
+  const me=m.a===pid?'a':'b',o=P(me==='a'?m.b:m.a);
+  const r=m.r==='d'?'d':(m.r===me?'w':'l');
+  cnt[m.date]=(cnt[m.date]||0)+1;
+  const first=m.date!==last;last=m.date;
+  return '<li class="'+(first?'nf':'')+'"><span class="dt">'+(first?fmtD(m.date):'')+'</span><span class="rs '+r+'">'+({w:'Sejr',d:'Uafgjort',l:'Tab'}[r])+'</span><span class="op">'+(o?dia(o):dia(null))+'<span><b>'+(o?esc(o.name):'Slettet spiller')+'</b><i>'+(o?esc(hs(o.hero)):'')+'</i></span></span>'+(cnt[m.date]>cfg.max?'<span class="nc">Tæller ikke</span>':'<span class="pt">'+({w:'+2',d:'+1',l:'0'}[r])+'</span>')+'</li>'}).join('')+'</ol>';
+}
+function stat(x){const t=today(),pi=playins(x),f=finalsOf(x),b=brackets[x],won=b&&b.w&&b.w.f;
+ if(won||t>f)return 'done';if(t===f)return 'fin';if(pi.length&&t>=pi[0])return 'live';return 'soon'}
+const SL={done:'Afsluttet',fin:'Finaleaften',live:'Igang',soon:'Kommer'};
+const chip=(k,txt)=>'<span class="chs '+k+'">'+(k==='live'||k==='fin'?'<i></i>':k==='done'?'<b>✓</b>':'')+esc(txt)+'</span>';
+function render(){
+ $('admin').hidden=!ADMIN;
+ const ps=periods();sel=(pick&&ps.includes(pick))?pick:currentPer();
+ const p=sel,t=today(),st=standings(p),pis=playins(p),fin=finalsOf(p);
+ const nEnt=Math.max(entered(p).length,st.length),pool=nEnt*cfg.fee;
+ $('bMon').textContent=monShort(p);
+ $('months').innerHTML=ps.length>1?ps.map(x=>'<button type="button" class="ms '+stat(x)+'" data-p="'+x+'" aria-pressed="'+(x===p)+'" title="'+SL[stat(x)]+'" aria-label="'+monName(x)+', '+SL[stat(x)]+'">'+monName(x)+'</button>').join('')+'<div class="mleg"><span><i style="--c:#9fd38a"></i>Igang</span><span><i style="--c:#f3e2ae"></i>Finaleaften</span><span><i style="--c:#9aa39b"></i>Afsluttet</span><span><i style="--c:#8fb3c9"></i>Kommer</span></div>':'';
+ const done=pis.filter(n=>n<=t).length;
+ {const k=stat(p),bk=brackets[p],wn=bk&&bk.w&&bk.w.f&&P(bk.w.f);
+  const T={done:['✓','Afsluttet','Slutstilling for '+monName(p).toLowerCase()+(wn?' · Månedens mester: '+wn.name+' ('+hs(wn.hero)+')':'')],
+   fin:['●','Finaleaften i aften','Play-in er slut · Top 8 spilles i aften'],
+   live:['●','Igang','Live stilling · Play-in '+Math.min(done,pis.length)+' af '+pis.length+' · finaleaften '+fmtL(fin)],
+   soon:['…','Kommer','Første play-in '+fmtL(pis[0])]}[k];
+  const cp=currentPer(),go=k==='done'?(ps.includes(nextPer(p))?nextPer(p):cp):(p!==cp?cp:null);
+  const ok=go&&go!==p;
+  $('round').className='stb '+k+(ok?' go':'');
+  if(ok){$('round').dataset.go=go;$('round').setAttribute('role','button');$('round').tabIndex=0;$('round').setAttribute('aria-label','Gå til '+monName(go))}else{delete $('round').dataset.go;$('round').removeAttribute('role');$('round').removeAttribute('tabindex');$('round').removeAttribute('aria-label')}
+  $('round').innerHTML='<span class="ic">'+T[0]+'</span><span class="tx"><b>'+esc(T[1])+'</b><span>'+esc(T[2])+'</span></span>'+(ok?'<span class="nx"><small>'+(k==='done'?'Næste måned':'Aktuel måned')+'</small><span>'+esc(monName(go))+' <em>→</em></span></span>':'');}
+
+ // header
+ $('sPlayers').textContent=nEnt;$('sPlayers').nextElementSibling.textContent='Spillere i '+monName(p).split(' ')[0].toLowerCase();
+ $('sPool').textContent=pool;
+ $('sGames').textContent=matches.filter(m=>per(m.date)===p).length;$('sGames').nextElementSibling.textContent='Kampe i perioden';
+ const tues=[];for(const x of ps.concat(nextPer(ps[ps.length-1]))){tuesdays(x).forEach(d=>tues.push(d))}
+ const nx=tues.find(d=>d>=t&&d>=cfg.start);
+ if(nx&&$('sWeek')){const fn=!isPlayin(nx);$('sWeek').textContent=parse(nx).getDate()+'/'+(parse(nx).getMonth()+1);$('sWeekL').textContent=(nx===t?'I aften: ':'Næste: ')+(fn?'finaleaften':'play-in')}
+ $('feeTxt').textContent=cfg.fee+' boosters';
+
+ // stilling
+ $('podium').innerHTML='';
+ if($('tilmeld').parentElement.id!=='tilmeldHome')$('tilmeldHome').appendChild($('tilmeld'));$('tilmeldMoved').hidden=true;
+ if(!players.length&&stat(p)!=='soon')$('tableWrap').innerHTML='<div class="empty" style="margin-top:22px">Ingen er tilmeldt endnu. Tilmeld dig nederst på siden under "Ny i ligaen?".</div>';
+ else if(stat(p)==='soon'){
+  const fp=pis[0];
+  $('tableWrap').innerHTML='<div class="joinnext"><div class="jt"><span class="chs soon">Kommer</span><h3>'+esc(monName(p))+' starter '+esc(fmtL(fp))+'</h3><p>Du skal tilmelde dig hver måned for at være med. Det gælder også, hvis du spillede sidste måned.</p><p>Betal de '+cfg.fee+' boosters til arrangøren på aftenen.</p>'+(function(){const el=entered(p).map(e=>{const x=P(e.player);return x?{...x,hero:e.hero||x.hero}:null}).filter(Boolean);return '<div class="jl"><b>Tilmeldt til '+esc(monName(p).split(' ')[0])+': '+el.length+'</b>'+(el.length?'<div>'+el.map(x=>'<span>'+dia(x)+'<em><b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i></em></span>').join('')+'</div>':'<p class="small">Ingen endnu. Bliv den første.</p>')+'</div>'})()+'</div><div id="joinSlot"></div></div>';
+  $('joinSlot').appendChild($('tilmeld'));$('tilmeldMoved').hidden=false;$('tilmeldMoved').innerHTML='<h3 class="nyh">Tilmeld dig</h3><p>Tilmeldingen til <b>'+esc(monName(p).toLowerCase())+'</b> står lige under stillingen øverst på siden.</p><a class="go" href="#stilling">Gå til tilmelding ↑</a>';
+ }
+ else if(!st.length)$('tableWrap').innerHTML='<div class="empty" style="margin-top:22px">Ingen kampe i '+esc(monName(p).toLowerCase())+' endnu. Stillingen fyldes op, når de første play-in-kampe er indberettet.</div>';
+ else{
+  const items=[];let qi=0;
+  const podN=0;
+  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
+  $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+matchList(x.id,p)+'</div>').join('')+'</div>':'';
+  st.forEach((x,i)=>{
+   if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
+   const q=x.att>=cfg.min,inT8=q&&qi<8;if(q)qi++;
+   const op=openP.has(x.id);
+   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+'</div></div>');
+  });
+  $('tableWrap').innerHTML='<div class="list">'+items.join('')+'</div>';
+ }
+
+ // formularer
+
+ // faner og status
+ {const tues=[];ps.concat(nextPer(ps[ps.length-1])).forEach(x=>tuesdays(x).forEach(d=>tues.push(d)));
+  const nx=tues.find(d=>d>=t&&d>=cfg.start),isF=nx&&!isPlayin(nx);
+  $('live').className='live'+(isF?' fin':'');
+  $('live').innerHTML=nx?'<i></i>'+(nx===t?(isF?'Finaleaften i aften':'Play-in i aften'):'Næste: '+(isF?'finaleaften':'play-in')+' '+esc(fmtL(nx))):'<i></i>Ligaen holder pause';}
+ {const om=openMonths(),fv=$('fMon').value,want=(om.includes(p)?p:null);
+  $('fMon').innerHTML=om.map(x=>'<option value="'+x+'">'+esc(monName(x))+(stat(x)==='live'?' (i gang)':'')+'</option>').join('')||'<option value="">Ingen åbne måneder</option>';
+  $('fMon').value=want||(om.includes(fv)?fv:(om.find(x=>stat(x)==='soon'&&x>=currentPer())||om[0]||''));}
+ // bracket
+ const bk=brackets[p],w=(bk&&bk.w)||{};
+ const lastPI=pis[pis.length-1],piDone=!!lastPI&&t>lastPI;
+ const seeds=(bk&&bk.seeds)?bk.seeds:(piDone?autoSeeds(p):[]),locked=seeds.length>0;
+ $('t8note').hidden=locked;
+ $('t8note').innerHTML=lastPI?'Bracketten bliver sat, når play-in er færdig. Sidste play-in er <b>'+esc(fmtL(lastPI))+'</b>, og de otte med flest point går videre til finaleaftenen <b>'+esc(fmtL(fin))+'</b>.':'';
+ const sd=i=>seeds[i]||null;
+ const rank=id=>seeds.indexOf(id)+1;
+ $('t8title').textContent='Finaleaften '+fmtD(fin);
+ {const won=w.f&&P(w.f),k=won?'done':(locked||t===fin)?'fin':t>fin?'done':'soon';
+  const T=won?['✓','Afgjort','Månedens mester: '+won.name+' ('+hs(won.hero)+')']:locked?['●','Finalen er i gang','Finaleaften '+fmtL(fin)+' · følg kampene herunder']:t===fin?['●','Finaleaften i aften','Top 8 bliver låst, når aftenen starter · seedning efter play-in']:t>fin?['–','Ikke spillet','Der blev ikke spillet Top 8 i '+monName(p).toLowerCase()]:['…','Kommer','Finaleaften '+fmtL(fin)+' · seedning hvis play-in sluttede i dag'];
+  const cp=currentPer(),go=k==='done'?(ps.includes(nextPer(p))?nextPer(p):cp):(p!==cp?cp:null),ok=go&&go!==p,el=$('t8sub');
+  el.className='stb '+k+(ok?' go':'');
+  if(ok){el.dataset.go=go;el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Gå til '+monName(go))}else{delete el.dataset.go;el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label')}
+  el.innerHTML='<span class="ic">'+T[0]+'</span><span class="tx"><b>'+esc(T[1])+'</b><span>'+esc(T[2])+'</span><span class="sm">'+esc(monName(p))+' · kvartfinaler 1–8, 4–5, 2–7, 3–6</span></span>'+(ok?'<span class="nx"><small>'+(k==='done'?'Næste måned':'Aktuel måned')+'</small><span>'+esc(monName(go))+' <em>→</em></span></span>':'');}
+ const slot=(id,key,label)=>{
+  const x=id?P(id):null,win=key&&w[key];
+  if(!x)return '<div class="slot" role="img" aria-label="'+esc(label)+'"><i></i><b></b></div>';
+  const cls=!x?' tbd':win?(win===id?' win':' lose'):'';
+  const clickable=ADMIN&&locked&&x&&key&&t>=fin;
+  return '<button type="button" class="qr'+cls+'"'+(clickable?' data-k="'+key+'" data-id="'+esc(id)+'"':' disabled')+' aria-label="'+(x?esc(x.name)+(clickable?' vinder':''):'Ikke afgjort')+'"><div class="rk gold">'+(rank(id)?'<span class="sn">'+rank(id)+'<small>'+ord(rank(id))+'</small></span>':'')+flag(x.country)+'</div><div class="nm"><b>'+(x?esc(x.name):esc(label))+'</b><i>'+(x?esc(hs(x.hero)):'&nbsp;')+'</i></div>'+dia(x)+'</button>'};
+ const QF=[[0,7],[3,4],[1,6],[2,5]];
+ $('qfs').innerHTML=QF.map(([a,b],i)=>'<div class="qf">'+slot(sd(a),'q'+i,locked?'Bye':'Ledig plads')+slot(sd(b),'q'+i,locked?'Bye':'Ledig plads')+'</div>').join('');
+ $('sfs').innerHTML=[0,1].map(j=>'<div class="qf">'+slot(w['q'+2*j]||null,'s'+j,'Vinder KF '+(2*j+1))+slot(w['q'+(2*j+1)]||null,'s'+j,'Vinder KF '+(2*j+2))+'</div>').join('');
+ $('fin').innerHTML='<div class="qf">'+slot(w.s0||null,'f','Vinder SF 1')+slot(w.s1||null,'f','Vinder SF 2')+'</div>';
+ const ch=w.f&&P(w.f);
+ $('champ').innerHTML=ch?'<div class="champ gold">'+dia(ch)+'<div><small>Månedens mester · '+esc(monName(p))+'</small>'+esc(ch.name)+flag(ch.country)+' · '+esc(hs(ch.hero))+'</div></div>':'';
+ $('bLock').hidden=true;$('bReset').hidden=!ADMIN||!(bk&&bk.w&&Object.keys(bk.w).length);
+ $('bLock').textContent='Lås Top 8 for '+monName(p).split(' ')[0].toLowerCase();
+ $('brHelp').innerHTML=locked?'<b>Top 8 blev sat automatisk</b> efter sidste play-in '+esc(fmtL(lastPI))+'. Seedning efter point: 1–8, 4–5, 2–7, 3–6.'+(ADMIN?(t>=fin?' Tryk på vinderen af hver kamp. Tryk igen på en anden for at rette.':' Vindere kan trykkes ind på finaleaftenen '+esc(fmtL(fin))+'.'):''):'';
+ $('brHelp').hidden=true;
+
+ // præmier
+ const W=[7,4,2.5,2.5,1,1,1,1],sw=20;
+ const share=W.map(v=>Math.floor(pool*v/sw));let left=pool-share.reduce((a,b)=>a+b,0);
+ for(const g of [[0],[1],[2,3],[4,5,6,7]].sort((x,y)=>(pool*W[y[0]]/sw%1)-(pool*W[x[0]]/sw%1)))if(left>=g.length){g.forEach(i=>share[i]++);left-=g.length}
+ share[0]+=left;
+ $('pzN').textContent=pool+' boosters';
+ $('pzSub').textContent=nEnt?nEnt+' tilmeldte × '+cfg.fee+' boosters':'';
+ $('poolTxt').textContent=pool?'Puljen for '+monName(p).toLowerCase()+' deles mellem Top 8.':'Puljen vokser med '+cfg.fee+' boosters for hver spiller, der tilmelder sig '+monName(p).toLowerCase()+'.';
+ const sup=n=>n+'<small>'+ord(n)+'</small>';
+ const lose=(pair,win)=>win?pair.filter(x=>x&&x!==win):[];
+ const res=[w.f?[w.f]:[],w.f?lose([w.s0,w.s1],w.f):[],[0,1].flatMap(j=>lose([w['q'+2*j],w['q'+(2*j+1)]],w['s'+j])),QF.flatMap(([a,b],i)=>lose([sd(a),sd(b)],w['q'+i]))];
+ const who=(ids,n)=>ids.length?ids.map(id=>{const x=P(id);return x?'<b>'+flag(x.country)+esc(x.name)+'</b>':''}).join(''):'<em>'+(locked?'Afgøres finaleaften':'Afgøres '+esc(fmtL(fin)))+'</em>';
+ const tiers=[[0,sup(1),1],[1,sup(2),1],[2,sup(3)+'–'+sup(4),2],[4,sup(5)+'–'+sup(8),4]];
+ $('prizes').innerHTML=tiers.map(([i,pl,n],k)=>'<div class="pzrow pzr r'+(k+1)+'"><span class="pl"><i></i><span class="ot">'+pl+'</span></span><span class="pr2">'+share[i]+' '+(share[i]===1?'booster':'boosters')+(n>1?'<small>hver</small>':'')+'</span><span class="who">'+who(res[k],n)+'</span></div>').join('');
+ const donePs=ps.filter(x=>finalsOf(x)<=t||(brackets[x]&&brackets[x].w&&brackets[x].w.f)).reverse();
+ $('past').innerHTML=donePs.length?donePs.map(x=>{const b=brackets[x],c=b&&b.w&&b.w.f&&P(b.w.f);
+  return '<button type="button" class="pm" data-p="'+x+'" aria-pressed="'+(x===p)+'"><span class="tab">'+esc(monName(x))+'</span>'+(c?dia(c)+'<b>'+esc(c.name)+flag(c.country)+'</b><i>'+esc(hs(c.hero))+'</i>':dia(null)+'<b>Ingen vinder</b><i>Bracketten blev ikke udfyldt</i>')+'<small>Finaleaften '+fmtD(finalsOf(x))+'</small></button>'}).join(''):'<div class="empty">Den første mester kåres '+fmtL(finalsOf(ps[0]))+'.</div>';
+
+ // regler
+ $('rules').innerHTML='<ol class="steps">'+[
+  ['Tilmeld dig måneden','Indskud '+cfg.fee+' boosters, som går i præmiepuljen. Brug samme navn hver gang.'],
+  ['Spil play-in om tirsdagen','Sejr giver 2 point, uafgjort 1 og tab 0. Dine første '+cfg.max+' kampe hver aften tæller.'],
+  ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
+  ['Finaleaften','Knockout, bedst af 1. Finalen er bedst af 3. Puljen deles mellem Top 8.']
+ ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
+ '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Ved pointlighed: flest sejre, derefter færrest kampe</p>';
+
+ renderArt();
+ $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;
+}
+
+$('tableWrap').addEventListener('click',e=>{const r=e.target.closest('.row[data-pid]');if(!r)return;togg(r)});
+$('tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.row[data-pid]');if(!r)return;e.preventDefault();togg(r)});
+function togg(r){const id=r.dataset.pid,pl=r.parentElement,op=!openP.has(id);op?openP.add(id):openP.delete(id);pl.classList.toggle('open',op);r.setAttribute('aria-expanded',op)}
+$('podium').addEventListener('click',e=>{const c=e.target.closest('.pc[data-pid]');if(!c)return;const id=c.dataset.pid;openP.has(id)?openP.delete(id):openP.add(id);render()});
+$('podium').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.pc[data-pid]');if(!c)return;e.preventDefault();c.click()});
+$('past').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;pick=b.dataset.p;render();$('stilling').scrollIntoView()});
+$('round').addEventListener('click',()=>{const g=$('round').dataset.go;if(!g)return;pick=g;render();$('stilling').scrollIntoView()});
+$('round').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('round').dataset.go){e.preventDefault();$('round').click()}});
+$('t8sub').addEventListener('click',()=>{const g=$('t8sub').dataset.go;if(!g)return;pick=g;render();$('stilling').scrollIntoView()});
+$('t8sub').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('t8sub').dataset.go){e.preventDefault();$('t8sub').click()}});
+$('months').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;pick=b.dataset.p;render()});
+
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).style.color=bad?'var(--red)':'var(--ok)'};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+$('tilmeld').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return say('mJoin','Siden skal være åbnet af en, der er logget ind, fx arrangørens telefon.',1);
+ const name=$('fName').value.trim().replace(/\s+/g,' '),hero=ccHero($('fHero').value),mon=$('fMon').value,cc=ccOf($('fLand').value);
+ if(!mon)return say('mJoin','Der er ingen åben måned at tilmelde sig lige nu.',1);
+ if(!name||!hero)return say('mJoin','Udfyld navn og hero.',1);
+ const nk=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+ const old=players.find(x=>nk(x.name)===nk(name));
+ if(old&&entries.some(x=>x.player===old.id&&x.period===mon))return say('mJoin',old.name+' er allerede tilmeldt '+monName(mon).toLowerCase()+'.',1);
+ $('bJoin').disabled=true;
+ try{let id=old?old.id:uid();
+  if(old){const {id:_i,...rest}=old;await db.doc('players/'+id).set({...rest,hero,country:cc})}
+  else await db.doc('players/'+id).set({name,hero,country:cc,joined:today(),ts:Date.now()});
+  await db.doc('entries/'+mon+'_'+id).set({player:id,period:mon,hero,ts:Date.now()});
+  e.target.reset();$('fMon').value=mon;say('mJoin',(old?old.name:name)+' er tilmeldt '+monName(mon).toLowerCase()+'. Husk de '+cfg.fee+' boosters.')}
+ catch(err){say('mJoin','Det lykkedes ikke at gemme. Prøv igen.',1)}
+ $('bJoin').disabled=false;
+});
+
+
+// bracket-handlinger
+const saveBk=async(p,doc,okMsg)=>{
+ try{await db.doc('brackets/'+p).set(doc);if(okMsg)say('mBr',okMsg)}
+ catch(err){say('mBr','Kunne ikke gemme. Kun arrangøren kan låse og udfylde bracketten.',1)}
+};
+$('bLock').addEventListener('click',async()=>{
+ if(!db)return say('mBr','Du skal være logget ind.',1);
+ const p=sel,seeds=standings(p).filter(x=>x.att>=cfg.min).slice(0,8).map(x=>x.id);
+ if(seeds.length<2)return say('mBr','Der skal være mindst 2 spillere med kampe i måneden for at låse Top 8.',1);
+ while(seeds.length<8)seeds.push(null);
+ await saveBk(p,{seeds,w:{},locked:Date.now()},'Top 8 er låst. God finaleaften!');
+});
+let resetArm=false;
+$('bReset').addEventListener('click',async()=>{
+ if(!db)return;
+ if(!resetArm){resetArm=true;$('bReset').textContent='Tryk igen for at nulstille';return}
+ resetArm=false;$('bReset').textContent='Nulstil vindere';
+ try{await db.doc('brackets/'+sel).delete();say('mBr','Vinderne er nulstillet. Top 8 er stadig sat efter point.')}catch(err){say('mBr','Kunne ikke nulstille. Kun arrangøren kan det.',1)}
+});
+$('top8').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-k]');if(!b||!db)return;
+ const p=sel,bk=brackets[p]||{seeds:autoSeeds(p),w:{}};if(!bk.seeds||!bk.seeds.length)bk.seeds=autoSeeds(p);
+ const k=b.dataset.k,id=b.dataset.id,w={...(bk.w||{})};
+ if(w[k]===id)return;
+ w[k]=id;
+ if(k[0]==='q'){delete w['s'+Math.floor(+k[1]/2)];delete w.f}
+ if(k[0]==='s')delete w.f;
+ const x=P(id);
+ await saveBk(p,{...bk,w},k==='f'&&x?x.name+' er månedens mester!':'');
+});
+
+$('artList').addEventListener('change',async e=>{
+ const inp=e.target.closest('input[type=file]');if(!inp||!inp.files[0]||!assets||!db)return;
+ const f=inp.files[0],h=inp.dataset.h,k=upK(h);
+ if(f.size>8e6)return say('mArt','Billedet er for stort. Vælg et under 8 MB.',1);
+ say('mArt','Uploader billede til '+h+'…');
+ try{const old=art[k];const r=await assets.upload(f);const sv=(sav&&sav[k])||{};await db.doc('heroart/'+k).set({hero:h,asset:r.id,url:r.url||null,...(sv.pos?{pos:sv.pos,zoom:sv.zoom}:{})});say('mArt','Billedet til '+h+' er gemt.');
+  if(old&&old.asset&&old.asset!==r.id){try{await assets.delete(old.asset)}catch(err){}}}
+ catch(err){say('mArt',(err&&err.message)||'Upload mislykkedes. Kun arrangøren kan uploade billeder.',1)}
+ inp.value='';
+});
+const frameOf=k=>{const v=f=>+document.querySelector('#artList input[data-k="'+k+'"][data-f="'+f+'"]').value;return{zoom:v('zoom'),pos:v('x')+'% '+v('y')+'%'}};
+$('artList').addEventListener('input',e=>{
+ const i=e.target.closest('input[type=range]');if(!i)return;const k=i.dataset.k,f=frameOf(k);
+ i.closest('.art').querySelectorAll('.ph img').forEach(m=>{const [x,y]=f.pos.split(' ');m.style.width=Math.round(f.zoom*100)+'%';m.style.transform='translate(-'+x+',-'+y+')'});
+});
+$('artList').addEventListener('change',async e=>{
+ const i=e.target.closest('input[type=range]');if(!i||!db)return;const k=i.dataset.k;
+ try{await db.doc('heroart/'+k).set({...art[k],...frameOf(k)});say('mArt','Udsnittet til '+((art[k]&&art[k].hero)||k)+' er gemt.')}catch(err){say('mArt','Kunne ikke gemme udsnittet.',1)}
+});
+$('artList').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-rm]');if(!b||!db)return;
+ const k=b.dataset.rm,old=art[k];
+ if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Bekræft';return}
+ try{await db.doc('heroart/'+k).delete();if(old&&old.asset&&assets){try{await assets.delete(old.asset)}catch(err){}}say('mArt','Billedet er fjernet.')}
+ catch(err){say('mArt','Kunne ikke fjerne billedet.',1)}
+});
+$('bCfg').addEventListener('click',async()=>{
+ if(!db)return say('mCfg','Du skal være logget ind.',1);
+ const n={start:$('cStart').value,min:0,max:+$('cMax').value,fee:+$('cFee').value,format:$('cFmt').value};
+ if(!n.start||parse(n.start).getDay()!==2)return say('mCfg','Ligaens første dag skal være en tirsdag.',1);
+ if(n.max<1)return say('mCfg','Mindst 1 kamp skal tælle pr. aften.',1);
+ try{await db.doc('config/league').set(n);say('mCfg','Gemt.')}catch(err){say('mCfg','Kunne ikke gemme. Kun arrangøren kan ændre indstillinger.',1)}
+});
+
+render();
+
+// Firebase
+const ART={'Arakni, 5L!p3d 7hRu 7h3 cR4X':['arakni-5lp3d','50% 55%',1.13],'Arakni, Huntsman':['arakni-huntsman','52% 48%',1.42],'Aurora, Legacy of Tempest':['aurora','86% 22%',1.95],'Azalea, Ace of Spades':['azalea-ace-of-spades','50% 47%',1],'Babaza, Bloodbeat Heartfather':['babaza','50% 36%',1.62],'Betsy, Skin in the Game':['betsy','40% 50%',1.2],'Bravo, Showstopper':['bravo-showstopper','50% 40%',1.27],'Dorinthea Ironsong':['dorinthea','45% 35%',1.45],'Dr. Mortimer, Blight of the Pits':['dr-mortimer','45% 35%',1.45],'Fang, Dracai of Blades':['fang','55% 45%',1.13],'Gravy Bones, Shipwrecked Looter':['gravy-bones','50% 40%',1.27],'Hala, Bladesaint of the Vow':['hala','50% 48%',1.05],'Huxley, Racketeer':['huxley','50% 45%',1.13],'Ira, Scarlet Revenger':['ira-scarlet-revenger','50% 45%',1.13],'Jarl Vetreiði':['jarl-vetreidi-2','50% 44%',1.2],'Katsu, the Wanderer':['katsu','50% 40%',1.27],'Kayo, Underhanded Cheat':['kayo-underhanded-cheat','44% 50%',1.22],'Levia, Shadowborn Abomination':['levia','50% 51%',1],'Lyath Goldmane, Vile Savant':['lyath','50% 51%',1],'Malice, Domina of the Dead':['malice-domina','50% 48%',1.05],'Marlynn, Treasure Hunter':['marlynn','52% 45%',0.9],"Maxx 'The Hype' Nitro":['maxx-hype','45% 55%',1],'Min, Genius':['min','45% 42%',1.2],'Olympia, Prized Fighter':['olympia','54% 55%',1.35],'Oscilio, Forked Continuum':['oscilio-forked','50% 57%',0.9],'Pleiades, Superstar':['pleiades','45% 52%',1],'Puffin, Hightail':['puffin','50% 50%',1],'Rhinar, Reckless Rampage':['rhinar-reckless','50% 43%',1.05],'Riptide, Lurker of the Deep':['riptide','50% 40%',1.27],'Ser Boltyn, Breaker of Dawn':['ser-boltyn','48% 32%',1.58],'Teklovossen, Esteemed Magnate':['teklovossen','40% 38%',1.34],'Tuffnut, Bumbling Hulkster':['tuffnut','45% 45%',1.13],'Uzuri, Switchblade':['uzuri','50% 40%',1.27],'Valda, Seismic Impact':['valda','50% 40%',1.27],'Viserai, the Forsaken':['viserai-forsaken','50% 40%',1.27],'Vyle, Catalyst of Collapse':['vyle','52% 45%',1],'Vynnset, Iron Maiden':['vynnset','50% 50%',1.42],'Zuul, Clubcaste':['zuul','52% 45%',1.13],'Zyggy Starlight':['zyggy','52% 40%',1.15]};
+const BUILT={};Object.entries(ART).forEach(([h,[f,pos,zoom]])=>BUILT[hkey(h)]={hero:h,url:'art/'+f+'.webp',pos,zoom});
+art={...BUILT};
+const FBCFG={apiKey:"AIzaSyBHrJr-m0N5RolpMMQOPDloWDXVPXbybLs",authDomain:"fnbklubliga.firebaseapp.com",projectId:"fnbklubliga",storageBucket:"fnbklubliga.firebasestorage.app",messagingSenderId:"281580827083",appId:"1:281580827083:web:70918b2f2710bbf080c64e"};
+async function loadFB(){
+ const V='https://www.gstatic.com/firebasejs/10.14.1/';
+ const [A,F,U]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js'),import(V+'firebase-auth.js')]);
+ const app=A.initializeApp(FBCFG),fs=F.getFirestore(app),au=U.getAuth(app);
+ const wrapQ=qs=>({docs:qs.docs.map(d=>({id:d.id,data:()=>d.data()}))});
+ return{
+  db:{collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),q=>cb(wrapQ(q)),er)}),
+      doc:p=>{const r=F.doc(fs,p);return{set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,x=>cb({exists:x.exists(),data:()=>x.data()}),er),get:async()=>{const x=await F.getDoc(r);return{exists:x.exists(),data:()=>x.data()}}}}},
+  onUser:cb=>U.onAuthStateChanged(au,cb),
+  login:()=>U.signInWithPopup(au,new U.GoogleAuthProvider()),
+  logout:()=>U.signOut(au)};
+}
+function renderLogin(fb){
+ const el=$('login');if(!fb){el.innerHTML='';return}
+ if(!me){el.innerHTML='<button type="button" class="ghost" id="bLogin">Arrangør-login</button>';return}
+ const nm=esc(me.displayName||me.email||'');
+ el.innerHTML=ADMIN?'<span>Logget ind som <b>'+nm+'</b> · arrangør</span><button type="button" class="ghost" id="bLogout">Log ud</button>'
+  :'<span>Logget ind som <b>'+nm+'</b>, men kontoen er ikke arrangør endnu. Konto-kode:</span><code>'+esc(me.uid)+'</code><button type="button" class="ghost" id="bLogout">Log ud</button>';
+}
+(async()=>{
+ const timer=setTimeout(()=>{$('status').textContent='Ligaen er længe om at svare. Prøv at genindlæse siden.'},10000);
+ let fb;try{fb=window.__FB||await loadFB()}catch(e){clearTimeout(timer);$('status').textContent='Kunne ikke forbinde til ligaen. Prøv at genindlæse siden.';render();return}
+ db=fb.db;
+ assets={upload:async()=>{throw new Error('Nye billeder lægges op via GitHub. Send dem til Claude.')},delete:async()=>{}};
+ let got=0;const done=()=>{if(++got>=2){clearTimeout(timer);$('status').textContent=''}};
+ const fail=()=>{clearTimeout(timer);$('status').textContent='Kunne ikke hente ligaen. Prøv at genindlæse siden.'};
+ db.collection('players').onSnapshot(x=>{players=x.docs.map(d=>({id:d.id,...d.data()}));done();render()},fail);
+ db.collection('matches').onSnapshot(x=>{matches=x.docs.map(d=>({id:d.id,...d.data()}));done();render()},fail);
+ db.collection('entries').onSnapshot(x=>{entries=x.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+ db.collection('brackets').onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());brackets=o;render()},()=>{});
+ db.collection('heroart').onSnapshot(x=>{const o={...BUILT};x.docs.forEach(d=>{const v=d.data()||{};o[d.id]={...(BUILT[d.id]||{}),...v}});art=o;render()},()=>{});
+ db.doc('config/league').onSnapshot(x=>{const d=x.exists?x.data():{};cfg={...DEF,...d,min:0};if(parse(cfg.start).getDay()!==2)cfg.start=DEF.start;render()},()=>{});
+ $('login').addEventListener('click',async e=>{
+  if(e.target.id==='bLogin'){try{await fb.login()}catch(err){}}
+  if(e.target.id==='bLogout'){await fb.logout()}
+ });
+ fb.onUser(async u=>{me=u;ADMIN=false;
+  if(u){try{const a=await db.doc('admins/'+u.uid).get();ADMIN=a.exists}catch(e){}}
+  renderLogin(fb);render()});
+ renderLogin(fb);
+})();
+}
+</script>
+</body>
+</html>
