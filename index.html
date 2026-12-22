@@ -1043,7 +1043,7 @@ function renderKampe(){
  const pre=nowMs()<st;
  $('kInH').textContent=pre?'Tjek ind':'Kommet senere?';
  $('kInT').innerHTML=pre?'Er du mødt op? Tjek ind inden <b>'+hm(st)+'</b>, så kommer du med i runde 1.':'Tjek ind nu, så er du med fra næste runde.';
- $('kChk').hidden=!ADMIN;
+ $('kChk').hidden=!ADMIN;$('kIn').hidden=!pre;
  $('kSub').textContent=(on?fmtL(t)+' · play-in':'Ingen play-in i dag · kun synlig for arrangøren');
  const ent=entered(p).map(e=>P(e.player)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'da'));
  const opt=(sel,list,ph)=>{const v=sel.value;sel.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(list.some(x=>x.id===v))sel.value=v};
