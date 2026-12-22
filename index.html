@@ -460,7 +460,8 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 .tb .rep input{max-width:92px;min-height:38px;font-size:17px;padding:4px 8px}
 .tb .done{margin-top:6px;color:var(--mut);font-size:13px}
 .tb .msg{margin:6px 0 0}.tb .msg:empty{display:none}
-.tb.bye .bd{color:var(--ink)}
+.tb.bye{border-style:dashed}.tb.bye .pl.win b{color:var(--ink)}
+.byeb{justify-content:flex-start}.byetag{display:inline-flex;align-items:center;justify-content:center;min-width:72px;height:34px;padding:0 14px;border:1px solid var(--g2);color:var(--g1);font:700 18px Oswald,sans-serif;letter-spacing:.12em}
 .prev summary{cursor:pointer;color:var(--g2);font:600 15px Oswald,sans-serif;text-transform:uppercase;margin-top:18px}
 .prev .tb{opacity:.85}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1062,7 +1063,7 @@ function renderKampe(){
   return '<div class="tb" data-id="'+esc(tb.id)+'" data-n="'+rd.n+'" data-a="'+esc(tb.a)+'" data-b="'+esc(tb.b)+'"><div class="no">Bord<b>'+tb.no+'</b></div><div class="bd"><div class="vs">'+pl(tb.a,'a',ra)+'<span class="mid">VS</span>'+pl(tb.b,'b',rb)+'</div>'+
   (m?'<div class="done">'+(m.r==='d'?'Uafgjort':esc(nameOf(m.r==='a'?m.a:m.b))+' vandt')+(m.by?' · indberettet af '+esc(nameOf(m.by))+' kl. '+hm(m.ts):'')+(ADMIN?' · <button type="button" class="ghost" data-del="'+esc(m.id)+'" style="min-height:26px;padding:0 8px;font-size:12px">Slet</button>':'')+'</div>'
    :(live?'<div class="rep"><button type="button" data-r="a">'+esc(nameOf(tb.a))+' vandt</button><button type="button" data-r="d">Uafgjort</button><button type="button" data-r="b">'+esc(nameOf(tb.b))+' vandt</button><input inputmode="numeric" maxlength="4" class="pin" placeholder="PIN" aria-label="PIN for en af spillerne"><button type="button" data-save="1">Gem</button></div><div class="msg" role="status"></div>':''))+'</div></div>'};
- const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bye</div><div class="bd">'+esc(nameOf(rd.bye))+' sidder over og får en sejr.</div></div>':'';
+ const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bord<b>'+(rd.tables.length+1)+'</b></div><div class="bd"><div class="vs">'+pl(rd.bye,'a','win')+'<span class="mid">VS</span><div class="pl r byeb"><span class="byetag">BYE</span></div></div><div class="done">Sidder over denne runde og får en sejr.</div></div></div>':'';
  if(nowMs()<st){
   $('kStat').innerHTML='<span>Runde 1 starter kl. '+hm(st)+'</span>';
   $('kRound').innerHTML='<div class="kwait">Parringerne til runde 1 kommer kl. '+hm(st)+'<b>'+ck.length+' tjekket ind</b></div>';$('kPrev').innerHTML='';
