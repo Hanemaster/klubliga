@@ -49,7 +49,7 @@ label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 <style>.dbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;text-align:center}.dbar a{color:#22190b}</style>
 </head>
 <body>
-<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes · <a href="./">Tilbage til ligaen</a></div>
+<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="?demo">Afsluttet december</a> · <a href="?demo=aften">Spilleaften</a> · <a href="./">Tilbage til ligaen</a></div>
 <style>
 .tbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px}
 .tbar a{color:#22190b;text-decoration:none;padding:6px 12px;border:1px solid rgba(34,25,11,.5);min-height:36px;display:inline-flex;align-items:center}
@@ -411,6 +411,56 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 .pztot #pzSub{color:var(--mut);font-size:14px}
 @media(max-width:640px){.pzrow{grid-template-columns:96px 1fr}.pzrow>span:nth-child(3){grid-column:1/-1;padding-top:0}.pzcap>span:nth-child(3){display:none}.pzr .who{padding-left:16px}.pzr .pl i{margin-bottom:-38px}.pztot>span:nth-child(3){padding-top:0}}
 </style>
+<style>
+#kampe .kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;margin-top:30px;align-items:start}
+#kampe .kform{border-left:3px solid var(--g2);padding:4px 0 4px 26px}
+#kampe .nyh{margin:0 0 14px;font:700 22px/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
+#kampe label,#kampe .klabel{display:block;margin:12px 0 6px;font-weight:600}
+.kres{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kres input{position:absolute;opacity:0;width:1px;height:1px}
+#kampe .kres label{margin:0!important;display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:4px;cursor:pointer;font:500 15px Oswald,sans-serif;text-transform:uppercase;background:#0f1a14;text-align:center;padding:4px}
+.kres input:checked+label{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);border-color:var(--g2)}
+.kres input:focus-visible+label{outline:2px solid var(--g1)}
+input.pin{max-width:140px;letter-spacing:.4em;font-size:20px;text-align:center}
+.pinhelp{margin:6px 0 0}
+.km{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 14px;background:rgba(8,14,11,.55);border:1px solid var(--line);border-left:3px solid var(--g3);margin-bottom:8px}
+.km.dis{border-left-color:var(--red)}
+.km .tx b{color:var(--ink);font-weight:600}.km .tx small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.km .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.km .act input{max-width:96px;min-height:40px;font-size:17px;padding:4px 8px}
+.km .act button{min-height:40px;padding:4px 12px;font-size:14px}
+.km .msg{grid-column:1/-1;margin:0}
+.km .msg:empty,.km .act:empty{display:none}.km{margin-bottom:6px}
+.kempty{color:var(--mut);font-size:15px;padding:6px 0}
+@media(max-width:860px){#kampe .kgrid{grid-template-columns:1fr;gap:30px}.km{grid-template-columns:1fr}.km .act{justify-content:flex-start}}
+</style>
+<section class="band" id="kampe" hidden>
+ <div class="wrap">
+  <h2 id="kTitle">Aftenens kampe</h2>
+  <div class="sub" id="kSub"></div>
+  <div class="kgrid">
+   <form class="kform" id="kForm" autocomplete="off">
+    <h3 class="nyh">Indberet kamp</h3>
+    <label for="kMe">Dig</label><select id="kMe" required></select>
+    <label for="kOpp">Modstander</label><select id="kOpp" required></select>
+    <div class="klabel">Resultat</div>
+    <div class="kres" role="radiogroup" aria-label="Resultat">
+     <input type="radio" name="kR" id="kRw" value="w" required><label for="kRw">Jeg vandt</label>
+     <input type="radio" name="kR" id="kRd" value="d"><label for="kRd">Uafgjort</label>
+     <input type="radio" name="kR" id="kRl" value="l"><label for="kRl">Jeg tabte</label>
+    </div>
+    <label for="kPin">Din PIN</label><input id="kPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin" placeholder="••••" required>
+    <div class="actions"><button id="bRep">Indberet</button></div>
+    <div class="msg" id="mRep" role="status"></div>
+    <p class="small">Kampen tæller med det samme. Er der en fejl, så sig det til arrangøren.</p>
+   </form>
+   <div class="klist">
+    <h3 class="nyh">Indberettet i aften</h3>
+    <div id="kDone"></div>
+   </div>
+  </div>
+ </div>
+</section>
 <section class="band" id="top8">
  <div class="wrap">
   <h2 id="t8title">Finaleaften</h2>
@@ -536,6 +586,9 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <input id="fName" required maxlength="40" autocomplete="name">
    <label for="fHero">Hero</label>
    <select id="fHero" required><option value="">Vælg hero</option></select>
+   <label for="fPin">PIN (4 cifre)</label>
+   <input id="fPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required placeholder="••••" class="pin">
+   <p class="small pinhelp">Ny spiller: vælg en PIN, du kan huske. Har du spillet før: skriv din PIN. Den bruges, når du indberetter dine kampe.</p>
    <label for="fLand">Land</label>
    <div class="land"><select id="fLand"></select><span id="fFlag" aria-hidden="true"></span></div>
    <div class="actions"><button id="bJoin">Tilmeld</button></div>
@@ -587,6 +640,12 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <div class="actions"><button id="bCfg" type="button">Gem indstillinger</button></div>
    <div class="msg" id="mCfg" role="status"></div>
   </details>
+  <details id="pinBox">
+   <summary>PIN og kampe</summary>
+   <p class="small">Har en spiller glemt sin PIN, så nulstil den her. Spilleren vælger en ny ved næste tilmelding eller indberetning.</p>
+   <div class="land"><select id="aPinP"></select><button type="button" id="bPinReset" class="ghost">Nulstil PIN</button></div>
+   <div class="msg" id="mPin" role="status"></div>
+  </details>
   <details id="artBox" hidden>
    <summary>Hero-billeder <span id="artCount" style="font:500 14px 'Source Sans 3',sans-serif;text-transform:none;color:var(--mut);margin-left:8px"></span></summary>
    <p class="small">Hero-billederne ligger på GitHub sammen med siden. Nye eller udskiftede billeder: send dem til Claude, så lægges de op. Billedet vises i ruderne i stillingen og bracketten. Brug art, som den er hentet.</p>
@@ -605,7 +664,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
 <script>
-var DEMO=new URLSearchParams(location.search).has('demo'),DEMODATE='2027-01-06';
+var QS=new URLSearchParams(location.search),DEMO=QS.has('demo'),DEMOAFTEN=QS.get('demo')==='aften',DEMODATE=DEMOAFTEN?'2026-12-29':'2027-01-06';
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -687,7 +746,7 @@ function standings(p){
  const P={};players.forEach(x=>P[x.id]={...x,pts:0,w:0,d:0,l:0,gp:0,nt:{}});
  const EN=new Map(entries.filter(e=>e.period===p).map(e=>[e.player,e]));
  EN.forEach((e,id)=>{if(P[id]&&e.hero)P[id].hero=e.hero});
- const ms=matches.filter(m=>per(m.date)===p).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ const ms=matches.filter(m=>per(m.date)===p&&(!m.status||m.status==='ok')).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
  for(const m of ms)for(const side of ['a','b']){
   const x=P[m[side]];if(!x)continue;
   x.gp++;x.nt[m.date]=(x.nt[m.date]||0)+1;
@@ -716,7 +775,7 @@ function stat(x){const t=today(),pi=playins(x),f=finalsOf(x),b=brackets[x],won=b
 const SL={done:'Afsluttet',fin:'Finaleaften',live:'Igang',soon:'Kommer'};
 const chip=(k,txt)=>'<span class="chs '+k+'">'+(k==='live'||k==='fin'?'<i></i>':k==='done'?'<b>✓</b>':'')+esc(txt)+'</span>';
 function render(){
- $('admin').hidden=!ADMIN;$('dbar').hidden=!DEMO;
+ $('admin').hidden=!ADMIN;try{renderKampe()}catch(e){}$('dbar').hidden=!DEMO;if(DEMO)$('dPin').textContent=DEMOAFTEN?' · PIN for alle: 1234':'';
  const ps=periods();sel=(pick&&ps.includes(pick))?pick:currentPer();
  const p=sel,t=today(),st=standings(p),pis=playins(p),fin=finalsOf(p);
  const nEnt=Math.max(entered(p).length,st.length),pool=nEnt*cfg.fee;
@@ -857,22 +916,76 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 
 $('tilmeld').addEventListener('submit',async e=>{
  e.preventDefault();if(!db)return say('mJoin','Siden skal være åbnet af en, der er logget ind, fx arrangørens telefon.',1);
- const name=$('fName').value.trim().replace(/\s+/g,' '),hero=ccHero($('fHero').value),mon=$('fMon').value,cc=ccOf($('fLand').value);
+ const name=$('fName').value.trim().replace(/\s+/g,' '),hero=ccHero($('fHero').value),mon=$('fMon').value,cc=ccOf($('fLand').value),pin=$('fPin').value.trim();
  if(!mon)return say('mJoin','Der er ingen åben måned at tilmelde sig lige nu.',1);
  if(!name||!hero)return say('mJoin','Udfyld navn og hero.',1);
+ if(!okPin(pin))return say('mJoin','PIN skal være 4 cifre.',1);
  const nk=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
  const old=players.find(x=>nk(x.name)===nk(name));
  if(old&&entries.some(x=>x.player===old.id&&x.period===mon))return say('mJoin',old.name+' er allerede tilmeldt '+monName(mon).toLowerCase()+'.',1);
  $('bJoin').disabled=true;
  try{let id=old?old.id:uid();
-  if(old){const {id:_i,...rest}=old;await db.doc('players/'+id).set({...rest,hero,country:cc})}
-  else await db.doc('players/'+id).set({name,hero,country:cc,joined:today(),ts:Date.now()});
-  await db.doc('entries/'+mon+'_'+id).set({player:id,period:mon,hero,ts:Date.now()});
+  const h=await pinHash(id,pin),eid=mon+'_'+id,ops=[];
+  if(old){const {id:_i,...rest}=old;
+   if(old.hasPin)ops.push(['proofs/e_'+eid,{player:id,h,ts:Date.now()}]);else ops.push(['pins/'+id,{h}]);
+   ops.push(['players/'+id,{...rest,hero,country:cc,hasPin:true}])}
+  else{ops.push(['players/'+id,{name,hero,country:cc,joined:today(),ts:Date.now(),hasPin:true}]);ops.push(['pins/'+id,{h}])}
+  ops.push(['entries/'+eid,{player:id,period:mon,hero,ts:Date.now()}]);
+  await db.batch(ops);
   e.target.reset();$('fMon').value=mon;say('mJoin',(old?old.name:name)+' er tilmeldt '+monName(mon).toLowerCase()+'. Husk de '+cfg.fee+' boosters.')}
- catch(err){say('mJoin','Det lykkedes ikke at gemme. Prøv igen.',1)}
+ catch(err){say('mJoin',old&&old.hasPin?'Forkert PIN for '+old.name+'. Har du glemt den, så spørg arrangøren.':'Det lykkedes ikke at gemme. Prøv igen.',1)}
  $('bJoin').disabled=false;
 });
 
+
+
+// PIN og kampe
+const pinHash=async(id,pin)=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('klubliga:'+id+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const okPin=v=>/^[0-9]{4}$/.test(v);
+const nameOf=id=>{const x=P(id);return x?x.name:'?'};
+function renderKampe(){
+ const t=today(),p=per(t),on=isPlayin(t);
+ $('kampe').hidden=!(on||ADMIN);
+ if($('kampe').hidden)return;
+ $('kTitle').textContent='Aftenens kampe';
+ $('kSub').textContent=on?fmtL(t)+' · play-in':'Ingen play-in i dag · kun synlig for arrangøren';
+ const ent=entered(p).map(e=>P(e.player)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'da'));
+ const opt=(sel,list,ph)=>{const v=sel.value;sel.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(list.some(x=>x.id===v))sel.value=v};
+ opt($('kMe'),ent,'Vælg dig selv');
+ opt($('kOpp'),ent.filter(x=>x.id!==$('kMe').value),'Vælg modstander');
+ const tonight=matches.filter(m=>m.date===t).sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const line=m=>m.r==='d'?esc(nameOf(m.a))+' og '+esc(nameOf(m.b))+' spillede <b>uafgjort</b>':'<b>'+esc(nameOf(m.r==='a'?m.a:m.b))+'</b> vandt over '+esc(nameOf(m.r==='a'?m.b:m.a));
+ const tm=d=>{const x=new Date(d||0);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
+ $('kDone').innerHTML=tonight.length?tonight.map(m=>'<div class="km" data-m="'+esc(m.id)+'"><div class="tx">'+line(m)+'<small>'+(m.by?'Indberettet af '+esc(nameOf(m.by))+' kl. '+tm(m.ts):'Indtastet af arrangøren')+'</small></div><div class="act">'+(ADMIN?'<button type="button" class="ghost" data-a="del">Slet</button>':'')+'</div><div class="msg" role="status"></div></div>').join(''):'<div class="kempty">Ingen kampe indberettet endnu.</div>';
+ if(ADMIN){const sel=$('aPinP'),v=sel.value;sel.innerHTML='<option value="">Vælg spiller</option>'+players.slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+(x.hasPin?'':' (ingen PIN)')+'</option>').join('');sel.value=v}
+}
+$('kMe').addEventListener('change',()=>renderKampe());
+$('kForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return;
+ const t=today(),me=$('kMe').value,opp=$('kOpp').value,pin=$('kPin').value.trim(),rv=(document.querySelector('input[name=kR]:checked')||{}).value;
+ if(!me||!opp||!rv)return say('mRep','Vælg dig selv, din modstander og resultatet.',1);
+ if(me===opp)return say('mRep','Du kan ikke spille mod dig selv.',1);
+ if(!okPin(pin))return say('mRep','PIN skal være 4 cifre.',1);
+ const r=rv==='d'?'d':rv==='w'?'a':'b',id=uid(),h=await pinHash(me,pin),mp=P(me),ops=[];
+ if(!mp.hasPin){ops.push(['pins/'+me,{h}]);ops.push(['players/'+me,{...strip(mp),hasPin:true}])}
+ ops.push(['proofs/r_'+id,{player:me,h,ts:Date.now()}]);
+ ops.push(['matches/'+id,{a:me,b:opp,r,date:t,ts:Date.now(),status:'ok',by:me}]);
+ $('bRep').disabled=true;
+ try{await db.batch(ops);e.target.reset();$('kMe').value=me;renderKampe();say('mRep','Kampen mod '+nameOf(opp)+' er gemt og tæller med i stillingen.')}
+ catch(err){say('mRep','Forkert PIN for '+nameOf(me)+'. Har du glemt den, så spørg arrangøren.',1)}
+ $('bRep').disabled=false;
+});
+$('kampe').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-a]');if(!b||!db||!ADMIN)return;
+ const box=b.closest('.km'),id=box.dataset.m,msg=box.querySelector('.msg');
+ if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Bekræft slet';return}
+ try{await db.doc('matches/'+id).delete()}catch(err){msg.textContent='Kunne ikke slette.';msg.style.color='var(--red)'}
+});
+$('bPinReset').addEventListener('click',async()=>{
+ const id=$('aPinP').value;if(!id||!ADMIN)return say('mPin','Vælg en spiller.',1);
+ try{await db.doc('pins/'+id).delete();await db.doc('players/'+id).set({...strip(P(id)),hasPin:false});say('mPin','PIN for '+nameOf(id)+' er nulstillet.')}catch(err){say('mPin','Kunne ikke nulstille PIN.',1)}
+});
+const strip=x=>{const {id,...r}=x||{};return r};
 
 // bracket-handlinger
 const saveBk=async(p,doc,okMsg)=>{
@@ -953,7 +1066,8 @@ async function loadFB(){
  const wrapQ=qs=>({docs:qs.docs.map(d=>({id:d.id,data:()=>d.data()}))});
  return{
   db:{collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),q=>cb(wrapQ(q)),er)}),
-      doc:p=>{const r=F.doc(fs,p);return{set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,x=>cb({exists:x.exists(),data:()=>x.data()}),er),get:async()=>{const x=await F.getDoc(r);return{exists:x.exists(),data:()=>x.data()}}}}},
+      batch:async ops=>{const b=F.writeBatch(fs);ops.forEach(([p,d])=>d===null?b.delete(F.doc(fs,p)):b.set(F.doc(fs,p),d));await b.commit()},
+  doc:p=>{const r=F.doc(fs,p);return{set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,x=>cb({exists:x.exists(),data:()=>x.data()}),er),get:async()=>{const x=await F.getDoc(r);return{exists:x.exists(),data:()=>x.data()}}}}},
   onUser:cb=>U.onAuthStateChanged(au,cb),
   login:()=>U.signInWithPopup(au,new U.GoogleAuthProvider()),
   logout:()=>U.signOut(au)};
@@ -990,21 +1104,25 @@ function renderLogin(fb){
 
 // demo med opdigtede data (?demo), intet gemmes
 if(DEMO){
-pick='2026-12';
+pick=DEMOAFTEN?null:'2026-12';
 const TEST={"players": [{"id": "p0", "name": "Mads", "hero": "Marlynn, Treasure Hunter", "joined": "2026-10-13", "ts": 0}, {"id": "p1", "name": "Mikkel", "hero": "Teklovossen, Esteemed Magnate", "joined": "2026-10-13", "ts": 1}, {"id": "p2", "name": "Frederik", "hero": "Pleiades, Superstar", "joined": "2026-10-13", "ts": 2}, {"id": "p3", "name": "Rasmus", "hero": "Zuul, Clubcaste", "joined": "2026-10-13", "ts": 3}, {"id": "p4", "name": "Kasper", "hero": "Aurora, Legacy of Tempest", "joined": "2026-10-13", "ts": 4}, {"id": "p5", "name": "Anders", "hero": "Malice, Domina of the Dead", "joined": "2026-10-13", "ts": 5}, {"id": "p6", "name": "Jonas", "hero": "Bravo, Showstopper", "joined": "2026-10-13", "ts": 6}, {"id": "p7", "name": "Christian", "hero": "Olympia, Prized Fighter", "joined": "2026-10-13", "ts": 7}, {"id": "p8", "name": "Nikolaj", "hero": "Bravo, Showstopper", "joined": "2026-10-13", "ts": 8}, {"id": "p9", "name": "Thomas", "hero": "Azalea, Ace of Spades", "joined": "2026-10-13", "ts": 9}, {"id": "p10", "name": "Mathias", "hero": "Ser Boltyn, Breaker of Dawn", "joined": "2026-10-13", "ts": 10}, {"id": "p11", "name": "Emil", "hero": "Vynnset, Iron Maiden", "joined": "2026-10-13", "ts": 11}, {"id": "p12", "name": "Oliver", "hero": "Fang, Dracai of Blades", "joined": "2026-10-13", "ts": 12}, {"id": "p13", "name": "Lucas", "hero": "Fang, Dracai of Blades", "joined": "2026-10-13", "ts": 13}], "matches": [{"id": "m0", "a": "p9", "b": "p8", "r": "a", "date": "2026-10-13", "ts": 0}, {"id": "m1", "a": "p10", "b": "p6", "r": "a", "date": "2026-10-13", "ts": 1}, {"id": "m2", "a": "p4", "b": "p12", "r": "b", "date": "2026-10-13", "ts": 2}, {"id": "m3", "a": "p1", "b": "p13", "r": "a", "date": "2026-10-13", "ts": 3}, {"id": "m4", "a": "p1", "b": "p3", "r": "b", "date": "2026-10-13", "ts": 4}, {"id": "m5", "a": "p10", "b": "p13", "r": "a", "date": "2026-10-13", "ts": 5}, {"id": "m6", "a": "p9", "b": "p12", "r": "b", "date": "2026-10-13", "ts": 6}, {"id": "m7", "a": "p6", "b": "p4", "r": "d", "date": "2026-10-13", "ts": 7}, {"id": "m8", "a": "p6", "b": "p10", "r": "a", "date": "2026-10-13", "ts": 8}, {"id": "m9", "a": "p8", "b": "p13", "r": "a", "date": "2026-10-13", "ts": 9}, {"id": "m10", "a": "p1", "b": "p9", "r": "a", "date": "2026-10-13", "ts": 10}, {"id": "m11", "a": "p3", "b": "p12", "r": "a", "date": "2026-10-13", "ts": 11}, {"id": "m12", "a": "p6", "b": "p9", "r": "a", "date": "2026-10-13", "ts": 12}, {"id": "m13", "a": "p10", "b": "p13", "r": "a", "date": "2026-10-13", "ts": 13}, {"id": "m14", "a": "p4", "b": "p1", "r": "b", "date": "2026-10-13", "ts": 14}, {"id": "m15", "a": "p12", "b": "p3", "r": "a", "date": "2026-10-13", "ts": 15}, {"id": "m16", "a": "p1", "b": "p3", "r": "a", "date": "2026-10-20", "ts": 16}, {"id": "m17", "a": "p0", "b": "p13", "r": "a", "date": "2026-10-20", "ts": 17}, {"id": "m18", "a": "p4", "b": "p6", "r": "a", "date": "2026-10-20", "ts": 18}, {"id": "m19", "a": "p12", "b": "p7", "r": "a", "date": "2026-10-20", "ts": 19}, {"id": "m20", "a": "p0", "b": "p9", "r": "b", "date": "2026-10-20", "ts": 20}, {"id": "m21", "a": "p12", "b": "p13", "r": "a", "date": "2026-10-20", "ts": 21}, {"id": "m22", "a": "p4", "b": "p3", "r": "b", "date": "2026-10-20", "ts": 22}, {"id": "m23", "a": "p7", "b": "p1", "r": "a", "date": "2026-10-20", "ts": 23}, {"id": "m24", "a": "p1", "b": "p0", "r": "a", "date": "2026-10-20", "ts": 24}, {"id": "m25", "a": "p4", "b": "p13", "r": "a", "date": "2026-10-20", "ts": 25}, {"id": "m26", "a": "p7", "b": "p6", "r": "b", "date": "2026-10-20", "ts": 26}, {"id": "m27", "a": "p3", "b": "p9", "r": "a", "date": "2026-10-20", "ts": 27}, {"id": "m28", "a": "p13", "b": "p3", "r": "b", "date": "2026-10-20", "ts": 28}, {"id": "m29", "a": "p1", "b": "p6", "r": "b", "date": "2026-10-20", "ts": 29}, {"id": "m30", "a": "p12", "b": "p4", "r": "a", "date": "2026-10-20", "ts": 30}, {"id": "m31", "a": "p9", "b": "p7", "r": "b", "date": "2026-10-20", "ts": 31}, {"id": "m32", "a": "p3", "b": "p9", "r": "b", "date": "2026-10-27", "ts": 32}, {"id": "m33", "a": "p13", "b": "p10", "r": "a", "date": "2026-10-27", "ts": 33}, {"id": "m34", "a": "p4", "b": "p7", "r": "a", "date": "2026-10-27", "ts": 34}, {"id": "m35", "a": "p6", "b": "p8", "r": "b", "date": "2026-10-27", "ts": 35}, {"id": "m36", "a": "p1", "b": "p0", "r": "a", "date": "2026-10-27", "ts": 36}, {"id": "m37", "a": "p6", "b": "p9", "r": "b", "date": "2026-10-27", "ts": 37}, {"id": "m38", "a": "p4", "b": "p3", "r": "a", "date": "2026-10-27", "ts": 38}, {"id": "m39", "a": "p1", "b": "p7", "r": "a", "date": "2026-10-27", "ts": 39}, {"id": "m40", "a": "p0", "b": "p13", "r": "a", "date": "2026-10-27", "ts": 40}, {"id": "m41", "a": "p8", "b": "p10", "r": "b", "date": "2026-10-27", "ts": 41}, {"id": "m42", "a": "p3", "b": "p4", "r": "b", "date": "2026-10-27", "ts": 42}, {"id": "m43", "a": "p6", "b": "p0", "r": "b", "date": "2026-10-27", "ts": 43}, {"id": "m44", "a": "p8", "b": "p1", "r": "b", "date": "2026-10-27", "ts": 44}, {"id": "m45", "a": "p9", "b": "p7", "r": "b", "date": "2026-10-27", "ts": 45}, {"id": "m46", "a": "p13", "b": "p10", "r": "d", "date": "2026-10-27", "ts": 46}, {"id": "m47", "a": "p3", "b": "p4", "r": "a", "date": "2026-10-27", "ts": 47}, {"id": "m48", "a": "p7", "b": "p1", "r": "b", "date": "2026-10-27", "ts": 48}, {"id": "m49", "a": "p6", "b": "p13", "r": "b", "date": "2026-10-27", "ts": 49}, {"id": "m50", "a": "p9", "b": "p10", "r": "b", "date": "2026-10-27", "ts": 50}, {"id": "m51", "a": "p8", "b": "p0", "r": "a", "date": "2026-10-27", "ts": 51}, {"id": "m52", "a": "p5", "b": "p6", "r": "b", "date": "2026-11-10", "ts": 52}, {"id": "m53", "a": "p4", "b": "p11", "r": "a", "date": "2026-11-10", "ts": 53}, {"id": "m54", "a": "p9", "b": "p8", "r": "a", "date": "2026-11-10", "ts": 54}, {"id": "m55", "a": "p13", "b": "p0", "r": "b", "date": "2026-11-10", "ts": 55}, {"id": "m56", "a": "p5", "b": "p4", "r": "a", "date": "2026-11-10", "ts": 56}, {"id": "m57", "a": "p13", "b": "p9", "r": "a", "date": "2026-11-10", "ts": 57}, {"id": "m58", "a": "p0", "b": "p8", "r": "a", "date": "2026-11-10", "ts": 58}, {"id": "m59", "a": "p6", "b": "p11", "r": "d", "date": "2026-11-10", "ts": 59}, {"id": "m60", "a": "p4", "b": "p11", "r": "a", "date": "2026-11-10", "ts": 60}, {"id": "m61", "a": "p9", "b": "p5", "r": "a", "date": "2026-11-10", "ts": 61}, {"id": "m62", "a": "p13", "b": "p6", "r": "a", "date": "2026-11-10", "ts": 62}, {"id": "m63", "a": "p0", "b": "p8", "r": "a", "date": "2026-11-10", "ts": 63}, {"id": "m64", "a": "p6", "b": "p0", "r": "b", "date": "2026-11-17", "ts": 64}, {"id": "m65", "a": "p5", "b": "p4", "r": "a", "date": "2026-11-17", "ts": 65}, {"id": "m66", "a": "p13", "b": "p9", "r": "b", "date": "2026-11-17", "ts": 66}, {"id": "m67", "a": "p1", "b": "p11", "r": "a", "date": "2026-11-17", "ts": 67}, {"id": "m68", "a": "p9", "b": "p13", "r": "b", "date": "2026-11-17", "ts": 68}, {"id": "m69", "a": "p11", "b": "p1", "r": "a", "date": "2026-11-17", "ts": 69}, {"id": "m70", "a": "p5", "b": "p0", "r": "b", "date": "2026-11-17", "ts": 70}, {"id": "m71", "a": "p6", "b": "p4", "r": "b", "date": "2026-11-17", "ts": 71}, {"id": "m72", "a": "p4", "b": "p1", "r": "a", "date": "2026-11-17", "ts": 72}, {"id": "m73", "a": "p11", "b": "p13", "r": "b", "date": "2026-11-17", "ts": 73}, {"id": "m74", "a": "p0", "b": "p6", "r": "b", "date": "2026-11-17", "ts": 74}, {"id": "m75", "a": "p9", "b": "p5", "r": "b", "date": "2026-11-17", "ts": 75}, {"id": "m76", "a": "p5", "b": "p13", "r": "a", "date": "2026-11-17", "ts": 76}, {"id": "m77", "a": "p4", "b": "p11", "r": "a", "date": "2026-11-17", "ts": 77}, {"id": "m78", "a": "p9", "b": "p1", "r": "b", "date": "2026-11-17", "ts": 78}, {"id": "m79", "a": "p6", "b": "p0", "r": "a", "date": "2026-11-17", "ts": 79}, {"id": "m80", "a": "p4", "b": "p8", "r": "a", "date": "2026-11-24", "ts": 80}, {"id": "m81", "a": "p13", "b": "p7", "r": "a", "date": "2026-11-24", "ts": 81}, {"id": "m82", "a": "p9", "b": "p1", "r": "a", "date": "2026-11-24", "ts": 82}, {"id": "m83", "a": "p0", "b": "p6", "r": "a", "date": "2026-11-24", "ts": 83}, {"id": "m84", "a": "p13", "b": "p1", "r": "b", "date": "2026-11-24", "ts": 84}, {"id": "m85", "a": "p0", "b": "p4", "r": "b", "date": "2026-11-24", "ts": 85}, {"id": "m86", "a": "p5", "b": "p7", "r": "a", "date": "2026-11-24", "ts": 86}, {"id": "m87", "a": "p6", "b": "p8", "r": "b", "date": "2026-11-24", "ts": 87}, {"id": "m88", "a": "p5", "b": "p13", "r": "b", "date": "2026-11-24", "ts": 88}, {"id": "m89", "a": "p9", "b": "p0", "r": "b", "date": "2026-11-24", "ts": 89}, {"id": "m90", "a": "p1", "b": "p4", "r": "b", "date": "2026-11-24", "ts": 90}, {"id": "m91", "a": "p8", "b": "p7", "r": "b", "date": "2026-11-24", "ts": 91}, {"id": "m92", "a": "p0", "b": "p9", "r": "b", "date": "2026-11-24", "ts": 92}, {"id": "m93", "a": "p7", "b": "p13", "r": "a", "date": "2026-11-24", "ts": 93}, {"id": "m94", "a": "p1", "b": "p4", "r": "a", "date": "2026-11-24", "ts": 94}, {"id": "m95", "a": "p8", "b": "p5", "r": "d", "date": "2026-11-24", "ts": 95}, {"id": "m96", "a": "p7", "b": "p9", "r": "a", "date": "2026-12-08", "ts": 96}, {"id": "m97", "a": "p4", "b": "p11", "r": "b", "date": "2026-12-08", "ts": 97}, {"id": "m98", "a": "p10", "b": "p5", "r": "b", "date": "2026-12-08", "ts": 98}, {"id": "m99", "a": "p1", "b": "p12", "r": "b", "date": "2026-12-08", "ts": 99}, {"id": "m100", "a": "p1", "b": "p4", "r": "b", "date": "2026-12-08", "ts": 100}, {"id": "m101", "a": "p10", "b": "p5", "r": "a", "date": "2026-12-08", "ts": 101}, {"id": "m102", "a": "p9", "b": "p7", "r": "a", "date": "2026-12-08", "ts": 102}, {"id": "m103", "a": "p11", "b": "p12", "r": "a", "date": "2026-12-08", "ts": 103}, {"id": "m104", "a": "p9", "b": "p5", "r": "a", "date": "2026-12-08", "ts": 104}, {"id": "m105", "a": "p7", "b": "p10", "r": "a", "date": "2026-12-08", "ts": 105}, {"id": "m106", "a": "p12", "b": "p4", "r": "b", "date": "2026-12-08", "ts": 106}, {"id": "m107", "a": "p1", "b": "p11", "r": "a", "date": "2026-12-08", "ts": 107}, {"id": "m108", "a": "p12", "b": "p10", "r": "a", "date": "2026-12-08", "ts": 108}, {"id": "m109", "a": "p11", "b": "p5", "r": "b", "date": "2026-12-08", "ts": 109}, {"id": "m110", "a": "p7", "b": "p4", "r": "a", "date": "2026-12-08", "ts": 110}, {"id": "m111", "a": "p1", "b": "p9", "r": "a", "date": "2026-12-08", "ts": 111}, {"id": "m112", "a": "p8", "b": "p9", "r": "b", "date": "2026-12-15", "ts": 112}, {"id": "m113", "a": "p6", "b": "p7", "r": "b", "date": "2026-12-15", "ts": 113}, {"id": "m114", "a": "p12", "b": "p11", "r": "a", "date": "2026-12-15", "ts": 114}, {"id": "m115", "a": "p1", "b": "p12", "r": "b", "date": "2026-12-15", "ts": 115}, {"id": "m116", "a": "p6", "b": "p9", "r": "b", "date": "2026-12-15", "ts": 116}, {"id": "m117", "a": "p8", "b": "p7", "r": "a", "date": "2026-12-15", "ts": 117}, {"id": "m118", "a": "p8", "b": "p1", "r": "a", "date": "2026-12-15", "ts": 118}, {"id": "m119", "a": "p6", "b": "p12", "r": "a", "date": "2026-12-15", "ts": 119}, {"id": "m120", "a": "p7", "b": "p9", "r": "b", "date": "2026-12-15", "ts": 120}, {"id": "m121", "a": "p12", "b": "p9", "r": "a", "date": "2026-12-22", "ts": 121}, {"id": "m122", "a": "p11", "b": "p5", "r": "b", "date": "2026-12-22", "ts": 122}, {"id": "m123", "a": "p8", "b": "p6", "r": "a", "date": "2026-12-22", "ts": 123}, {"id": "m124", "a": "p10", "b": "p4", "r": "b", "date": "2026-12-22", "ts": 124}, {"id": "m125", "a": "p11", "b": "p10", "r": "a", "date": "2026-12-22", "ts": 125}, {"id": "m126", "a": "p9", "b": "p6", "r": "b", "date": "2026-12-22", "ts": 126}, {"id": "m127", "a": "p8", "b": "p5", "r": "b", "date": "2026-12-22", "ts": 127}, {"id": "m128", "a": "p7", "b": "p12", "r": "b", "date": "2026-12-22", "ts": 128}, {"id": "m129", "a": "p6", "b": "p9", "r": "a", "date": "2026-12-22", "ts": 129}, {"id": "m130", "a": "p7", "b": "p4", "r": "a", "date": "2026-12-22", "ts": 130}, {"id": "m131", "a": "p5", "b": "p11", "r": "b", "date": "2026-12-22", "ts": 131}, {"id": "m132", "a": "p8", "b": "p10", "r": "a", "date": "2026-12-22", "ts": 132}, {"id": "m133", "a": "p11", "b": "p5", "r": "a", "date": "2026-12-22", "ts": 133}, {"id": "m134", "a": "p8", "b": "p6", "r": "b", "date": "2026-12-22", "ts": 134}, {"id": "m135", "a": "p9", "b": "p7", "r": "b", "date": "2026-12-22", "ts": 135}, {"id": "m136", "a": "p10", "b": "p4", "r": "a", "date": "2026-12-22", "ts": 136}, {"id": "m137", "a": "p8", "b": "p11", "r": "b", "date": "2026-12-29", "ts": 137}, {"id": "m138", "a": "p6", "b": "p12", "r": "a", "date": "2026-12-29", "ts": 138}, {"id": "m139", "a": "p1", "b": "p7", "r": "a", "date": "2026-12-29", "ts": 139}, {"id": "m140", "a": "p5", "b": "p9", "r": "a", "date": "2026-12-29", "ts": 140}, {"id": "m141", "a": "p11", "b": "p9", "r": "b", "date": "2026-12-29", "ts": 141}, {"id": "m142", "a": "p7", "b": "p10", "r": "a", "date": "2026-12-29", "ts": 142}, {"id": "m143", "a": "p8", "b": "p6", "r": "b", "date": "2026-12-29", "ts": 143}, {"id": "m144", "a": "p5", "b": "p1", "r": "a", "date": "2026-12-29", "ts": 144}, {"id": "m145", "a": "p8", "b": "p12", "r": "b", "date": "2026-12-29", "ts": 145}, {"id": "m146", "a": "p10", "b": "p9", "r": "b", "date": "2026-12-29", "ts": 146}, {"id": "m147", "a": "p1", "b": "p6", "r": "a", "date": "2026-12-29", "ts": 147}, {"id": "m148", "a": "p11", "b": "p5", "r": "b", "date": "2026-12-29", "ts": 148}, {"id": "m149", "a": "p7", "b": "p1", "r": "a", "date": "2026-12-29", "ts": 149}, {"id": "m150", "a": "p12", "b": "p11", "r": "a", "date": "2026-12-29", "ts": 150}, {"id": "m151", "a": "p9", "b": "p6", "r": "a", "date": "2026-12-29", "ts": 151}, {"id": "m152", "a": "p10", "b": "p8", "r": "a", "date": "2026-12-29", "ts": 152}], "entries": [{"player": "p6", "period": "2026-10", "hero": "Bravo, Showstopper", "ts": 0}, {"player": "p1", "period": "2026-10", "hero": "Fang, Dracai of Blades", "ts": 0}, {"player": "p3", "period": "2026-10", "hero": "Zuul, Clubcaste", "ts": 0}, {"player": "p12", "period": "2026-10", "hero": "Jarl Vetreiði", "ts": 0}, {"player": "p8", "period": "2026-10", "hero": "Dr. Mortimer, Blight of the Pits", "ts": 0}, {"player": "p13", "period": "2026-10", "hero": "Fang, Dracai of Blades", "ts": 0}, {"player": "p0", "period": "2026-10", "hero": "Marlynn, Treasure Hunter", "ts": 0}, {"player": "p9", "period": "2026-10", "hero": "Azalea, Ace of Spades", "ts": 0}, {"player": "p4", "period": "2026-10", "hero": "Babaza, Bloodbeat Heartfather", "ts": 0}, {"player": "p7", "period": "2026-10", "hero": "Olympia, Prized Fighter", "ts": 0}, {"player": "p10", "period": "2026-10", "hero": "Vyle, Catalyst of Collapse", "ts": 0}, {"player": "p7", "period": "2026-11", "hero": "Olympia, Prized Fighter", "ts": 52}, {"player": "p9", "period": "2026-11", "hero": "Azalea, Ace of Spades", "ts": 52}, {"player": "p11", "period": "2026-11", "hero": "Vynnset, Iron Maiden", "ts": 52}, {"player": "p1", "period": "2026-11", "hero": "Huxley, Racketeer", "ts": 52}, {"player": "p8", "period": "2026-11", "hero": "Bravo, Showstopper", "ts": 52}, {"player": "p0", "period": "2026-11", "hero": "Marlynn, Treasure Hunter", "ts": 52}, {"player": "p5", "period": "2026-11", "hero": "Viserai, the Forsaken", "ts": 52}, {"player": "p13", "period": "2026-11", "hero": "Fang, Dracai of Blades", "ts": 52}, {"player": "p4", "period": "2026-11", "hero": "Babaza, Bloodbeat Heartfather", "ts": 52}, {"player": "p6", "period": "2026-11", "hero": "Bravo, Showstopper", "ts": 52}, {"player": "p10", "period": "2026-12", "hero": "Ser Boltyn, Breaker of Dawn", "ts": 96}, {"player": "p8", "period": "2026-12", "hero": "Bravo, Showstopper", "ts": 96}, {"player": "p1", "period": "2026-12", "hero": "Teklovossen, Esteemed Magnate", "ts": 96}, {"player": "p7", "period": "2026-12", "hero": "Olympia, Prized Fighter", "ts": 96}, {"player": "p4", "period": "2026-12", "hero": "Aurora, Legacy of Tempest", "ts": 96}, {"player": "p11", "period": "2026-12", "hero": "Vynnset, Iron Maiden", "ts": 96}, {"player": "p9", "period": "2026-12", "hero": "Azalea, Ace of Spades", "ts": 96}, {"player": "p12", "period": "2026-12", "hero": "Fang, Dracai of Blades", "ts": 96}, {"player": "p5", "period": "2026-12", "hero": "Malice, Domina of the Dead", "ts": 96}, {"player": "p6", "period": "2026-12", "hero": "Bravo, Showstopper", "ts": 96}]};
 (()=>{
- const store={players:{},matches:{},brackets:{},config:{},heroart:{},entries:{}},L={players:[],matches:[],brackets:[],config:[],heroart:[],entries:[]},DL=[];
+ const store={players:{},matches:{},brackets:{},config:{},heroart:{},entries:{},pins:{},proofs:{}},L={players:[],matches:[],brackets:[],config:[],heroart:[],entries:[],pins:[],proofs:[]},DL=[];
  const snapC=n=>({docs:Object.entries(store[n]).map(([id,v])=>({id,data:()=>v}))});
  const snapD=(c,id)=>({exists:id in store[c],data:()=>store[c][id]});
  const emit=c=>{L[c].forEach(f=>f(snapC(c)));DL.filter(x=>x[0]===c).forEach(([c2,id,f])=>f(snapD(c2,id)))};
  db={collection:n=>({onSnapshot:f=>{L[n].push(f);f(snapC(n))}}),
   doc:path=>{const [c,id]=path.split('/');return{set:async v=>{store[c][id]=JSON.parse(JSON.stringify(v));emit(c)},delete:async()=>{delete store[c][id];emit(c)},onSnapshot:f=>{DL.push([c,id,f]);f(snapD(c,id))}}}};
+ db.batch=async ops=>{const np={};for(const [p,d] of ops){const [c,id]=p.split('/');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d] of ops)await db.doc(p).set(d)};
+ TEST.players.forEach(p=>p.hasPin=true);
+ (async()=>{for(const p of TEST.players)store.pins[p.id]={h:await pinHash(p.id,'1234')}})();
  TEST.players.forEach(p=>store.players[p.id]=p);
  TEST.matches.filter(m=>m.date<=today()).forEach(m=>store.matches[m.id]=m);
  (TEST.entries||[]).filter(e=>e.period<=per(today())).forEach(e=>store.entries[e.period+'_'+e.player]=e);
  TEST.matches.forEach(m=>{const pp=per(m.date);if(pp>per(today()))return;[m.a,m.b].forEach(id=>{const k=pp+'_'+id;if(!store.entries[k])store.entries[k]={player:id,period:pp,hero:(TEST.players.find(x=>x.id===id)||{}).hero,ts:m.ts}})});
  entries=Object.values(store.entries);
  store.config.league={...DEF,start:'2026-10-13',max:4};
+ if(DEMOAFTEN){let n=0;TEST.matches=TEST.matches.filter(m=>m.date!==DEMODATE||n++<5);Object.keys(store.matches).forEach(k=>{if(!TEST.matches.some(m=>m.id===k))delete store.matches[k]})}
  cfg={...DEF,start:'2026-10-13',max:4};players=TEST.players;matches=TEST.matches.filter(m=>m.date<=today());
  const RES={"2026-10": {"q0": 0, "q1": 3, "q2": 6, "q3": 5, "s0": 0, "s1": 6, "f": 0}, "2026-11": {"q0": 0, "q1": 3, "q2": 1, "q3": 2, "s0": 0, "s1": 2, "f": 2}, "2026-12": {"q0": 0, "q1": 4, "q2": 6, "q3": 2, "s0": 0, "s1": 2, "f": 0}};
  Object.entries(RES).filter(([per])=>finalsOf(per)<=today()).forEach(([per,r])=>{const sd=standings(per).filter(x=>x.att>=cfg.min).slice(0,8).map(x=>x.id);while(sd.length<8)sd.push(null);
