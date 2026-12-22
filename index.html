@@ -49,7 +49,7 @@ label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 <style>.dbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;text-align:center}.dbar a{color:#22190b}</style>
 </head>
 <body>
-<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="?demo">Afsluttet december</a> · <a href="?demo=aften">Spilleaften</a> · <a href="./">Tilbage til ligaen</a></div>
+<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="?demo=foer">Før 18:45</a> · <a href="?demo=aften">Spilleaften</a> · <a href="?demo">Afsluttet december</a> · <a href="./">Tilbage til ligaen</a></div>
 <style>
 .tbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px}
 .tbar a{color:#22190b;text-decoration:none;padding:6px 12px;border:1px solid rgba(34,25,11,.5);min-height:36px;display:inline-flex;align-items:center}
@@ -412,10 +412,25 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 @media(max-width:640px){.pzrow{grid-template-columns:96px 1fr}.pzrow>span:nth-child(3){grid-column:1/-1;padding-top:0}.pzcap>span:nth-child(3){display:none}.pzr .who{padding-left:16px}.pzr .pl i{margin-bottom:-38px}.pztot>span:nth-child(3){padding-top:0}}
 </style>
 <style>
-#kampe .kgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;margin-top:26px;align-items:start}
+#kampe .kgrid{display:flex;flex-direction:column;gap:34px;margin:26px auto 0;max-width:820px}
+#kampe.pre .kside{order:-1}
+#kampe .kside{display:grid;gap:30px}#kampe .kside>*+*{margin-top:0}
+#kampe .kform{max-width:520px}
+#kampe.pre .kform{margin:0 auto;width:100%;max-width:440px;border:1px solid var(--line);border-top:3px solid var(--g2);padding:20px 24px;background:rgba(8,14,11,.5)}
+#kampe.pre .kform .nyh{text-align:center}#kampe.pre .kform>p{text-align:center;margin-bottom:6px!important}
+#kampe.pre .kform input.pin{max-width:none}
+#kampe.pre .kform .actions button{width:100%}
+#kampe:not(.pre) .kform{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px 10px;align-items:end;border:1px solid var(--line);border-left:3px solid var(--g2);padding:14px 18px;background:rgba(8,14,11,.45)}
+#kampe:not(.pre) .kform .nyh{grid-column:1/-1;margin:0;font-size:18px}
+#kampe:not(.pre) .kform>p{grid-column:1/-1;margin:0 0 4px!important}
+#kampe:not(.pre) .kform label{display:none}
+#kampe:not(.pre) .kform .actions{margin:0}
+#kampe:not(.pre) .kform .msg{grid-column:1/-1;margin:0}#kampe:not(.pre) .kform .msg:empty{display:none}
+#kampe:not(.pre) .kform input.pin{max-width:none;font-size:17px;letter-spacing:.3em}
+@media(max-width:560px){#kampe:not(.pre) .kform{grid-template-columns:minmax(0,1fr) 92px}#kampe:not(.pre) .kform .actions{grid-column:1/-1}#kampe:not(.pre) .kform .actions button{width:100%}}
 #kampe .kstat{text-align:center;margin-top:14px}
 #kampe .kstat span{display:inline-block;padding:6px 14px;border:1px solid var(--g2);color:var(--g1);font:600 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
-#kampe .kside>*+*{margin-top:30px}
+#kampe
 #kampe .kx summary{cursor:pointer;font:600 16px Oswald,sans-serif;text-transform:uppercase;color:var(--g2)}
 .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
 .rhead h3{margin:0;font:700 24px Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
@@ -486,14 +501,14 @@ input.pin{max-width:140px;letter-spacing:.4em;font-size:20px;text-align:center}
    </div>
    <aside class="kside">
     <form class="kform" id="kIn" autocomplete="off">
-     <h3 class="nyh">Tjek ind</h3>
-     <p class="small" style="margin:0">Er du mødt op? Tjek ind inden <b id="kAt">18:45</b>. Kommer du senere, er du med fra næste runde.</p>
+     <h3 class="nyh" id="kInH">Tjek ind</h3>
+     <p class="small" style="margin:0" id="kInT"></p>
      <label for="kInP">Dig</label><select id="kInP" required></select>
      <label for="kInPin">Din PIN</label><input id="kInPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin" placeholder="••••" required>
      <div class="actions"><button id="bIn">Jeg er her</button></div>
      <div class="msg" id="mIn" role="status"></div>
     </form>
-    <div class="kchk"><h3 class="nyh">Tjekket ind <span id="kN"></span></h3><div id="kList"></div></div>
+    <div class="kchk" id="kChk" hidden><h3 class="nyh">Tjekket ind <span id="kN"></span></h3><div id="kList"></div></div>
     <div class="kadm" id="kAdm" hidden><h3 class="nyh">Arrangør</h3><div class="actions"><button type="button" id="bStart" class="ghost">Start runde 1 nu</button></div><div class="msg" id="mAdm" role="status"></div></div>
    </aside>
   </div>
@@ -703,7 +718,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
 <script>
-var QS=new URLSearchParams(location.search),DEMO=QS.has('demo'),DEMOAFTEN=QS.get('demo')==='aften',DEMODATE=DEMOAFTEN?'2026-12-29':'2027-01-06',DEMONOW=new Date('2026-12-29T19:05:00').getTime();
+var QS=new URLSearchParams(location.search),DEMO=QS.has('demo'),DEMOFOER=QS.get('demo')==='foer',DEMOAFTEN=QS.get('demo')==='aften'||DEMOFOER,DEMODATE=DEMOAFTEN?'2026-12-29':'2027-01-06',DEMONOW=new Date('2026-12-29T'+(DEMOFOER?'18:30':'19:05')+':00').getTime();
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1025,7 +1040,10 @@ function renderKampe(){
  if($('kampe').hidden)return;
  const nt=pairNight(t),st=nt.start,ck=checkins.filter(c=>c.date===t&&!c.out);
  $('kampe').classList.toggle('pre',nowMs()<st);
- $('kAt').textContent=hm(st);
+ const pre=nowMs()<st;
+ $('kInH').textContent=pre?'Tjek ind':'Kommet senere?';
+ $('kInT').innerHTML=pre?'Er du mødt op? Tjek ind inden <b>'+hm(st)+'</b>, så kommer du med i runde 1.':'Tjek ind nu, så er du med fra næste runde.';
+ $('kChk').hidden=!ADMIN;
  $('kSub').textContent=(on?fmtL(t)+' · play-in':'Ingen play-in i dag · kun synlig for arrangøren');
  const ent=entered(p).map(e=>P(e.player)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'da'));
  const opt=(sel,list,ph)=>{const v=sel.value;sel.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(list.some(x=>x.id===v))sel.value=v};
