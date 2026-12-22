@@ -495,21 +495,6 @@ input.pin{max-width:140px;letter-spacing:.4em;font-size:20px;text-align:center}
     </form>
     <div class="kchk"><h3 class="nyh">Tjekket ind <span id="kN"></span></h3><div id="kList"></div></div>
     <div class="kadm" id="kAdm" hidden><h3 class="nyh">Arrangør</h3><div class="actions"><button type="button" id="bStart" class="ghost">Start runde 1 nu</button></div><div class="msg" id="mAdm" role="status"></div></div>
-    <details class="kx"><summary>Ekstra kamp uden for runderne</summary>
-    <form class="kform" id="kForm" autocomplete="off">
-     <label for="kMe">Dig</label><select id="kMe" required></select>
-     <label for="kOpp">Modstander</label><select id="kOpp" required></select>
-     <div class="klabel">Resultat</div>
-     <div class="kres" role="radiogroup" aria-label="Resultat">
-      <input type="radio" name="kR" id="kRw" value="w" required><label for="kRw">Jeg vandt</label>
-      <input type="radio" name="kR" id="kRd" value="d"><label for="kRd">Uafgjort</label>
-      <input type="radio" name="kR" id="kRl" value="l"><label for="kRl">Jeg tabte</label>
-     </div>
-     <label for="kPin">Din PIN</label><input id="kPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin" placeholder="••••" required>
-     <div class="actions"><button id="bRep">Indberet</button></div>
-     <div class="msg" id="mRep" role="status"></div>
-     <div id="kDone"></div>
-    </form></details>
    </aside>
   </div>
  </div>
@@ -800,7 +785,7 @@ function standings(p){
  const P={};players.forEach(x=>P[x.id]={...x,pts:0,w:0,d:0,l:0,gp:0,nt:{}});
  const EN=new Map(entries.filter(e=>e.period===p).map(e=>[e.player,e]));
  EN.forEach((e,id)=>{if(P[id]&&e.hero)P[id].hero=e.hero});
- const ms=matches.filter(m=>per(m.date)===p&&(!m.status||m.status==='ok')).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ const ms=matches.filter(m=>per(m.date)===p&&(!m.status||m.status==='ok')&&!(m.by&&m.round==null)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
  for(const m of ms)for(const side of ['a','b']){
   const x=P[m[side]];if(!x)continue;
   x.gp++;x.nt[m.date]=(x.nt[m.date]||0)+1;
@@ -1045,8 +1030,6 @@ function renderKampe(){
  const ent=entered(p).map(e=>P(e.player)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'da'));
  const opt=(sel,list,ph)=>{const v=sel.value;sel.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(list.some(x=>x.id===v))sel.value=v};
  opt($('kInP'),ent.filter(x=>!ck.some(c=>c.player===x.id)),'Vælg dig selv');
- opt($('kMe'),ent,'Vælg dig selv');
- opt($('kOpp'),ent.filter(x=>x.id!==$('kMe').value),'Vælg modstander');
  // tjekket ind
  const cur=nt.rounds.find(r=>r.n===nt.cur);
  $('kN').textContent='('+ck.length+')';
@@ -1075,28 +1058,10 @@ function renderKampe(){
   $('kPrev').innerHTML=done.slice().reverse().map(rd=>'<details class="prev"><summary>Runde '+rd.n+'</summary>'+rd.tables.map(tb=>table(rd,tb,false)).join('')+byeRow(rd)+'</details>').join('');
  }
  Object.entries(keep).forEach(([id,k])=>{const el=document.querySelector('#kRound .tb[data-id="'+CSS.escape(id)+'"]');if(!el)return;const i=el.querySelector('input');if(i){i.value=k.pin;if(k.f)i.focus()}if(k.pick){el.dataset.pick=k.pick;el.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===k.pick))}});
- // ekstra kampe
- const extra=matches.filter(m=>m.date===t&&m.round==null&&(!m.status||m.status==='ok'));
- $('kDone').innerHTML=extra.length?'<div style="margin-top:14px">'+extra.map(m=>'<div class="km"><div class="tx">'+(m.r==='d'?esc(nameOf(m.a))+' og '+esc(nameOf(m.b))+' spillede uafgjort':'<b>'+esc(nameOf(m.r==='a'?m.a:m.b))+'</b> vandt over '+esc(nameOf(m.r==='a'?m.b:m.a)))+'</div><div class="act">'+(ADMIN?'<button type="button" class="ghost" data-del="'+esc(m.id)+'">Slet</button>':'')+'</div></div>').join('')+'</div>':'';
  if(ADMIN){const sel=$('aPinP'),v=sel.value;sel.innerHTML='<option value="">Vælg spiller</option>'+players.slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+(x.hasPin?'':' (ingen PIN)')+'</option>').join('');sel.value=v}
 }
 setInterval(()=>{if(!$('kampe').hidden||isPlayin(today()))render()},30000);
-$('kMe').addEventListener('change',()=>renderKampe());
-$('kForm').addEventListener('submit',async e=>{
- e.preventDefault();if(!db)return;
- const t=today(),me=$('kMe').value,opp=$('kOpp').value,pin=$('kPin').value.trim(),rv=(document.querySelector('input[name=kR]:checked')||{}).value;
- if(!me||!opp||!rv)return say('mRep','Vælg dig selv, din modstander og resultatet.',1);
- if(me===opp)return say('mRep','Du kan ikke spille mod dig selv.',1);
- if(!okPin(pin))return say('mRep','PIN skal være 4 cifre.',1);
- const r=rv==='d'?'d':rv==='w'?'a':'b',id=uid(),h=await pinHash(me,pin),mp=P(me),ops=[];
- if(!mp.hasPin){ops.push(['pins/'+me,{h}]);ops.push(['players/'+me,{...strip(mp),hasPin:true}])}
- ops.push(['proofs/r_'+id,{player:me,h,ts:Date.now()}]);
- ops.push(['matches/'+id,{a:me,b:opp,r,date:t,ts:Date.now(),status:'ok',by:me}]);
- $('bRep').disabled=true;
- try{await db.batch(ops);e.target.reset();$('kMe').value=me;renderKampe();say('mRep','Kampen mod '+nameOf(opp)+' er gemt og tæller med i stillingen.')}
- catch(err){say('mRep','Forkert PIN for '+nameOf(me)+'. Har du glemt den, så spørg arrangøren.',1)}
- $('bRep').disabled=false;
-});
+
 $('kampe').addEventListener('click',async e=>{
  if(!db)return;
  const del=e.target.closest('button[data-del]'),outB=e.target.closest('button[data-out]'),rb=e.target.closest('button[data-r]'),sv=e.target.closest('button[data-save]');
