@@ -49,7 +49,7 @@ label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 <style>.dbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;text-align:center}.dbar a{color:#22190b}</style>
 </head>
 <body>
-<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="?demo=foer">Før 18:45</a> · <a href="?demo=aften">Spilleaften</a> · <a href="?demo">Afsluttet december</a> · <a href="./">Tilbage til ligaen</a></div>
+<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="?demo=foer">Kl. 18:23</a> · <a href="?demo=skift">Kl. 18:59</a> · <a href="?demo=aften">Spilleaften</a> · <a href="?demo">Afsluttet december</a> · <a href="./">Tilbage til ligaen</a></div>
 <style>
 .tbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px}
 .tbar a{color:#22190b;text-decoration:none;padding:6px 12px;border:1px solid rgba(34,25,11,.5);min-height:36px;display:inline-flex;align-items:center}
@@ -209,6 +209,7 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
 .months button.ms[aria-pressed=true]{background:var(--sc);border-color:var(--sc);color:#0b140f}
 .months button.ms[aria-pressed=true]::before{background:#0b140f}
 .mleg{flex-basis:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font:500 13px Oswald,sans-serif;text-transform:uppercase;color:var(--mut)}
+.stnote{max-width:640px;margin:14px auto 0;text-align:center;color:var(--ink);font-size:14px;padding:8px 14px;border:1px dashed var(--line);background:rgba(8,14,11,.45)}.stnote b{color:var(--g1);font-weight:600}
 .mleg span{display:inline-flex;align-items:center;gap:6px}.mleg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chs{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;margin:4px 8px 4px 0;font:600 14px Oswald,sans-serif;text-transform:uppercase;border:1px solid currentColor;vertical-align:middle}
 .chs.live{color:var(--ok);background:rgba(159,211,138,.08)}
@@ -267,6 +268,31 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
 .jl{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.jl b{font:600 15px Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}.jl>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}.jl span{display:flex;align-items:center;gap:14px;padding:8px 12px 8px 14px;background:var(--bar);border:1px solid var(--line)}.jl span .dia{width:36px;height:36px;border-width:2px;flex:none}.jl em{font-style:normal;display:grid;min-width:0}.jl em b{display:flex;align-items:center;gap:6px;font:600 16px Oswald,sans-serif;text-transform:uppercase;color:var(--ink)}.jl em i{font:500 12px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jl .flag{width:18px}
 @media(max-width:760px){.joinnext{grid-template-columns:1fr}}
 </style>
+<section class="band" id="kampe" hidden>
+ <div class="wrap">
+  <h2 id="kTitle">Aftenens kampe</h2>
+  <div class="sub" id="kSub"></div>
+  <div class="kstat" id="kStat"></div>
+  <div class="kgrid">
+   <div class="kmain">
+    <div id="kRound"></div>
+    <div id="kPrev"></div>
+   </div>
+   <aside class="kside">
+    <form class="kform" id="kIn" autocomplete="off">
+     <h3 class="nyh" id="kInH">Tjek ind</h3>
+     <p class="small" style="margin:0" id="kInT"></p>
+     <label for="kInP">Dig</label><select id="kInP" required></select>
+     <label for="kInPin">Din PIN</label><input id="kInPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin" placeholder="••••" required>
+     <div class="actions"><button id="bIn">Jeg er her</button></div>
+     <div class="msg" id="mIn" role="status"></div>
+    </form>
+    <div class="kchk" id="kChk" hidden><h3 class="nyh">Tjekket ind <span id="kN"></span></h3><div id="kList"></div></div>
+    <div class="kadm" id="kAdm" hidden><h3 class="nyh">Arrangør</h3><div class="actions"><button type="button" id="bStart" class="ghost">Start runde 1 nu</button></div><div class="msg" id="mAdm" role="status"></div></div>
+   </aside>
+  </div>
+ </div>
+</section>
 <section class="band" id="stilling">
  <div class="wrap">
   <h2>Stilling</h2>
@@ -274,6 +300,7 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
   <div class="sub" id="round">Før første spilleaften</div>
   <div id="status" class="small" style="text-align:center;margin-top:8px">Henter ligaen…</div>
   <div id="podium"></div>
+  <p class="stnote" id="stNote" hidden></p>
   <div id="tableWrap"></div>
   <p class="small" style="text-align:center;margin-top:14px">Tryk på en spiller for at se hans kampe. Tallene før pointene er sejre, uafgjort og tab.</p>
  </div>
@@ -413,7 +440,7 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 </style>
 <style>
 #kampe .kgrid{display:flex;flex-direction:column;gap:34px;margin:26px auto 0;max-width:820px}
-#kampe.pre .kside{order:-1}
+
 #kampe .kside{display:grid;gap:30px}#kampe .kside>*+*{margin-top:0}
 #kampe .kform{max-width:520px}
 #kampe [hidden]{display:none!important}
@@ -448,6 +475,51 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 .tb .pl small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase}
 .tb .pl.win b{color:var(--g1)}.tb .pl.lose{opacity:.5}
 .tb .mid{font:700 14px Oswald,sans-serif;color:var(--g3)}
+.tb button.pl{background:none!important;box-shadow:none!important;border:1px solid transparent!important;border-radius:8px;padding:6px 8px;margin:-6px -8px;min-height:0;cursor:pointer;color:inherit!important;font:inherit;text-transform:none;letter-spacing:0;transition:background .15s,border-color .15s,opacity .15s;text-align:left}
+.tb button.pl{justify-self:start;max-width:100%}.tb button.pl.r{text-align:right;justify-self:end}
+@media(max-width:560px){
+ .tb .vs:has(.midc){grid-template-columns:1fr 1fr;grid-template-areas:"a b" "m m";row-gap:10px}
+ .tb .vs:has(.midc)>button[data-r=a]{grid-area:a}.tb .vs:has(.midc)>button[data-r=b]{grid-area:b}
+ .tb .vs:has(.midc)>.midc{grid-area:m}.tb .midc .mid{display:none}
+ .tb button.pl{margin:-6px -4px;padding:6px 4px}
+ .tb .pl .dia{width:30px;height:30px}
+ .tb .pl b{font-size:16px}
+}
+.tb button.pl:hover{border-color:var(--line)!important;background:rgba(201,164,90,.06)!important}
+.tb button.pl.on,.tb button.pl.on:hover{border-color:var(--g2)!important;background:rgba(201,164,90,.14)!important}
+.tb button.pl.on b{color:var(--g1)}
+.tb button.pl.on .dia{box-shadow:0 0 0 2px var(--g1),0 0 12px rgba(243,226,174,.45)}
+
+.midc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.drawb{background:none!important;box-shadow:none!important;border:1px solid var(--line)!important;border-radius:999px;min-height:26px;padding:1px 10px;font:600 11px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)!important;cursor:pointer}
+.drawb:hover{color:var(--ink)!important;border-color:var(--g3)!important}
+.drawb.on,.drawb.on:hover{background:linear-gradient(180deg,var(--g1),var(--g2))!important;color:var(--gink)!important;border-color:var(--g2)!important}
+.tb .hint{margin-top:8px;font-size:12px;color:var(--mut);text-align:center;letter-spacing:.04em}
+.tb[data-pick] .hint{display:none}
+.res3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.res3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 8px;border-radius:8px;background:linear-gradient(180deg,#13221a,#0c1611)!important;border:1px solid var(--line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)!important;color:var(--ink)!important;cursor:pointer;transition:border-color .15s,transform .1s,background .15s}
+.res3 button b{font:600 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.res3 button small{font:500 11px 'Source Sans 3',sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.res3 button:hover{border-color:var(--g3)!important}
+.res3 button:active{transform:translateY(1px)}
+.res3 button.on,.res3 button.on:hover{background:linear-gradient(180deg,var(--g1),var(--g2))!important;border-color:var(--g1)!important;color:var(--gink)!important;box-shadow:0 0 0 1px rgba(243,226,174,.35),0 4px 14px rgba(201,164,90,.25)!important}
+.res3 button.on small{color:#5a4520}
+.tb[data-pick] .res3 button:not(.on){opacity:.55}
+.tb .pinrow{padding-top:10px;border-top:1px dashed rgba(201,164,90,.25)}
+.seg{display:grid;grid-template-columns:1fr auto 1fr;margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0c1611}
+.seg button{background:none!important;box-shadow:none!important;border:0!important;border-radius:0;color:var(--mut)!important;min-height:40px;padding:6px 14px;font:600 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;transition:background .15s,color .15s}
+.seg button+button{border-left:1px solid var(--line)!important}
+.seg button:hover{color:var(--ink)!important;background:rgba(201,164,90,.08)!important}
+.seg button[data-r=a]{text-align:left}.seg button[data-r=b]{text-align:right}
+.seg button i{font-style:normal;font-size:10px;opacity:.7}
+.seg button.on,.seg button.on:hover{background:linear-gradient(180deg,var(--g1),var(--g2))!important;color:var(--gink)!important}
+.pinrow{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.pinrow .pl2{font:600 13px Oswald,sans-serif;letter-spacing:.12em;color:var(--mut)}
+.digits{display:flex;gap:6px}
+.digits input{width:40px!important;min-height:44px;padding:0;text-align:center;font:700 20px Oswald,sans-serif;border-radius:6px;background:#0c1611;border:1px solid var(--line);color:var(--g1);-webkit-text-security:disc}
+.digits input:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 2px rgba(201,164,90,.25)}
+.pinrow button[data-save]{margin-left:auto;min-height:44px;padding:4px 18px;font-size:14px;border-radius:6px}
+.pinrow button[data-save]:disabled{opacity:.35;cursor:default}
 .tb .rep{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .tb .rep button{min-height:38px;padding:4px 10px;font-size:13px;flex:1 1 auto}
 .tb .rep button[data-r]{background:#0f1a14;color:var(--ink);border:1px solid var(--line);box-shadow:none}
@@ -470,6 +542,18 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 .chip button{min-height:24px;padding:0 6px;font-size:12px}
 .kwait{border:1px dashed var(--line);padding:22px;text-align:center;color:var(--ink);background:rgba(8,14,11,.5)}
 .kwait b{display:block;font:700 34px Oswald,sans-serif;color:var(--g1);margin-top:6px}
+.cdw{text-align:center;padding:4px 0 0}
+.cdw .cdl{display:flex;align-items:center;justify-content:center;gap:14px;font:600 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--g2);margin:0 auto 4px;max-width:520px}
+.cdw .cdl::before,.cdw .cdl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--g3))}
+.cdw .cdl::after{background:linear-gradient(90deg,var(--g3),transparent)}
+.cd{font:500 clamp(64px,12vw,108px)/1 Oswald,sans-serif;color:var(--g1);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.cd .cs{color:inherit;margin:0 .02em;position:relative;top:-.04em}
+.cdw .cdn{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;font:500 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
+.cdw .cdn i{width:9px;height:9px;border-radius:50%;background:#9fd38a;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(159,211,138,.55)}70%{box-shadow:0 0 0 8px rgba(159,211,138,0)}100%{box-shadow:0 0 0 0 rgba(159,211,138,0)}}
+.kwait .cdl{display:block;font:600 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.kwait b.cd{font-size:64px;line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin:8px 0 10px}
+.kwait .cdn{display:inline-block;padding:4px 12px;border:1px solid var(--line);font-size:14px}
 #kampe .kform{border-left:3px solid var(--g2);padding:4px 0 4px 26px}
 #kampe .nyh{margin:0 0 14px;font:700 22px/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
 #kampe label,#kampe .klabel{display:block;margin:12px 0 6px;font-weight:600}
@@ -489,33 +573,9 @@ input.pin{max-width:140px;letter-spacing:.4em;font-size:20px;text-align:center}
 .km .msg{grid-column:1/-1;margin:0}
 .km .msg:empty,.km .act:empty{display:none}.km{margin-bottom:6px}
 .kempty{color:var(--mut);font-size:15px;padding:6px 0}
-@media(max-width:860px){#kampe.pre .kside{order:-1}#kampe .kgrid{grid-template-columns:1fr;gap:30px}.tb .rep button{flex:1 1 30%}.km{grid-template-columns:1fr}.km .act{justify-content:flex-start}}
+@media(max-width:560px){.res3{gap:6px}.res3 button{min-height:46px;padding:4px 4px}.res3 button b{font-size:13px;letter-spacing:0}.res3 button[data-r=d] small{display:none}.seg button{padding:6px 8px;font-size:13px}.pinrow button[data-save]{margin-left:0;flex:1 1 100%}}
+@media(max-width:860px){#kampe .kgrid{grid-template-columns:1fr;gap:30px}.tb .rep button{flex:1 1 30%}.km{grid-template-columns:1fr}.km .act{justify-content:flex-start}}
 </style>
-<section class="band" id="kampe" hidden>
- <div class="wrap">
-  <h2 id="kTitle">Aftenens kampe</h2>
-  <div class="sub" id="kSub"></div>
-  <div class="kstat" id="kStat"></div>
-  <div class="kgrid">
-   <div class="kmain">
-    <div id="kRound"></div>
-    <div id="kPrev"></div>
-   </div>
-   <aside class="kside">
-    <form class="kform" id="kIn" autocomplete="off">
-     <h3 class="nyh" id="kInH">Tjek ind</h3>
-     <p class="small" style="margin:0" id="kInT"></p>
-     <label for="kInP">Dig</label><select id="kInP" required></select>
-     <label for="kInPin">Din PIN</label><input id="kInPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin" placeholder="••••" required>
-     <div class="actions"><button id="bIn">Jeg er her</button></div>
-     <div class="msg" id="mIn" role="status"></div>
-    </form>
-    <div class="kchk" id="kChk" hidden><h3 class="nyh">Tjekket ind <span id="kN"></span></h3><div id="kList"></div></div>
-    <div class="kadm" id="kAdm" hidden><h3 class="nyh">Arrangør</h3><div class="actions"><button type="button" id="bStart" class="ghost">Start runde 1 nu</button></div><div class="msg" id="mAdm" role="status"></div></div>
-   </aside>
-  </div>
- </div>
-</section>
 <section class="band" id="top8">
  <div class="wrap">
   <h2 id="t8title">Finaleaften</h2>
@@ -720,7 +780,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
 <script>
-var QS=new URLSearchParams(location.search),DEMO=QS.has('demo'),DEMOFOER=QS.get('demo')==='foer',DEMOAFTEN=QS.get('demo')==='aften'||DEMOFOER,DEMODATE=DEMOAFTEN?'2026-12-29':'2027-01-06',DEMONOW=new Date('2026-12-29T'+(DEMOFOER?'18:30':'19:05')+':00').getTime();
+var DEMOSALT=String(Math.random()),QS=new URLSearchParams(location.search),DEMO=QS.has('demo'),DEMOSKIFT=QS.get('demo')==='skift',DEMOFOER=QS.get('demo')==='foer',DEMOAFTEN=QS.get('demo')==='aften'||DEMOFOER||DEMOSKIFT,DEMODATE=DEMOAFTEN?'2026-12-29':'2027-01-06',DEMOHM=DEMOSKIFT?'18:59:30':DEMOFOER?'18:23:00':'19:05:00',DEMONOW=0;
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -733,7 +793,7 @@ const monName=per=>{const d=parse(per+'-01');const t=d.toLocaleDateString('da-DK
 const monShort=per=>{const t=parse(per+'-01').toLocaleDateString('da-DK',{month:'short'}).replace('.','');return t[0].toUpperCase()+t.slice(1)};
 const DAY=864e5;
 
-const DEF={start:'2027-01-05',min:0,max:3,fee:2,format:'Classic Constructed',pairAt:'18:45'};
+const DEF={start:'2027-01-05',min:0,max:3,fee:2,format:'Classic Constructed',pairAt:'19:00',endAt:'21:30'};
 const openP=new Set();let pick=null;let tab=null;
 let ADMIN=false,me=null;let sav={};
 let cfg={...DEF},players=[],matches=[],entries=[],brackets={},showAll=false,db=null,sel=null,art={},assets=null;
@@ -784,7 +844,9 @@ function renderArt(){
 $('fHero').innerHTML='<option value="">Vælg hero</option>'+CCH.slice().sort((a,b)=>a.localeCompare(b,'da')).map(h=>'<option value="'+esc(h)+'">'+esc(h)+'</option>').join('');
 
 // kalender
-const today=()=>DEMO?DEMODATE:ymd(new Date());
+const TZ='Europe/Copenhagen';
+const tzParts=ms=>{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value);return o};
+const today=()=>{if(DEMO)return DEMODATE;const p=tzParts(nowMs());return p.year+'-'+p.month+'-'+p.day};
 const per=s=>String(s).slice(0,7);
 const nextPer=p=>{const d=parse(p+'-01');return ymd(new Date(d.getFullYear(),d.getMonth()+1,1)).slice(0,7)};
 const prevPer=p=>{const d=parse(p+'-01');return ymd(new Date(d.getFullYear(),d.getMonth()-1,1)).slice(0,7)};
@@ -802,14 +864,16 @@ function standings(p){
  const P={};players.forEach(x=>P[x.id]={...x,pts:0,w:0,d:0,l:0,gp:0,nt:{}});
  const EN=new Map(entries.filter(e=>e.period===p).map(e=>[e.player,e]));
  EN.forEach((e,id)=>{if(P[id]&&e.hero)P[id].hero=e.hero});
- const ms=matches.filter(m=>per(m.date)===p&&(!m.status||m.status==='ok')&&!(m.by&&m.round==null)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+ const ms=matches.filter(m=>per(m.date)===p&&(!m.status||m.status==='ok')&&!(m.by&&m.round==null)&&!(m.round!=null&&nightOpen(m.date))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
  for(const m of ms)for(const side of ['a','b']){
   const x=P[m[side]];if(!x)continue;
   x.gp++;x.nt[m.date]=(x.nt[m.date]||0)+1;
   const r=m.r==='d'?'d':(m.r===side?'w':'l');x[r]++;
   if(x.nt[m.date]<=cfg.max)x.pts+=r==='w'?2:r==='d'?1:0;
  }
- playins(p).forEach(d=>{const nt=pairNight(d);nt.rounds.forEach(rd=>{const x=rd.bye&&P[rd.bye];if(!x)return;x.gp++;x.w++;x.nt[d]=(x.nt[d]||0)+1;if(x.nt[d]<=cfg.max)x.pts+=2})});
+ playins(p).forEach(d=>{if(nightOpen(d))return;const nt=pairNight(d),closed=nowMs()>=nightEnd(d);
+  nt.rounds.forEach(rd=>{const x=rd.bye&&P[rd.bye];if(x){x.gp++;x.w++;x.nt[d]=(x.nt[d]||0)+1;if(x.nt[d]<=cfg.max)x.pts+=2}
+   if(closed)rd.tables.filter(t=>!t.m).forEach(t=>[t.a,t.b].forEach(id=>{const y=P[id];if(!y)return;y.gp++;y.l++;y.nt[d]=(y.nt[d]||0)+1;(y.miss=y.miss||[]).push(d)}))})});
  return Object.values(P).filter(x=>x.gp>0||EN.has(x.id)).map(x=>({...x,att:Object.keys(x.nt).length})).sort((x,y)=>y.pts-x.pts||y.w-x.w||x.gp-y.gp||x.name.localeCompare(y.name,'da'));
 }
 const P=id=>players.find(x=>x.id===id);
@@ -832,7 +896,8 @@ function stat(x){const t=today(),pi=playins(x),f=finalsOf(x),b=brackets[x],won=b
 const SL={done:'Afsluttet',fin:'Finaleaften',live:'Igang',soon:'Kommer'};
 const chip=(k,txt)=>'<span class="chs '+k+'">'+(k==='live'||k==='fin'?'<i></i>':k==='done'?'<b>✓</b>':'')+esc(txt)+'</span>';
 function render(){
- $('admin').hidden=!ADMIN;try{renderKampe()}catch(e){}$('dbar').hidden=!DEMO;if(DEMO)$('dPin').textContent=DEMOAFTEN?' · PIN for alle: 1234':'';
+ $('admin').hidden=!ADMIN;
+ {const t=today(),el=$('stNote'),open=isPlayin(t)&&nightOpen(t);el.hidden=!open;if(open)el.innerHTML='Aftenens kampe er i gang. Resultaterne kommer i stillingen, <b>når alle runder er spillet</b> eller senest kl. '+esc(cfg.endAt||'21:30')+'.'}try{renderKampe()}catch(e){}$('dbar').hidden=!DEMO;if(DEMO)$('dPin').textContent=DEMOAFTEN?' · PIN for alle: 1234':'';
  const ps=periods();sel=(pick&&ps.includes(pick))?pick:currentPer();
  const p=sel,t=today(),st=standings(p),pis=playins(p),fin=finalsOf(p);
  const nEnt=Math.max(entered(p).length,st.length),pool=nEnt*cfg.fee;
@@ -953,7 +1018,7 @@ function render(){
  '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Ved pointlighed: flest sejre, derefter færrest kampe</p>';
 
  renderArt();
- $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;$('cAt').value=cfg.pairAt||'18:45';
+ $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;$('cAt').value=cfg.pairAt||'19:00';
 }
 
 $('tableWrap').addEventListener('click',e=>{const r=e.target.closest('.row[data-pid]');if(!r)return;togg(r)});
@@ -1002,12 +1067,15 @@ const okPin=v=>/^[0-9]{4}$/.test(v);
 const nameOf=id=>{const x=P(id);return x?x.name:'?'};
 // ---- runder (Swiss som hos LSS) ----
 let checkins=[],nights={};
-const nowMs=()=>DEMO&&DEMOAFTEN?DEMONOW:Date.now();
-const atMs=(d,hm)=>new Date(d+'T'+(hm||'18:45')+':00').getTime();
-const hm=ms=>{const x=new Date(ms);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
+let CLOCK=0;const T0=Date.now(),nowMs=()=>{if(DEMO&&DEMOAFTEN){if(!DEMONOW)DEMONOW=atMs(DEMODATE,DEMOHM);return DEMONOW+(Date.now()-T0)}return Date.now()+CLOCK};
+const sTs=()=>db&&db.serverTs?db.serverTs():nowMs();
+const atMs=(d,t)=>{const [y,m,dd]=d.split('-').map(Number),[h,mi,se]=(t||'19:00').split(':').map(Number),g=Date.UTC(y,m-1,dd,h,mi,se||0);const p=tzParts(g),asUtc=Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second);return g-(asUtc-g)};
+const hm=ms=>{const p=tzParts(ms);return p.hour+':'+p.minute};
 const rng=seed=>{let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
 const pairId=(d,n,a,b)=>d+'_r'+n+'_'+[a,b].sort().join('_');
 let nightCache=new Map();
+const nightEnd=d=>atMs(d,cfg.endAt||'21:30');
+const nightOpen=d=>{if(!isPlayin(d)||nowMs()>=nightEnd(d))return false;const nt=pairNight(d);if(!nt.rounds.length)return nowMs()>=nt.start?false:false;return nt.cur<=Math.max(1,cfg.max|0)&&nt.cur>0};
 function pairNight(d){
  if(nightCache.has(d))return nightCache.get(d);
  const R=Math.max(1,cfg.max|0),out={rounds:[],start:(nights[d]&&nights[d].start)||atMs(d,cfg.pairAt),cur:0};
@@ -1015,9 +1083,9 @@ function pairNight(d){
  if(!ck.length||nowMs()<out.start){nightCache.set(d,out);return out}
  const pts={},opp={},bye={};let tStart=out.start;
  for(let n=1;n<=R;n++){
-  const roster=ck.filter(c=>(c.ts||0)<=tStart&&!(c.out&&c.out<=tStart)).map(c=>c.player).filter(id=>P(id));
+  const roster=ck.filter(c=>(c.ts||0)<=out.start&&!(c.out&&c.out<=tStart)).map(c=>c.player).filter(id=>P(id));
   if(roster.length<2)break;
-  const r=rng(d+'#'+n),key={};roster.forEach(id=>key[id]=r());
+  const r=rng(d+'#'+n+(DEMO?DEMOSALT:'')),key={};roster.forEach(id=>key[id]=r());
   const ord=roster.slice().sort((x,y)=>(pts[y]||0)-(pts[x]||0)||key[x]-key[y]);
   let by=null;
   if(ord.length%2){for(let k=ord.length-1;k>=0;k--)if(!bye[ord[k]]){by=ord[k];break}if(!by)by=ord[ord.length-1];ord.splice(ord.indexOf(by),1)}
@@ -1037,8 +1105,9 @@ function pairNight(d){
 }
 function renderKampe(){
  nightCache=new Map();
- const t=today(),p=per(t),on=isPlayin(t);
- $('kampe').hidden=!(on||ADMIN);
+ const t=today(),p=per(t),on=isPlayin(t),st0=(nights[t]&&nights[t].start)||atMs(t,cfg.pairAt);
+ const win=on&&nowMs()>=Math.min(st0,atMs(t,cfg.pairAt))-3600000&&nowMs()<atMs(t,cfg.endAt||'21:30');
+ $('kampe').hidden=!(win||ADMIN);
  if($('kampe').hidden)return;
  const nt=pairNight(t),st=nt.start,ck=checkins.filter(c=>c.date===t&&!c.out);
  $('kampe').classList.toggle('pre',nowMs()<st);
@@ -1056,17 +1125,18 @@ function renderKampe(){
  $('kList').innerHTML=ck.length?'<div class="chips">'+ck.slice().sort((a,b)=>nameOf(a.player).localeCompare(nameOf(b.player),'da')).map(c=>{const late=(c.ts||0)>(cur?cur.start:st);return '<span class="chip'+(late?' late':'')+'" title="'+(late?'Med fra næste runde':'')+'">'+esc(nameOf(c.player))+(ADMIN?'<button type="button" class="ghost" data-out="'+esc(c.id)+'" aria-label="Fjern '+esc(nameOf(c.player))+'">✕</button>':'')+'</span>'}).join('')+'</div>':'<div class="kempty">Ingen har tjekket ind endnu.</div>';
  $('kAdm').hidden=!ADMIN;$('bStart').hidden=nowMs()>=st;
  // status og runde
- const keep={};document.querySelectorAll('#kRound .tb[data-id]').forEach(el=>{const i=el.querySelector('input');keep[el.dataset.id]={pin:i?i.value:'',pick:el.dataset.pick,f:document.activeElement===i}});
+ const keep={};document.querySelectorAll('#kRound .tb[data-id]').forEach(el=>{const ds=[...el.querySelectorAll('.digits input')];keep[el.dataset.id]={d:ds.map(x=>x.value),pick:el.dataset.pick,f:ds.indexOf(document.activeElement)}});
  const R=Math.max(1,cfg.max|0);
  const pl=(id,side,res)=>{const x=P(id),e=entries.find(e=>e.player===id&&e.period===p);const hero=(e&&e.hero)||(x&&x.hero)||'';return '<div class="pl'+(side==='b'?' r':'')+(res?' '+res:'')+'">'+dia({hero})+'<div><b>'+esc(nameOf(id))+'</b><small>'+esc(hs(hero))+'</small></div></div>'};
+ const plB=(id,side)=>pl(id,side,'').replace('<div class="pl','<button type="button" data-r="'+side+'" aria-label="'+esc(nameOf(id))+' vandt" class="pl pick').replace(/<\/div><\/div>$/,'</div></button>');
  const table=(rd,tb,live)=>{const m=tb.m,ra=m?(m.r==='a'?'win':m.r==='b'?'lose':''):'',rb=m?(m.r==='b'?'win':m.r==='a'?'lose':''):'';
   return '<div class="tb" data-id="'+esc(tb.id)+'" data-n="'+rd.n+'" data-a="'+esc(tb.a)+'" data-b="'+esc(tb.b)+'"><div class="no">Bord<b>'+tb.no+'</b></div><div class="bd"><div class="vs">'+pl(tb.a,'a',ra)+'<span class="mid">VS</span>'+pl(tb.b,'b',rb)+'</div>'+
-  (m?'<div class="done">'+(m.r==='d'?'Uafgjort':esc(nameOf(m.r==='a'?m.a:m.b))+' vandt')+(m.by?' · indberettet af '+esc(nameOf(m.by))+' kl. '+hm(m.ts):'')+(ADMIN?' · <button type="button" class="ghost" data-del="'+esc(m.id)+'" style="min-height:26px;padding:0 8px;font-size:12px">Slet</button>':'')+'</div>'
-   :(live?'<div class="rep"><button type="button" data-r="a">'+esc(nameOf(tb.a))+' vandt</button><button type="button" data-r="d">Uafgjort</button><button type="button" data-r="b">'+esc(nameOf(tb.b))+' vandt</button><input inputmode="numeric" maxlength="4" class="pin" placeholder="PIN" aria-label="PIN for en af spillerne"><button type="button" data-save="1">Gem</button></div><div class="msg" role="status"></div>':''))+'</div></div>'};
+  (m?'<div class="done">'+(m.r==='d'?'Draw':esc(nameOf(m.r==='a'?m.a:m.b))+' vandt')+(m.by?' · indberettet af '+esc(nameOf(m.by))+' kl. '+hm(m.ts):'')+(ADMIN?' · <button type="button" class="ghost" data-del="'+esc(m.id)+'" style="min-height:26px;padding:0 8px;font-size:12px">Slet</button>':'')+'</div>'
+   :(nowMs()>=nightEnd(rd.tables[0]&&rd.tables[0].id.slice(0,10))?'<div class="done">Ikke spillet · tæller som tab for begge</div>':live?'<div class="res3" role="group" aria-label="Resultat"><button type="button" data-r="a"><b>'+esc(nameOf(tb.a))+'</b><small>vandt</small></button><button type="button" data-r="d"><b>Draw</b><small>1 point hver</small></button><button type="button" data-r="b"><b>'+esc(nameOf(tb.b))+'</b><small>vandt</small></button></div><div class="pinrow" hidden><span class="pl2">PIN</span><div class="digits" aria-label="PIN for en af spillerne">'+'<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN-ciffer">'.repeat(4)+'</div><button type="button" data-save="1" disabled>Gem resultat</button></div><div class="msg" role="status"></div>':''))+'</div></div>'};
  const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bord<b>'+(rd.tables.length+1)+'</b></div><div class="bd"><div class="vs">'+pl(rd.bye,'a','win')+'<span class="mid">VS</span><div class="pl r byeb"><span class="byetag">BYE</span></div></div><div class="done">Sidder over denne runde og får en sejr.</div></div></div>':'';
  if(nowMs()<st){
-  $('kStat').innerHTML='<span>Runde 1 starter kl. '+hm(st)+'</span>';
-  $('kRound').innerHTML='<div class="kwait">Parringerne til runde 1 kommer kl. '+hm(st)+'<b>'+ck.length+' tjekket ind</b></div>';$('kPrev').innerHTML='';
+  $('kStat').innerHTML='<span>Tjek ind inden kl. '+hm(st)+'</span>';
+  $('kRound').innerHTML='<div class="cdw"><span class="cdl">Runde 1 starter om</span><div class="cd" id="kCd" data-to="'+st+'">'+cdHtml(st)+'</div><span class="cdn"><i></i>'+ck.length+' tjekket ind</span></div>';$('kPrev').innerHTML='';
  }else if(!nt.rounds.length){
   $('kStat').innerHTML='<span>Venter på spillere</span>';
   $('kRound').innerHTML='<div class="kwait">Der skal mindst to tjekket ind, før runde 1 kan starte.</div>';$('kPrev').innerHTML='';
@@ -1077,10 +1147,15 @@ function renderKampe(){
    :'<div class="kwait">Godt spillet! Alle '+R+' runder er færdige. Se stillingen ovenfor.</div>';
   $('kPrev').innerHTML=done.slice().reverse().map(rd=>'<details class="prev"><summary>Runde '+rd.n+'</summary>'+rd.tables.map(tb=>table(rd,tb,false)).join('')+byeRow(rd)+'</details>').join('');
  }
- Object.entries(keep).forEach(([id,k])=>{const el=document.querySelector('#kRound .tb[data-id="'+CSS.escape(id)+'"]');if(!el)return;const i=el.querySelector('input');if(i){i.value=k.pin;if(k.f)i.focus()}if(k.pick){el.dataset.pick=k.pick;el.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===k.pick))}});
+ Object.entries(keep).forEach(([id,k])=>{const el=document.querySelector('#kRound .tb[data-id="'+CSS.escape(id)+'"]');if(!el)return;const ds=[...el.querySelectorAll('.digits input')];ds.forEach((x,i)=>x.value=k.d[i]||'');if(k.pick){el.dataset.pick=k.pick;el.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===k.pick));const pr=el.querySelector('.pinrow');if(pr)pr.hidden=false}const sb=el.querySelector('button[data-save]');if(sb)sb.disabled=k.d.join('').length<4;if(k.f>=0&&ds[k.f])ds[k.f].focus()});
  if(ADMIN){const sel=$('aPinP'),v=sel.value;sel.innerHTML='<option value="">Vælg spiller</option>'+players.slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+(x.hasPin?'':' (ingen PIN)')+'</option>').join('');sel.value=v}
 }
-setInterval(()=>{if(!$('kampe').hidden||isPlayin(today()))render()},30000);
+const cdParts=to=>{let d=Math.max(0,Math.floor((to-nowMs())/1000));return[Math.floor(d/3600),Math.floor(d%3600/60),d%60]};
+const cdHtml=to=>{const [h,m,x]=cdParts(to),p=v=>String(v).padStart(2,'0');return (h?h+'<span class="cs">:</span>':'')+p(m)+'<span class="cs">:</span>'+p(x)};
+const cdTxt=to=>{let d=Math.max(0,Math.floor((to-nowMs())/1000));const h=Math.floor(d/3600),m=Math.floor(d%3600/60),x=d%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+let lastWin=null;
+setInterval(()=>{const c=$('kCd');if(c){c.innerHTML=cdHtml(+c.dataset.to);if(nowMs()>=+c.dataset.to)render()}
+ const t=today(),on=isPlayin(t);if(!on)return;const st=(nights[t]&&nights[t].start)||atMs(t,cfg.pairAt),w=nowMs()>=st-3600000&&nowMs()<atMs(t,cfg.endAt||'21:30');if(w!==lastWin){lastWin=w;render()}},1000);
 
 $('kampe').addEventListener('click',async e=>{
  if(!db)return;
@@ -1089,15 +1164,30 @@ $('kampe').addEventListener('click',async e=>{
  if(outB&&ADMIN){const c=checkins.find(x=>x.id===outB.dataset.out);if(c){const {id,...r}=c;try{await db.doc('checkins/'+id).set({...r,out:nowMs()})}catch(err){}}return}
  if(e.target.id==='bStart'&&ADMIN){try{await db.doc('nights/'+today()).set({start:nowMs()});say('mAdm','Runde 1 er startet.')}catch(err){say('mAdm','Kunne ikke starte.',1)}return}
  const tb=e.target.closest('.tb');if(!tb)return;
- if(rb){tb.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x===rb));tb.dataset.pick=rb.dataset.r;return}
+ if(rb){const pr=tb.querySelector('.pinrow'),msg=tb.querySelector('.msg');if(msg)msg.textContent='';
+  if(tb.dataset.pick===rb.dataset.r){rb.classList.remove('on');delete tb.dataset.pick;if(pr){pr.hidden=true;pr.querySelectorAll('input').forEach(x=>x.value='');const sb=pr.querySelector('button[data-save]');if(sb)sb.disabled=true}return}
+  tb.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x===rb));tb.dataset.pick=rb.dataset.r;if(pr&&pr.hidden){pr.hidden=false;const f=pr.querySelector('input');if(f)f.focus()}return}
  if(sv){const msg=tb.querySelector('.msg'),sy=(t,bad)=>{msg.textContent=t;msg.style.color=bad?'var(--red)':'var(--ok)'};
-  const r=tb.dataset.pick,pin=(tb.querySelector('input')||{}).value||'';
+  const r=tb.dataset.pick,pin=[...tb.querySelectorAll('.digits input')].map(x=>x.value).join('');
   if(!r)return sy('Vælg resultatet først.',1);if(!okPin(pin))return sy('Skriv PIN for en af de to spillere.',1);
-  const {id,n,a,b}=tb.dataset,base={a,b,r,date:today(),round:+n,ts:nowMs(),status:'ok'};
+  const {id,n,a,b}=tb.dataset,base={a,b,r,date:today(),round:+n,ts:sTs(),status:'ok'};
   sv.disabled=true;
   for(const by of [a,b]){const pp=P(by);if(!pp||!pp.hasPin)continue;
    try{const h=await pinHash(by,pin);await db.batch([['proofs/r_'+id,{player:by,h,ts:Date.now()}],['matches/'+id,{...base,by}]]);sv.disabled=false;return}catch(err){}}
-  sv.disabled=false;sy('Forkert PIN. Den skal tilhøre '+nameOf(a)+' eller '+nameOf(b)+'.',1)}
+  sv.disabled=false;tb.querySelectorAll('.digits input').forEach(x=>x.value='');sv.disabled=true;const f0=tb.querySelector('.digits input');if(f0)f0.focus();sy('Forkert PIN. Den skal tilhøre '+nameOf(a)+' eller '+nameOf(b)+'.',1)}
+});
+$('kampe').addEventListener('input',e=>{
+ const i=e.target.closest('.digits input');if(!i)return;
+ const ds=[...i.parentNode.querySelectorAll('input')],k=ds.indexOf(i),v=i.value.replace(/\D/g,'');
+ if(v.length>1){v.slice(0,4-k).split('').forEach((c,j)=>{if(ds[k+j])ds[k+j].value=c});(ds[Math.min(3,k+v.length)]||i).focus()}
+ else{i.value=v;if(v&&ds[k+1])ds[k+1].focus()}
+ const sb=i.closest('.tb').querySelector('button[data-save]');if(sb)sb.disabled=ds.map(x=>x.value).join('').length<4;
+});
+$('kampe').addEventListener('keydown',e=>{
+ const i=e.target.closest('.digits input');if(!i)return;
+ const ds=[...i.parentNode.querySelectorAll('input')],k=ds.indexOf(i);
+ if(e.key==='Backspace'&&!i.value&&k>0){ds[k-1].value='';ds[k-1].focus();e.preventDefault()}
+ if(e.key==='Enter'){const sb=i.closest('.tb').querySelector('button[data-save]');if(sb&&!sb.disabled)sb.click()}
 });
 $('kIn').addEventListener('submit',async e=>{
  e.preventDefault();if(!db)return;
@@ -1105,7 +1195,7 @@ $('kIn').addEventListener('submit',async e=>{
  if(!me)return say('mIn','Vælg dig selv.',1);if(!okPin(pin))return say('mIn','PIN skal være 4 cifre.',1);
  const id=t+'_'+me,h=await pinHash(me,pin),mp=P(me),ops=[];
  if(!mp.hasPin){ops.push(['pins/'+me,{h}]);ops.push(['players/'+me,{...strip(mp),hasPin:true}])}
- ops.push(['proofs/k_'+id,{player:me,h,ts:Date.now()}]);ops.push(['checkins/'+id,{player:me,date:t,ts:nowMs()}]);
+ ops.push(['proofs/k_'+id,{player:me,h,ts:Date.now()}]);ops.push(['checkins/'+id,{player:me,date:t,ts:sTs()}]);
  $('bIn').disabled=true;
  try{await db.batch(ops);e.target.reset();say('mIn',nameOf(me)+' er tjekket ind. God fornøjelse!')}catch(err){say('mIn','Forkert PIN for '+nameOf(me)+'.',1)}
  $('bIn').disabled=false;
@@ -1175,7 +1265,7 @@ $('artList').addEventListener('click',async e=>{
 });
 $('bCfg').addEventListener('click',async()=>{
  if(!db)return say('mCfg','Du skal være logget ind.',1);
- const n={start:$('cStart').value,min:0,max:+$('cMax').value,fee:+$('cFee').value,format:$('cFmt').value,pairAt:/^\d\d:\d\d$/.test($('cAt').value)?$('cAt').value:'18:45'};
+ const n={start:$('cStart').value,min:0,max:+$('cMax').value,fee:+$('cFee').value,format:$('cFmt').value,pairAt:/^\d\d:\d\d$/.test($('cAt').value)?$('cAt').value:'19:00',endAt:cfg.endAt||'21:30'};
  if(!n.start||parse(n.start).getDay()!==2)return say('mCfg','Ligaens første dag skal være en tirsdag.',1);
  if(n.max<1)return say('mCfg','Mindst 1 kamp skal tælle pr. aften.',1);
  try{await db.doc('config/league').set(n);say('mCfg','Gemt.')}catch(err){say('mCfg','Kunne ikke gemme. Kun arrangøren kan ændre indstillinger.',1)}
@@ -1192,11 +1282,15 @@ async function loadFB(){
  const V='https://www.gstatic.com/firebasejs/10.14.1/';
  const [A,F,U]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js'),import(V+'firebase-auth.js')]);
  const app=A.initializeApp(FBCFG),fs=F.getFirestore(app),au=U.getAuth(app);
- const wrapQ=qs=>({docs:qs.docs.map(d=>({id:d.id,data:()=>d.data()}))});
+ const conv=o=>{if(!o)return o;const r={};for(const k in o){const v=o[k];r[k]=v&&typeof v.toMillis==='function'?v.toMillis():v}return r};
+ const dat=d=>conv(d.data({serverTimestamps:'estimate'}));
+ const wrapQ=qs=>({docs:qs.docs.map(d=>({id:d.id,data:()=>dat(d)}))});
  return{
   db:{collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),q=>cb(wrapQ(q)),er)}),
       batch:async ops=>{const b=F.writeBatch(fs);ops.forEach(([p,d])=>d===null?b.delete(F.doc(fs,p)):b.set(F.doc(fs,p),d));await b.commit()},
-  doc:p=>{const r=F.doc(fs,p);return{set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,x=>cb({exists:x.exists(),data:()=>x.data()}),er),get:async()=>{const x=await F.getDoc(r);return{exists:x.exists(),data:()=>x.data()}}}}},
+  doc:p=>{const r=F.doc(fs,p);return{set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,x=>cb({exists:x.exists(),data:()=>dat(x)}),er),get:async()=>{const x=await F.getDoc(r);return{exists:x.exists(),data:()=>dat(x)}}}},
+      serverTs:()=>F.serverTimestamp(),
+      sync:async()=>{let id;try{id=localStorage.getItem('klubliga-clock')}catch(e){}if(!id){id=uid();try{localStorage.setItem('klubliga-clock',id)}catch(e){}}const r=F.doc(fs,'clock/'+id),t0=Date.now();await F.setDoc(r,{t:F.serverTimestamp()});const x=await F.getDocFromServer(r),t1=Date.now();return x.data().t.toMillis()-(t0+t1)/2}},
   onUser:cb=>U.onAuthStateChanged(au,cb),
   login:()=>U.signInWithPopup(au,new U.GoogleAuthProvider()),
   logout:()=>U.signOut(au)};
@@ -1212,6 +1306,7 @@ function renderLogin(fb){
  const timer=setTimeout(()=>{$('status').textContent='Ligaen er længe om at svare. Prøv at genindlæse siden.'},10000);
  let fb;try{fb=window.__FB||await loadFB()}catch(e){clearTimeout(timer);$('status').textContent='Kunne ikke forbinde til ligaen. Prøv at genindlæse siden.';render();return}
  db=fb.db;
+ if(db.sync){const doSync=()=>db.sync().then(o=>{if(Math.abs(o)<12*3600e3){CLOCK=o;render()}}).catch(()=>{});doSync();setInterval(doSync,10*60e3)}
  assets={upload:async()=>{throw new Error('Nye billeder lægges op via GitHub. Send dem til Claude.')},delete:async()=>{}};
  let got=0;const done=()=>{if(++got>=2){clearTimeout(timer);$('status').textContent=''}};
  const fail=()=>{clearTimeout(timer);$('status').textContent='Kunne ikke hente ligaen. Prøv at genindlæse siden.'};
@@ -1253,7 +1348,7 @@ const TEST={"players": [{"id": "p0", "name": "Mads", "hero": "Marlynn, Treasure 
  TEST.matches.forEach(m=>{const pp=per(m.date);if(pp>per(today()))return;[m.a,m.b].forEach(id=>{const k=pp+'_'+id;if(!store.entries[k])store.entries[k]={player:id,period:pp,hero:(TEST.players.find(x=>x.id===id)||{}).hero,ts:m.ts}})});
  entries=Object.values(store.entries);
  store.config.league={...DEF,start:'2026-10-13',max:4};
- if(DEMOAFTEN){TEST.matches=TEST.matches.filter(m=>m.date!==DEMODATE);(TEST.entries||[]).filter(e=>e.period==='2026-12').forEach((e,i)=>{if(i<9)store.checkins[DEMODATE+'_'+e.player]={player:e.player,date:DEMODATE,ts:new Date(DEMODATE+'T18:'+String(20+i).padStart(2,'0')+':00').getTime()}});Object.keys(store.matches).forEach(k=>{if(!TEST.matches.some(m=>m.id===k))delete store.matches[k]})}
+ if(DEMOAFTEN){TEST.matches=TEST.matches.filter(m=>m.date!==DEMODATE);(TEST.entries||[]).filter(e=>e.period==='2026-12').forEach((e,i)=>{if(i<(DEMOSKIFT?99:DEMOFOER?6:9))store.checkins[DEMODATE+'_'+e.player]={player:e.player,date:DEMODATE,ts:atMs(DEMODATE,'18:'+String(DEMOFOER?6+i*3:20+i).padStart(2,'0'))}});Object.keys(store.matches).forEach(k=>{if(!TEST.matches.some(m=>m.id===k))delete store.matches[k]})}
  cfg={...DEF,start:'2026-10-13',max:4};players=TEST.players;matches=TEST.matches.filter(m=>m.date<=today());
  const RES={"2026-10": {"q0": 0, "q1": 3, "q2": 6, "q3": 5, "s0": 0, "s1": 6, "f": 0}, "2026-11": {"q0": 0, "q1": 3, "q2": 1, "q3": 2, "s0": 0, "s1": 2, "f": 2}, "2026-12": {"q0": 0, "q1": 4, "q2": 6, "q3": 2, "s0": 0, "s1": 2, "f": 0}};
  Object.entries(RES).filter(([per])=>finalsOf(per)<=today()).forEach(([per,r])=>{const sd=standings(per).filter(x=>x.att>=cfg.min).slice(0,8).map(x=>x.id);while(sd.length<8)sd.push(null);
