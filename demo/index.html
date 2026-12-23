@@ -597,7 +597,8 @@ input.pin{max-width:140px;letter-spacing:.4em;font-size:20px;text-align:center}
   <h2 id="t8title">Finaleaften</h2>
   <div class="sub" id="t8sub"></div>
   <p class="t8note" id="t8note" hidden></p>
-  <div class="br">
+  <p class="brhint" aria-hidden="true">Swipe til siden for semifinaler og finale <span>→</span></p>
+  <div class="br" id="brS">
    <div class="col"><span class="tab">Kvartfinaler</span><div id="qfs"></div></div>
    <div class="arw" aria-hidden="true"><span>›</span><span>›</span><span>›</span><span>›</span></div>
    <div class="col"><span class="tab">Semifinaler</span><div id="sfs"></div></div>
@@ -811,6 +812,18 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .bpin button[data-bsave]{margin-left:auto;min-height:44px;padding:4px 18px;font-size:14px;border-radius:6px}
 .bpin button[data-bsave]:disabled{opacity:.35;cursor:default}
 .bpin .msg{min-height:0;margin-top:6px;font-size:14px}
+
+.brhint{display:none}
+@media(max-width:860px){
+.br{grid-template-columns:min(80vw,300px) 14px min(74vw,280px) 14px min(74vw,280px)!important;column-gap:8px!important;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:16px -20px 0;padding:14px 20px 10px;scroll-padding:0 20px}
+.br::-webkit-scrollbar{display:none}
+.br>.col{scroll-snap-align:start}
+.br .arw{display:grid!important;padding-top:44px;font-size:24px}
+.brhint{display:block;margin:14px 0 0;text-align:center;font:500 13px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.brhint span{display:inline-block;color:var(--g2);animation:brn 1.6s ease-in-out infinite}
+#top8.nobr .brhint{display:none}
+}
+@keyframes brn{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
