@@ -950,6 +950,18 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .ph2h div{display:flex;justify-content:space-between;padding:6px 10px;background:var(--bar);border:1px solid var(--line)}
 .ph2h b.up{color:#8fd99a}.ph2h b.dn{color:var(--red)}
 body.noscroll{overflow:hidden}
+
+.hpl{border-bottom:1px solid var(--line)}
+.hpl summary{display:grid;grid-template-columns:minmax(0,1fr) auto 70px 50px;gap:10px;align-items:center;padding:9px 6px;cursor:pointer;list-style:none}
+.hpl summary::-webkit-details-marker{display:none}
+.hpl summary b{font:600 17px Oswald,sans-serif;text-transform:uppercase}
+.hpl summary span{font-size:13px;color:var(--mut)}.hpl summary em{font-style:normal}
+.hpl summary strong{font:700 18px Oswald,sans-serif;color:var(--g1);text-align:right}
+.hpl ol{list-style:none;margin:0 0 10px;padding:0 6px}
+.hpl li{display:grid;grid-template-columns:70px 50px minmax(0,1fr);gap:8px;padding:5px 0;font-size:14px;border-top:1px dashed rgba(255,255,255,.06)}
+.hpl li small{color:var(--mut)}
+.hpl .rs.w{color:#8fd99a}.hpl .rs.l{color:var(--red)}.hpl .rs.d{color:var(--mut)}
+@media(max-width:560px){.hpl summary{grid-template-columns:minmax(0,1fr) 64px 44px}.hpl summary span{grid-column:1/-1;grid-row:2}}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1269,11 +1281,11 @@ function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;if(!
   const H={};const add=(h,k,n)=>{if(!h)return;const o=H[h]||(H[h]={h,pl:new Set(),w:0,d:0,l:0});if(k)o[k]+=n||1;return o};
   ps.filter(x=>sel2==='all'||x===sel2).forEach(x=>{const ds=new Set(playins(x));entries.filter(e=>e.period===x).forEach(e=>{const o=add(heroOfM(e.player,x));if(o)o.pl.add(e.player)});
    matches.filter(m=>ds.has(m.date)&&(!m.status||m.status==='ok')).forEach(m=>{const ha=heroOfM(m.a,x),hb=heroOfM(m.b,x);if(m.r==='d'){add(ha,'d');add(hb,'d')}else{add(m.r==='a'?ha:hb,'w');add(m.r==='a'?hb:ha,'l')}})});
-  const rows=Object.values(H).map(o=>({...o,n:o.w+o.d+o.l,pc:o.w+o.d+o.l?o.w/(o.w+o.d+o.l):0})).sort((a,b)=>b.pl.size-a.pl.size||b.n-a.n||b.pc-a.pc);
+  const rows=Object.values(H).map(o=>({...o,n:o.w+o.d+o.l,pc:o.w+o.d+o.l?o.w/(o.w+o.d+o.l):0})).sort((a,b)=>b.pc-a.pc||b.n-a.n||b.pl.size-a.pl.size||hs(a.h).localeCompare(hs(b.h),'da'));
   $('statBody').innerHTML='<div class="syears"><button type="button" data-sh="all" aria-pressed="'+(sel2==='all')+'">Alle måneder</button>'+ps.slice().reverse().map(x=>'<button type="button" data-sh="'+x+'" aria-pressed="'+(x===sel2)+'">'+esc(monName(x))+'</button>').join('')+'</div>'+
    (rows.length?'<div class="stbl hero"><div class="sth"><span></span><span>Hero</span><span>Spillere</span><span>Kampe</span><span>W-D-L</span><span>Vinder</span></div>'+
-   rows.map(o=>'<div class="str"><span>'+dia({hero:o.h})+'</span><span><b>'+esc(hs(o.h))+'</b></span><span>'+o.pl.size+'</span><span>'+o.n+'</span><span>'+o.w+'-'+o.d+'-'+o.l+'</span><span class="pt">'+(o.n?Math.round(o.pc*100)+'%':'–')+'</span></div>').join('')+'</div>':'<div class="empty">Ingen kampe endnu.</div>')+
-   '<p class="small">Vinder = andel af kampene, som heroen har vundet. Byes og kampe, der ikke blev indberettet, tæller ikke med. Hero er den, spilleren tilmeldte sig måneden med.</p>';
+   rows.map(o=>'<button type="button" class="str" data-hero="'+esc(o.h)+'"><span>'+dia({hero:o.h})+'</span><span><b>'+esc(hs(o.h))+'</b></span><span>'+o.pl.size+'</span><span>'+o.n+'</span><span>'+o.w+'-'+o.d+'-'+o.l+'</span><span class="pt">'+(o.n?Math.round(o.pc*100)+'%':'–')+'</span></button>').join('')+'</div>':'<div class="empty">Ingen kampe endnu.</div>')+
+   '<p class="small">Tryk på en hero for at se, hvem der har spillet den. Vinder = andel af kampene, som heroen har vundet. Byes og kampe, der ikke blev indberettet, tæller ikke med. Hero er den, spilleren tilmeldte sig måneden med.</p>';
  }
 }
 function openProfile(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0,d:0,l:0,pts:0},mos=[],h2h={},heroes={};
@@ -1287,6 +1299,19 @@ function openProfile(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0
   (fav&&fav[0]?'<p class="pfav">Mest spillede hero: <b>'+esc(hs(fav[0]))+'</b> ('+fav[1]+' '+(fav[1]===1?'måned':'måneder')+')</p>':'')+
   '<h4>Måned for måned</h4><div class="pmon">'+mos.slice().reverse().map(m=>'<div><span>'+esc(monName(m.per))+'</span><b>'+m.rank+'. af '+m.n+'</b><small>'+m.r.w+'-'+m.r.d+'-'+m.r.l+' · '+m.r.pts+' point · '+esc(hs(m.h))+(m.fin?' · '+m.fin:'')+'</small></div>').join('')+'</div>'+
   (opp.length?'<h4>Indbyrdes opgør</h4><div class="ph2h">'+opp.map(([o,k])=>'<div><span>'+esc(nameOf(o))+'</span><b class="'+(k.w>k.l?'up':k.w<k.l?'dn':'')+'">'+k.w+'-'+k.d+'-'+k.l+'</b></div>').join('')+'</div>':'');
+ $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
+function openHero(h){const ps=donePers(),scope=SHP==='all'||!ps.includes(SHP)?ps:[SHP],U={};let tw=0,td=0,tl=0;
+ scope.forEach(per=>{const ds=new Set(playins(per));
+  matches.filter(m=>ds.has(m.date)&&(!m.status||m.status==='ok')).forEach(m=>{[['a','b'],['b','a']].forEach(([me,op])=>{const id=m[me];if(heroOfM(id,per)!==h)return;
+   const u=U[id]||(U[id]={id,w:0,d:0,l:0,mo:new Set(),ms:[]});u.mo.add(per);const r=m.r==='d'?'d':m.r===me?'w':'l';u[r]++;if(r==='w')tw++;else if(r==='d')td++;else tl++;
+   u.ms.push({date:m.date,op:m[op],oh:heroOfM(m[op],per),r,round:m.round||0})})});
+  entries.filter(e=>e.period===per&&heroOfM(e.player,per)===h).forEach(e=>{const u=U[e.player]||(U[e.player]={id:e.player,w:0,d:0,l:0,mo:new Set(),ms:[]});u.mo.add(per)})});
+ const us=Object.values(U).filter(u=>P(u.id)).map(u=>({...u,n:u.w+u.d+u.l,pc:u.w+u.d+u.l?u.w/(u.w+u.d+u.l):0})).sort((a,b)=>b.pc-a.pc||b.n-a.n);
+ const n=tw+td+tl,RS={w:'Win',d:'Draw',l:'Loss'};
+ $('pBody').innerHTML='<div class="phead">'+dia({hero:h})+'<div><h3 id="pTitle">'+esc(hs(h))+'</h3><i>'+esc(h)+' · '+(scope.length===1?esc(monName(scope[0])):'alle måneder')+'</i></div></div>'+
+  '<div class="pstats"><div><b>'+us.length+'</b><span>'+(us.length===1?'spiller':'spillere')+'</span></div><div><b>'+n+'</b><span>kampe</span></div><div><b>'+tw+'-'+td+'-'+tl+'</b><span>W-D-L</span></div><div><b>'+(n?Math.round(tw/n*100)+'%':'–')+'</b><span>vinder</span></div></div>'+
+  '<h4>Spillere</h4>'+(us.length?us.map(u=>'<details class="hpl"><summary><b>'+esc(nameOf(u.id))+'</b><span>'+[...u.mo].sort().map(x=>esc(monName(x).split(' ')[0])).join(', ')+'</span><em>'+u.w+'-'+u.d+'-'+u.l+'</em><strong>'+(u.n?Math.round(u.pc*100)+'%':'–')+'</strong></summary>'+
+   (u.ms.length?'<ol>'+u.ms.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.round-b.round).map(m=>'<li><span>'+esc(fmtD(m.date))+'</span><span class="rs '+m.r+'">'+RS[m.r]+'</span><span>mod <b>'+esc(nameOf(m.op))+'</b> <small>'+esc(hs(m.oh))+'</small></span></li>').join('')+'</ol>':'<p class="small">Ingen indberettede kampe.</p>')+'</details>').join(''):'<p class="small">Ingen har spillet '+esc(hs(h))+' endnu.</p>');
  $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
 const closeProfile=()=>{$('pModal').hidden=true;document.body.classList.remove('noscroll')};
 function renderAdminBoxes(){if(!ADMIN)return;
@@ -1546,6 +1571,7 @@ $('admin').addEventListener('change',async e=>{
  c.disabled=true;try{await db.batch([['entries/'+eid,{[k]:c.checked},1]]);alog((k==='paid'?'Indskud ':'Præmie ')+(c.checked?'markeret':'fjernet')+' for '+nameOf(en&&en.player)+' ('+(en&&en.period)+')')}catch(err){c.checked=!c.checked;say('mPay','Kunne ikke gemme.',1)}c.disabled=false});
 $('payP').addEventListener('change',()=>render());
 document.addEventListener('click',e=>{const pb=e.target.closest('[data-prof]');if(pb&&FEAT){e.stopPropagation();openProfile(pb.dataset.prof);return}
+ const hb=e.target.closest('#stats [data-hero]');if(hb&&FEAT){openHero(hb.dataset.hero);return}
  if(e.target.id==='pClose'||e.target.id==='pModal'){closeProfile();return}
  const st=e.target.closest('#stats [data-st]');if(st){STAB=st.dataset.st;render();return}
  const sy=e.target.closest('#stats [data-sy]');if(sy){SYEAR=sy.dataset.sy;render();return}
