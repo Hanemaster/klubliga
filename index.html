@@ -556,6 +556,7 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 .chip.late{border-style:dashed;color:var(--mut)}
 .chip button{min-height:24px;padding:0 6px;font-size:12px}
 .kwait{border:1px dashed var(--line);padding:22px;text-align:center;color:var(--ink);background:rgba(8,14,11,.5)}
+.kwait .kgo{display:inline-flex;align-items:center;margin:14px auto 0;min-height:42px;padding:6px 18px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);font:600 15px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;border-radius:4px}.kwait{display:flex;flex-direction:column;align-items:center}
 .kwait b{display:block;font:700 34px Oswald,sans-serif;color:var(--g1);margin-top:6px}
 .cdw{text-align:center;padding:4px 0 0}
 .cdw .cdl{display:flex;align-items:center;justify-content:center;gap:14px;font:600 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--g2);margin:0 auto 4px;max-width:520px}
@@ -1162,7 +1163,7 @@ function renderKampe(){
   const live=nt.rounds.find(r=>r.n===nt.cur),done=nt.rounds.filter(r=>r!==live);
   $('kStat').innerHTML='<span>'+(live?'Runde '+live.n+' af '+R:'Aftenens runder er færdige')+'</span>';
   $('kRound').innerHTML=live?'<div class="rhead"><h3>Runde '+live.n+'</h3><span>'+live.tables.filter(t=>t.m).length+' af '+live.tables.length+' borde færdige</span></div>'+live.tables.map(tb=>table(live,tb,true)).join('')+byeRow(live)
-   :'<div class="kwait">Godt spillet! Alle '+R+' runder er færdige. Se stillingen ovenfor.</div>';
+   :'<div class="kwait">Godt spillet! Alle '+R+' runder er færdige, og aftenens resultater er nu med i stillingen.<a class="kgo" href="#stilling">Se stillingen ↓</a></div>';
   $('kPrev').innerHTML=done.slice().reverse().map(rd=>'<details class="prev"><summary>Runde '+rd.n+'</summary>'+rd.tables.map(tb=>table(rd,tb,false)).join('')+byeRow(rd)+'</details>').join('');
  }
  Object.entries(keep).forEach(([id,k])=>{const el=document.querySelector('#kRound .tb[data-id="'+CSS.escape(id)+'"]');if(!el)return;const ds=[...el.querySelectorAll('.digits input')];ds.forEach((x,i)=>x.value=k.d[i]||'');if(k.pick){el.dataset.pick=k.pick;el.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===k.pick));const pr=el.querySelector('.pinrow');if(pr)pr.hidden=false}const sb=el.querySelector('button[data-save]');if(sb)sb.disabled=k.d.join('').length<4;if(k.f>=0&&ds[k.f])ds[k.f].focus()});
