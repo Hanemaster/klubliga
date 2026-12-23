@@ -117,6 +117,8 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
    <div class="live" id="live"></div>
    <h1><small>Flesh and Blood · tirsdage i klubben</small>Klubliga</h1>
    <p id="intro">Hver tirsdag spiller vi i klubben. Finaleaften er den første tirsdag hver måned, hvor de otte bedste spiller Top 8 om præmiepuljen. De andre tirsdage er play-in, hvor du samler point: sejr giver 2, uafgjort og tab giver 0.</p>
+   <p id="intro2" class="h2o">Hver tirsdag i klubben. Saml point i play-in, og spil Top 8 om præmiepuljen den første tirsdag i måneden.</p>
+   <div class="ctas h2o" id="hcta"></div>
    <div class="ctas"><a class="cta" href="#stilling">Se stillingen</a><a class="cta alt" href="#top8">Se Top 8</a><a class="lnk" href="#ny">Ny i ligaen? Regler og tilmelding →</a></div>
   </div>
   <div class="stats">
@@ -125,9 +127,50 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
    <div class="st"><b class="gold" id="sPool">0</b><span>Boosters i puljen</span></div>
    <div class="st"><b class="gold" id="sGames">0</b><span>Kampe spillet</span></div>
   </div>
+  <div class="hnow h2o" id="hnow"></div>
  </div>
 </header>
+<nav class="snav h2o" id="snav" aria-label="Sektioner"></nav>
 
+<style>
+.h2o{display:none!important}
+header.h2 .h2o{display:revert!important}
+header.h2 #hcta{display:flex!important}header.h2 .hnow{display:grid!important}
+nav.snav.on{display:flex!important}
+header.h2 #intro,header.h2 .ctas:not(#hcta),header.h2 .stats{display:none!important}
+#intro2{font-size:18px}
+.cta.big{flex-direction:column;align-items:flex-start;justify-content:center;min-height:64px;padding:10px 30px;font-size:22px;line-height:1.05}
+.cta.big small{font:500 14px Oswald,sans-serif;text-transform:none;opacity:.8;margin-top:3px;letter-spacing:.01em}
+.cta.big.pulse{animation:ctap 2.2s infinite}
+@keyframes ctap{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 0 0 rgba(233,196,106,.55)}60%{box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 0 12px rgba(233,196,106,0)}}
+.live .hcd{font-variant-numeric:tabular-nums;color:var(--ink);margin:0 .35em}.hn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .cs{opacity:.6}
+.hnow{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:36px;max-width:760px;background:rgba(8,14,11,.8);border-block:2px solid var(--g2);backdrop-filter:blur(2px)}
+.hn{display:flex;align-items:center;gap:14px;padding:14px 20px;min-width:0;text-decoration:none;color:inherit}
+a.hn:hover{background:rgba(201,164,90,.08)}
+.hn+.hn{border-left:1px solid rgba(201,164,90,.35)}
+.hn .dia{width:52px;height:52px;flex:none;margin:0 4px}
+.hn .bx{width:52px;height:52px;flex:none;display:grid;place-items:center;font:700 30px/1 Oswald,sans-serif;color:var(--g1)}
+.hn div:last-child{min-width:0}
+.hn small{display:block;font:500 12px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.hn b{display:block;font:700 21px/1.1 Oswald,sans-serif;text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hn span{display:block;font:500 13px Oswald,sans-serif;color:var(--g1)}
+.snav{position:sticky;top:0;z-index:30;justify-content:center;gap:4px;background:rgba(8,14,11,.94);border-bottom:2px solid var(--g3);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+.snav::-webkit-scrollbar{display:none}body:has(nav.snav.on) section{scroll-margin-top:54px}
+.snav{flex-wrap:nowrap}.snav a{flex:none;background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0;box-shadow:none!important;min-height:0;padding:14px 18px 11px;font:700 16px Oswald,sans-serif;text-transform:uppercase;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent}
+.snav a:hover{color:var(--ink)}
+.snav a.cur{color:var(--g1);border-bottom-color:var(--g1)!important}
+.snav a.lv::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:2px}
+@media(max-width:600px){
+ .hnow{grid-template-columns:1fr 1fr;width:100%}
+ .hn{padding:12px 10px;gap:10px}
+ .hn:nth-child(2){display:none!important}
+ .hn .dia{width:40px;height:40px}.hn b{font-size:17px}
+ .cta.big{width:100%;font-size:20px;padding:10px 20px}
+ #intro2{font-size:16px}
+ .snav{justify-content:flex-start}.snav a{padding:12px 12px 9px;font-size:14px}
+}
+</style>
 <style>
 .tabs{position:sticky;top:0;z-index:20;display:flex;justify-content:center;gap:0;background:rgba(8,14,11,.92);border-bottom:2px solid var(--g3);backdrop-filter:blur(4px)}
 .tabs button{background:none!important;color:var(--mut);border:0;border-bottom:4px solid transparent;border-radius:0;min-height:58px;padding:8px 34px;font:700 20px Oswald,sans-serif;text-transform:uppercase;box-shadow:none}
@@ -1042,7 +1085,7 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
 <script>
-var DEMO=false,DEMOAFTEN=false,DEMODATE='',DEMOHM='',DEMONOW=0,DEMOSALT='',FEAT=true;/*DEMO-VARS*/
+var DEMO=false,DEMOAFTEN=false,DEMODATE='',DEMOHM='',DEMONOW=0,DEMOSALT='',FEAT=true,HDR2=false;/*DEMO-VARS*/
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1228,6 +1271,7 @@ function render0(){try{renderHealth()}catch(e){}
   const nx=tues.find(d=>d>=t&&d>=cfg.start),isF=nx&&!isPlayin(nx);
   $('live').className='live'+(isF?' fin':'');
   $('live').innerHTML=nx?'<i></i>'+(nx===t?(isF?'Finaleaften i aften':'Play-in i aften'):'Næste: '+(isF?'finaleaften':'play-in')+' '+esc(fmtL(nx))):'<i></i>Ligaen holder pause';}
+ if(HDR2)try{renderHdr2()}catch(e){console.error(e)}
  {const om=openMonths(),fv=$('fMon').value,want=(om.includes(p)?p:null);
   $('fMon').innerHTML=om.map(x=>'<option value="'+x+'">'+esc(monName(x))+(stat(x)==='live'?' (i gang)':'')+'</option>').join('')||'<option value="">Ingen åbne måneder</option>';
   $('fMon').value=want||(om.includes(fv)?fv:(om.find(x=>stat(x)==='soon'&&x>=currentPer())||om[0]||''));}
@@ -1529,6 +1573,52 @@ function pairNight(d){
  }
  nightCache.set(d,out);return out;
 }
+const dDiff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+function hdrState(){
+ const t=today(),now=nowMs(),ps=periods(),tues=[];ps.concat(nextPer(ps[ps.length-1])).forEach(x=>tuesdays(x).forEach(d=>tues.push(d)));
+ const nx=tues.find(d=>d>=t&&d>=cfg.start),cp=currentPer(),fin=finalsOf(cp);
+ const lastF=tues.filter(d=>d<=t&&!isPlayin(d)).pop(),lfp=lastF&&prevPer(per(lastF)),lw=lfp&&winsOf(lfp).f&&P(winsOf(lfp).f);
+ const pis=playins(cp),done=pis.filter(d=>d<t).length;
+ const def={pill:[nx?((isPlayin(nx)?'Play-in ':'Finaleaften ')+(dDiff(nx,t)===1?'i morgen':'om '+dDiff(nx,t)+' dage')+' · '+fmtL(nx)):'Ligaen holder pause'],fin:nx&&!isPlayin(nx),
+  cta:['Se stillingen','#stilling',pis.length?(done?'Play-in '+done+' af '+pis.length+' spillet':'Første play-in '+fmtL(pis[0]))+' · Top 8 '+fmtL(fin):'']};
+ if(lw&&dDiff(t,lastF)<=6&&nx!==t)def.cta=['Se månedens mester','#top8',lw.name+' vandt '+monName(lfp).split(' ')[0].toLowerCase()];
+ if(nx!==t)return def;
+ if(isPlayin(t)){
+  const nt=pairNight(t),st=nt.start;
+  if(now<st)return{pill:['Tjek ind lukker om ',st],cta:['Tjek ind','#kampe','Runde 1 parres kl. '+hm(st)],hot:1};
+  if(nt.cur>0&&nt.cur<=nt.R){const r=nt.rounds[nt.cur-1],lab='Runde '+r.n+' af '+nt.R;
+   const pill=now<r.t0?[lab+' · uret starter om ',r.t0]:now<r.end?[lab+' · ',r.end,' tilbage']:[lab+' · tiden er gået'];
+   return{pill,cta:['Se aftenens kampe','#kampe',lab+' · '+r.tables.filter(x=>x.m).length+' af '+r.tables.length+' borde færdige'],hot:1}}
+  if(nt.R&&nt.cur>nt.R)return{pill:['Aftenens play-in er slut'],cta:['Se stillingen','#stilling','Opdateret med aftenens resultater']};
+  return{pill:['Play-in i aften'],cta:def.cta};
+ }
+ const fp=prevPer(per(t)),w=winsOf(fp).f&&P(winsOf(fp).f);
+ if(w)return{pill:['Månedens mester er fundet'],fin:1,cta:['Se månedens mester','#top8',w.name+' vandt '+monName(fp).split(' ')[0].toLowerCase()]};
+ return{pill:['Finaleaften i aften · Top 8 spilles nu'],fin:1,cta:['Følg Top 8 live','#top8','Top 8 · '+monName(fp)],hot:1};
+}
+function renderHdr2(){
+ const h=document.querySelector('header');h.classList.add('h2');$('snav').classList.add('on');
+ const S=hdrState(),pl=S.pill;
+ $('live').className='live'+(S.fin?' fin':'');
+ $('live').innerHTML='<i></i>'+esc(pl[0])+(pl[1]?'<span class="hcd" data-to="'+pl[1]+'">'+cdHtml(pl[1])+'</span>'+esc(pl[2]||''):'');
+ $('hcta').innerHTML='<a class="cta big'+(S.hot?' pulse':'')+'" href="'+S.cta[1]+'"><span>'+esc(S.cta[0])+'</span>'+(S.cta[2]?'<small>'+esc(S.cta[2])+'</small>':'')+'</a><a class="lnk" href="#ny">Ny i ligaen? Regler og tilmelding →</a>';
+ const cp=currentPer(),st=standings(cp).filter(x=>x.gp),ld=st[0],nE=Math.max(entered(cp).length,standings(cp).length),pool=nE*cfg.fee;
+ const ch=periods().slice().reverse().map(x=>winsOf(x).f&&{p:x,x:P(winsOf(x).f)}).find(Boolean);
+ const mn=monName(cp).split(' ')[0].toLowerCase();
+ $('hnow').innerHTML=
+  '<a class="hn" href="#stilling">'+(ld?dia(ld):'<div class="bx">–</div>')+'<div><small>Fører i '+mn+'</small><b>'+(ld?esc(ld.name):'Ingen endnu')+'</b><span>'+(ld?ld.pts+' point · '+ld.w+'-'+ld.d+'-'+ld.l:'Første play-in '+esc(fmtL(playins(cp)[0]||cfg.start)))+'</span></div></a>'+
+  '<a class="hn" href="#top8"><div class="bx">'+pool+'</div><div><small>Puljen i '+mn+'</small><b>Boosters</b><span>'+nE+' tilmeldte × '+cfg.fee+'</span></div></a>'+
+  '<a class="hn" href="#top8">'+(ch?dia(ch.x):'<div class="bx">🏆</div>')+'<div><small>'+(ch?'Mester i '+monName(ch.p).split(' ')[0].toLowerCase():'Månedens mester')+'</small><b>'+(ch?esc(ch.x.name):'Ingen endnu')+'</b><span>'+(ch?esc(hs(ch.x.hero)):'Første finale '+esc(fmtL(finalsOf(cp))))+'</span></div></a>';
+ const kOn=!$('kampe').hidden&&isPlayin(today());
+ const L=[[kOn,'#kampe','Kampe',1],[1,'#stilling','Stilling'],[1,'#top8','Top 8'],[FEAT,'#stats','Statistik'],[1,'#ny','Regler']];
+ const key=L.filter(x=>x[0]).map(x=>x[1]).join();
+ if($('snav').dataset.k!==key){$('snav').dataset.k=key;$('snav').innerHTML=L.filter(x=>x[0]).map(x=>'<a href="'+x[1]+'"'+(x[3]?' class="lv"':'')+'>'+x[2]+'</a>').join('');snavCur()}
+}
+function snavCur(){const n=$('snav');if(!n||!n.classList.contains('on'))return;const as=[...n.querySelectorAll('a')];let cur=null;
+ for(const a of as){const el=document.querySelector(a.getAttribute('href'));if(el&&!el.hidden&&el.getBoundingClientRect().top<=120)cur=a}
+ as.forEach(a=>a.classList.toggle('cur',a===cur))}
+addEventListener('scroll',()=>requestAnimationFrame(snavCur),{passive:true});
+setInterval(()=>{document.querySelectorAll('.hcd').forEach(c=>{c.innerHTML=cdHtml(+c.dataset.to);if(nowMs()>=+c.dataset.to)render()})},1000);
 function renderKampe(){
  nightCache=new Map();
  const t=today(),p=per(t),on=isPlayin(t),st0=(nights[t]&&nights[t].start)||atMs(t,cfg.pairAt);
