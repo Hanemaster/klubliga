@@ -641,8 +641,8 @@ button.pm[aria-pressed=true]{border-color:var(--g1);box-shadow:0 0 0 2px var(--g
 <section class="band" id="stats" hidden>
  <div class="wrap">
   <h2>Statistik</h2>
-  <div class="sub">Årsliste, heroes og spillerprofiler</div>
-  <div class="stabs" role="tablist"><button type="button" data-st="year" aria-pressed="true">Årsliste</button><button type="button" data-st="hero" aria-pressed="false">Heroes</button></div>
+  <div class="sub">Årsliste, heroes, mestre og spillerprofiler</div>
+  <div class="stabs" role="tablist"><button type="button" data-st="year" aria-pressed="true">Årsliste</button><button type="button" data-st="hero" aria-pressed="false">Heroes</button><button type="button" data-st="champ" aria-pressed="false">Mestre</button></div>
   <div id="statBody"></div>
  </div>
 </section>
@@ -987,6 +987,16 @@ body.noscroll{overflow:hidden}
 .ypod .pc{align-items:center;text-align:center}.ypod .pc .pr{align-self:flex-start}.ypod .pc b{justify-content:center}.ypod .pc i{margin:0}.ypod .pc .ps{justify-content:center}
 .ypod .ps{white-space:nowrap}
 @media(max-width:600px){.ypod .ps{display:flex;flex-direction:column;align-items:center;gap:2px}.ypod .ps span{margin:0}.ypod i{font-size:11px}}
+
+.champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.chc{display:grid;justify-items:center;gap:6px;padding:18px 12px 16px;background:var(--bar);border:1px solid var(--line);border-top:3px solid var(--g2);color:var(--ink);font:inherit;text-transform:none;text-align:center;min-height:0;cursor:pointer}
+button.chc:hover{border-color:var(--g2)}
+.chc.none{border-top-color:var(--line);cursor:default;opacity:.7}
+.chc .chm{font:500 13px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--g1)}
+.chc .dia{width:70px;height:70px;margin:14px 0 10px}
+.chc b{font:700 20px/1.1 Oswald,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.chc i{font:500 13px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--mut)}
+.chc small{font-size:13px;color:var(--mut)}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1290,10 +1300,13 @@ const heroOfM=(id,p)=>{const e=entries.find(e=>e.player===id&&e.period===p);retu
 const donePers=()=>periods().filter(x=>finalsOf(x)<=today()||winsOf(x).f||playins(x).some(d=>d<=today()));
 function finalRes(x,id){const w=winsOf(x),sd=seedsOf(x);if(!sd.includes(id)||!(finalsOf(x)<=today()||w.f))return '';
  if(w.f===id)return 'Mester';if([w.s0,w.s1].includes(id))return 'Finale';if([w.q0,w.q1,w.q2,w.q3].includes(id))return 'Semifinale';return 'Kvartfinale'}
-function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;if(!FEAT)return;
+function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;{const td=$('tidligere');if(td)td.hidden=FEAT}if(!FEAT)return;
  document.querySelectorAll('#stats [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===STAB));
  const ps=donePers();if(!ps.length){$('statBody').innerHTML='<div class="empty">Der er ingen spillede måneder endnu.</div>';return}
- if(STAB==='year'){
+ if(STAB==='champ'){
+  const done=ps.filter(x=>finalsOf(x)<=today()||winsOf(x).f).reverse();
+  $('statBody').innerHTML=done.length?'<div class="champs">'+done.map(x=>{const w=winsOf(x),c=w.f&&P(w.f),ru=w.f&&[w.s0,w.s1].find(v=>v&&v!==w.f);return c?'<button type="button" class="chc" data-prof="'+esc(c.id)+'"><span class="chm">'+esc(monName(x))+'</span>'+dia({hero:heroOfM(c.id,x)})+'<b>🏆 '+esc(c.name)+flag(c.country)+'</b><i>'+esc(hs(heroOfM(c.id,x)))+'</i>'+(ru?'<small>Finale mod '+esc(nameOf(ru))+'</small>':'')+'</button>':'<div class="chc none"><span class="chm">'+esc(monName(x))+'</span>'+dia(null)+'<b>Ingen vinder</b><i>Bracketten blev ikke spillet færdig</i></div>'}).join('')+'</div><p class="small">Tryk på en mester for at se profilen. Månedens stilling og bracket finder du under STILLING øverst på siden.</p>':'<div class="empty">Der er ikke spillet nogen finaler endnu.</div>';
+ }else if(STAB==='year'){
   const years=[...new Set(ps.map(x=>x.slice(0,4)))].sort();if(!SYEAR||!years.includes(SYEAR))SYEAR=years[years.length-1];
   const T={};ps.filter(x=>x.slice(0,4)===SYEAR).forEach(x=>{const st=standings(x);st.forEach((r,i)=>{const t=T[r.id]||(T[r.id]={id:r.id,pts:0,w:0,d:0,l:0,mo:0,t8:0,ti:0});t.pts+=r.pts;t.w+=r.w;t.d+=r.d;t.l+=r.l;t.mo++;if(i<8&&r.pts>0)t.t8++;if(winsOf(x).f===r.id)t.ti++})});
   const rows=Object.values(T).filter(t=>P(t.id)).sort((a,b)=>b.pts-a.pts||b.ti-a.ti||b.t8-a.t8||b.w-a.w||nameOf(a.id).localeCompare(nameOf(b.id),'da'));
