@@ -1013,6 +1013,7 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 .row.mst .rcd{background:linear-gradient(90deg,rgba(243,226,174,.05),rgba(0,0,0,.1)),var(--bar2)}
 .pc.mst{outline:2px solid var(--g1);outline-offset:-1px;box-shadow:0 0 18px rgba(243,226,174,.35)}
 .plink{display:inline;min-height:0;padding:0;margin:0;background:none;border:0;border-bottom:1px dotted var(--g2);border-radius:0;color:var(--ink);font-family:inherit;font-size:inherit;font-weight:700;line-height:1.2;text-transform:none;cursor:pointer}.plink:hover{color:var(--g1);border-bottom-color:var(--g1)}
+.pback{display:inline-flex;min-height:34px;padding:4px 12px;margin:0 0 14px;background:none;border:1px solid var(--g2);color:var(--g1);font:600 14px Oswald,sans-serif;text-transform:uppercase;border-radius:3px}.pback:hover{background:rgba(243,226,174,.1)}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1344,7 +1345,7 @@ function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;{con
    '<p class="small">Tryk på en hero for at se, hvem der har spillet den. Vinder = andel af kampene, som heroen har vundet. Byes og kampe, der ikke blev indberettet, tæller ikke med. Hero er den, spilleren tilmeldte sig måneden med.</p>';
  }
 }
-function openProfile(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0,d:0,l:0,pts:0},mos=[],h2h={},heroes={};
+function openProfile0(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0,d:0,l:0,pts:0},mos=[],h2h={},heroes={};
  ps.forEach(per=>{const st=standings(per),i=st.findIndex(r=>r.id===id);if(i<0)return;const r=st[i];all.w+=r.w;all.d+=r.d;all.l+=r.l;all.pts+=r.pts;
   const h=heroOfM(id,per);heroes[h]=(heroes[h]||0)+1;mos.push({per,rank:i+1,n:st.length,r,h,fin:finalRes(per,id)});
   const ds=new Set(playins(per));matches.filter(m=>ds.has(m.date)&&(m.a===id||m.b===id)&&(!m.status||m.status==='ok')).forEach(m=>{const o=m.a===id?m.b:m.a,k=h2h[o]||(h2h[o]={w:0,d:0,l:0});if(m.r==='d')k.d++;else if((m.r==='a')===(m.a===id))k.w++;else k.l++})});
@@ -1356,7 +1357,16 @@ function openProfile(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0
   '<h4>Måned for måned</h4><div class="pmon">'+mos.slice().reverse().map(m=>'<button type="button" class="pmc'+(m.fin==='Mester'?' champ':'')+'" data-go="'+m.per+'" data-gid="'+esc(id)+'"><span class="pmr"><b>'+m.rank+'.</b><small>af '+m.n+'</small></span>'+dia({hero:m.h})+'<span class="pm1"><b>'+esc(monName(m.per))+'</b><small>'+esc(hs(m.h))+'</small></span><span class="pm2"><b>'+m.r.pts+' point</b><small>'+m.r.w+'-'+m.r.d+'-'+m.r.l+'</small></span><span class="pfin">'+(m.fin?(m.fin==='Mester'?'🏆 ':'')+m.fin:'Ikke i Top 8')+'</span></button>').join('')+'</div><p class="small">Tryk på en måned for at se stillingen.</p>'+
   (opp.length?'<h4>Indbyrdes opgør</h4><p class="small" style="margin:-4px 0 8px">W-D-L og win % mod hver modstander. Tryk på et navn for at se profilen.</p><div class="ph2h">'+opp.map(([o,k])=>'<button type="button" data-prof="'+esc(o)+'"><span>'+esc(nameOf(o))+'</span><b class="'+(k.w>k.l?'hw':k.w<k.l?'hl':'')+'">'+k.w+'-'+k.d+'-'+k.l+'</b><em>'+Math.round(k.w/(k.w+k.d+k.l)*100)+'%</em></button>').join('')+'</div>':'');
  $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
-function openHero(h){const ps=donePers(),scope=SHP==='all'||!ps.includes(SHP)?ps:[SHP],U={};let tw=0,td=0,tl=0;
+let MSTACK=[],CURV=null;
+function showModal(v,back){const m=$('pModal');
+ if(!back){if(!m.hidden&&CURV)MSTACK.push({...CURV,scroll:m.scrollTop,open:[...$('pBody').querySelectorAll('details')].map(d=>d.open)});else if(m.hidden)MSTACK=[]}
+ CURV=v;(v.t==='hero'?openHero0:openProfile0)(v.a);
+ const prev=MSTACK[MSTACK.length-1];
+ if(prev){const bk=document.createElement('button');bk.type='button';bk.className='pback';bk.id='pBack';bk.textContent='← Tilbage til '+(prev.t==='hero'?hs(prev.a):nameOf(prev.a));$('pBody').prepend(bk)}
+ if(back){[...$('pBody').querySelectorAll('details')].forEach((d,i)=>{if(back.open&&back.open[i])d.open=true});m.scrollTop=back.scroll||0}else m.scrollTop=0}
+const openHero=h=>showModal({t:'hero',a:h}),openProfile=id=>showModal({t:'prof',a:id});
+const modalBack=()=>{const v=MSTACK.pop();if(v)showModal(v,v);else closeProfile()};
+function openHero0(h){const ps=donePers(),scope=SHP==='all'||!ps.includes(SHP)?ps:[SHP],U={};let tw=0,td=0,tl=0;
  scope.forEach(per=>{const ds=new Set(playins(per));
   matches.filter(m=>ds.has(m.date)&&(!m.status||m.status==='ok')).forEach(m=>{[['a','b'],['b','a']].forEach(([me,op])=>{const id=m[me];if(heroOfM(id,per)!==h)return;
    const u=U[id]||(U[id]={id,w:0,d:0,l:0,mo:new Set(),ms:[]});u.mo.add(per);const r=m.r==='d'?'d':m.r===me?'w':'l';u[r]++;if(r==='w')tw++;else if(r==='d')td++;else tl++;
@@ -1369,7 +1379,7 @@ function openHero(h){const ps=donePers(),scope=SHP==='all'||!ps.includes(SHP)?ps
   '<h4>Spillere</h4>'+(us.length?us.map(u=>'<details class="hpl"><summary><b>'+esc(nameOf(u.id))+'</b><span>'+[...u.mo].sort().map(x=>esc(monName(x).split(' ')[0])).join(', ')+'</span><em>'+u.w+'-'+u.d+'-'+u.l+'</em><strong>'+(u.n?Math.round(u.pc*100)+'%':'–')+'</strong></summary>'+
    (u.ms.length?'<ol>'+u.ms.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.round-b.round).map(m=>'<li><span>'+esc(fmtD(m.date))+'</span><span class="rs '+m.r+'">'+RS[m.r]+'</span><span>mod <button type="button" class="plink" data-prof="'+esc(m.op)+'">'+esc(nameOf(m.op))+'</button> <small>'+esc(hs(m.oh))+'</small></span></li>').join('')+'</ol>':'<p class="small">Ingen indberettede kampe.</p>')+'</details>').join(''):'<p class="small">Ingen har spillet '+esc(hs(h))+' endnu.</p>');
  $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
-const closeProfile=()=>{$('pModal').hidden=true;document.body.classList.remove('noscroll')};
+const closeProfile=()=>{$('pModal').hidden=true;document.body.classList.remove('noscroll');MSTACK=[];CURV=null};
 function renderAdminBoxes(){if(!ADMIN)return;
  const ps=periods(),pp=$('payP');if(pp){const v=pp.value||(ps.includes(sel)?sel:ps[ps.length-1]);pp.innerHTML=ps.slice().reverse().map(x=>'<option value="'+x+'">'+esc(monName(x))+'</option>').join('');pp.value=ps.includes(v)?v:ps[ps.length-1];
   const p=pp.value,st=standings(p),fin=finalsOf(p)<=today()||winsOf(p).f,rank={};st.slice(0,8).forEach((x,i)=>rank[x.id]=i+1);
@@ -1630,11 +1640,12 @@ document.addEventListener('click',e=>{const pb=e.target.closest('[data-prof]');i
  const hb=e.target.closest('#stats [data-hero]');if(hb&&FEAT){openHero(hb.dataset.hero);return}
  const go=e.target.closest('#pModal [data-go]');if(go){closeProfile();pick=go.dataset.go;openP.add(go.dataset.gid);render();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=document.querySelector('#tableWrap .row[data-pid="'+CSS.escape(go.dataset.gid)+'"]');(r||$('stilling')).scrollIntoView({behavior:'smooth',block:'center'});if(r){r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2600)}}));return}
- if(e.target.id==='pClose'||e.target.id==='pModal'){closeProfile();return}
+ if(e.target.id==='pBack'){modalBack();return}
+ if(e.target.id==='pClose'||e.target.id==='pModal'){modalBack();return}
  const st=e.target.closest('#stats [data-st]');if(st){STAB=st.dataset.st;render();return}
  const sy=e.target.closest('#stats [data-sy]');if(sy){SYEAR=sy.dataset.sy;render();return}
  const sh=e.target.closest('#stats [data-sh]');if(sh){SHP=sh.dataset.sh;render();return}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pModal').hidden)closeProfile()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pModal').hidden)modalBack()});
 $('bPriv').addEventListener('click',async e=>{
  const id=$('privP').value,b=e.target;if(!id||!ADMIN||!db)return say('mPriv','Vælg en spiller.',1);
  if(b.dataset.arm!==id){b.dataset.arm=id;b.textContent='Tryk igen for at slette '+nameOf(id);return}
