@@ -1340,6 +1340,10 @@ addEventListener('unhandledrejection',e=>logErr('js',String((e.reason&&(e.reason
 let STAB='year',SYEAR=null,SHP='all';
 const heroOfM=(id,p)=>{const e=entries.find(e=>e.player===id&&e.period===p);return (e&&e.hero)||(P(id)&&P(id).hero)||''};
 const donePers=()=>periods().filter(x=>finalsOf(x)<=today()||winsOf(x).f||playins(x).some(d=>d<=today()));
+// Den hero, spilleren har vundet flest kampe med i de givne måneder (lige: flest kampe, så nyeste)
+function bestHero(id,pers){const H={};pers.forEach(per=>{const ds=new Set(playins(per)),h=heroOfM(id,per);if(!h)return;const o=H[h]||(H[h]={w:0,n:0,last:''});
+ matches.filter(m=>ds.has(m.date)&&(m.a===id||m.b===id)&&(!m.status||m.status==='ok')).forEach(m=>{o.n++;if(m.r!=='d'&&(m.r==='a')===(m.a===id))o.w++});if(per>o.last)o.last=per});
+ const b=Object.entries(H).sort((a,c)=>c[1].w-a[1].w||c[1].n-a[1].n||(c[1].last>a[1].last?1:-1))[0];return b?b[0]:(P(id)&&P(id).hero)||''}
 function finalRes(x,id){const w=winsOf(x),sd=seedsOf(x);if(!sd.includes(id)||!(finalsOf(x)<=today()||w.f))return '';
  if(w.f===id)return 'Mester';if([w.s0,w.s1].includes(id))return 'Finale';if([w.q0,w.q1,w.q2,w.q3].includes(id))return 'Semifinale';return 'Kvartfinale'}
 function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;{const td=$('tidligere');if(td)td.hidden=FEAT}if(!FEAT)return;
@@ -1353,7 +1357,7 @@ function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;{con
   const T={};ps.filter(x=>x.slice(0,4)===SYEAR).forEach(x=>{const st=standings(x);st.forEach((r,i)=>{const t=T[r.id]||(T[r.id]={id:r.id,pts:0,w:0,d:0,l:0,mo:0,t8:0,ti:0});t.pts+=r.pts;t.w+=r.w;t.d+=r.d;t.l+=r.l;t.mo++;if(i<8&&r.pts>0)t.t8++;if(winsOf(x).f===r.id)t.ti++})});
   const rows=Object.values(T).filter(t=>P(t.id)).sort((a,b)=>b.pts-a.pts||b.ti-a.ti||b.t8-a.t8||b.w-a.w||nameOf(a.id).localeCompare(nameOf(b.id),'da'));
   $('statBody').innerHTML=(years.length>1?'<div class="syears">'+years.map(y=>'<button type="button" data-sy="'+y+'" aria-pressed="'+(y===SYEAR)+'">'+y+'</button>').join('')+'</div>':'')+
-   (rows[0]?'<p class="ylab">Årets spiller '+SYEAR+(ps.some(x=>x.slice(0,4)===SYEAR&&!(finalsOf(x)<=today()))?' · indtil videre':'')+'</p><div class="pod ypod">'+[1,0,2].filter(i=>rows[i]).map(i=>{const t=rows[i],x=P(t.id),r=i+1;return '<div class="pc p'+r+'" data-prof="'+esc(t.id)+'" role="button" tabindex="0" aria-label="Se profil for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+t.pts+' point</span>'+t.w+'-'+t.d+'-'+t.l+'</div></div>'}).join('')+'</div>':'')+
+   (rows[0]?'<p class="ylab">Årets spiller '+SYEAR+(ps.some(x=>x.slice(0,4)===SYEAR&&!(finalsOf(x)<=today()))?' · indtil videre':'')+'</p><div class="pod ypod">'+[1,0,2].filter(i=>rows[i]).map(i=>{const t=rows[i],x=P(t.id),r=i+1,bh=bestHero(t.id,ps.filter(q=>q.slice(0,4)===SYEAR));return '<div class="pc p'+r+'" data-prof="'+esc(t.id)+'" role="button" tabindex="0" aria-label="Se profil for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia({...x,hero:bh})+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(bh))+'</i><div class="ps"><span>'+t.pts+' point</span>'+t.w+'-'+t.d+'-'+t.l+'</div></div>'}).join('')+'</div>':'')+
    '<div class="stbl"><div class="sth"><span>#</span><span>Spiller</span><span>Måneder</span><span>Top 8</span><span>Mester</span><span>W-D-L</span><span>Point</span></div>'+
    rows.map((t,i)=>i<3?'':'<button type="button" class="str" data-prof="'+esc(t.id)+'"><span>'+(i+1)+'</span><span><b>'+esc(nameOf(t.id))+'</b></span><span>'+t.mo+'</span><span>'+t.t8+'</span><span>'+(t.ti?'🏆'.repeat(t.ti):'–')+'</span><span>'+t.w+'-'+t.d+'-'+t.l+'</span><span class="pt">'+t.pts+'</span></button>').join('')+'</div>'+
    '<p class="small">Point fra alle måneder i '+SYEAR+' lagt sammen. Ved lige point går flest mesterskaber, derefter flest Top 8-pladser, foran.</p>';
