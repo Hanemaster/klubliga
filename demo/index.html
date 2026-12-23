@@ -1021,6 +1021,24 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 .pc.mst{outline:2px solid var(--g1);outline-offset:-1px;box-shadow:0 0 18px rgba(243,226,174,.35)}
 .plink{display:inline;min-height:0;padding:0;margin:0;background:none;border:0;border-bottom:1px dotted var(--g2);border-radius:0;color:var(--ink);font-family:inherit;font-size:inherit;font-weight:700;line-height:1.2;text-transform:none;cursor:pointer}.plink:hover{color:var(--g1);border-bottom-color:var(--g1)}
 .pback{display:inline-flex;min-height:32px;padding:3px 12px;margin:-12px 0 26px;background:none;border:1px solid var(--g2);color:var(--g1);font:600 14px Oswald,sans-serif;text-transform:uppercase;border-radius:3px}.pback:hover{background:rgba(243,226,174,.1)}
+
+.hpill.crit{background:#c0392b;color:#fff;animation:hpulse 1.6s ease-in-out infinite}
+.hpill.info{background:#2f5f86;color:#fff}
+@keyframes hpulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 6px rgba(192,57,43,.35),0 6px 18px rgba(0,0,0,.45)}}
+#hpanel{position:fixed;right:14px;bottom:66px;z-index:51;width:min(380px,calc(100vw - 28px));max-height:60vh;overflow:auto;background:#0f1c16;border:1px solid var(--g2);box-shadow:0 14px 40px rgba(0,0,0,.6);padding:12px 12px 6px}
+#hpanel[hidden]{display:none}
+.hph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.hph b{font:600 16px Oswald,sans-serif;text-transform:uppercase;color:var(--g1)}
+.hph button{min-height:30px;padding:2px 10px;font-size:13px}
+.hlist{list-style:none;margin:10px 0 6px;padding:0;display:grid;gap:6px}
+.hlist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--c,#888);background:rgba(0,0,0,.18)}
+.hlist li i{font-style:normal;font-size:18px;line-height:1.2;text-align:center;color:var(--c)}
+.hlist li b{display:block;font-size:15px}.hlist li span{display:block;font-size:13px;color:var(--mut)}
+.hlist li em{font:600 11px Oswald,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--c);white-space:nowrap}
+.hlist li.crit{--c:#ff6b5b;background:rgba(192,57,43,.14)}
+.hlist li.warn{--c:var(--g1)}
+.hlist li.info{--c:#7fb6e0}
+.health.crit{border-left-color:#ff6b5b}.health.info{border-left-color:#7fb6e0}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1398,22 +1416,35 @@ function renderAdminBoxes(){if(!ADMIN)return;
  const pv=$('privP');if(pv){const v=pv.value;pv.innerHTML='<option value="">Vælg spiller</option>'+players.filter(x=>!x.anon).slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(players.some(x=>x.id===v))pv.value=v}
  const ll=$('logList');if(ll)ll.innerHTML=ALOG.length?ALOG.slice(0,100).map(x=>'<li><span>'+(x.ts?new Date(x.ts).toLocaleString('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</span><b>'+esc(x.what)+'</b><small>'+esc(x.by||'')+'</small></li>').join(''):'<li><b>Ingen ændringer endnu.</b></li>';
 }
-function renderHealth(){const el=$('health');if(!el)return;if(!ADMIN){el.hidden=true;const p=$('hpill');if(p)p.hidden=true;return}
+function renderHealth(){const el=$('health');if(!el)return;if(!ADMIN){el.hidden=true;const p=$('hpill');if(p)p.hidden=true;const q=$('hpanel');if(q)q.hidden=true;return}
  const W=[],day=864e5,now=nowMs();
- Object.entries(FBERR).forEach(([n,c])=>W.push(['bad','Kan ikke hente '+n,ECODE[c]||('Fejlkode: '+c)]));
- const recent=ERRLOG.filter(x=>now-(x.ts||0)<14*day);
- if(recent.length)W.push(['bad',recent.length+' fejl hos spillere de sidste 14 dage','Seneste: '+recent.slice(0,3).map(x=>x.where+' – '+x.msg).join(' · ')+'. Send dem til Claude.']);
+ Object.entries(FBERR).forEach(([n,c])=>W.push([c==='permission-denied'||c==='resource-exhausted'?'crit':'warn','Kan ikke hente '+({players:'spillere',matches:'kampe',entries:'tilmeldinger',checkins:'tjek ind',nights:'spilleaftener',brackets:'brackets',finals:'finaleresultater',heroart:'hero-billeder',config:'indstillinger'}[n]||n),ECODE[c]||('Fejlkode: '+c)]));
+ const recent=ERRLOG.filter(x=>now-(x.ts||0)<14*day),last24=recent.filter(x=>now-(x.ts||0)<day);
+ if(last24.length>=20)W.push(['crit','Mange fejl på kort tid','Der er kommet '+last24.length+' fejl det sidste døgn. Noget kan være gået i stykker. Send fejlene til Claude.']);
+ else if(recent.length)W.push(['warn',recent.length+' fejl hos spillere de sidste 14 dage','Seneste: '+recent.slice(0,3).map(x=>x.where+' – '+x.msg).join(' · ')+'. Send dem til Claude.']);
  const lb=META.lastBackup||0,lastFin=periods().map(finalsOf).filter(f=>f<=today()).sort().pop();
- if(!lb)W.push(['warn','Der er ikke taget backup endnu','Tryk på Hent backup nedenfor.']);
+ if(!lb)W.push(['warn','Der er ikke taget backup endnu','Tryk på Hent backup under arrangør-indstillingerne.']);
  else if(lastFin&&atMs(lastFin,'23:59')>lb)W.push(['warn','Tag backup efter finaleaftenen','Seneste backup: '+fmtL(new Date(lb).toISOString().slice(0,10))+'.']);
  else if(now-lb>40*day)W.push(['warn','Backup er over 40 dage gammel','Seneste backup: '+fmtL(new Date(lb).toISOString().slice(0,10))+'.']);
  const docs=players.length+matches.length+entries.length+checkins.length+finals.length+Object.keys(nights).length+Object.keys(brackets).length,visits=Math.floor(50000/Math.max(1,docs));
- if(visits<100)W.push([visits<40?'bad':'warn','Siden nærmer sig Firebases gratis-loft','Hvert besøg henter ca. '+docs+' dokumenter, så loftet nås ved ca. '+visits+' besøg om dagen. Bed Claude om kun at hente den valgte måned.']);
- if(!players.some(x=>x.hasPin)&&players.length)W.push(['warn','Ingen spillere har PIN endnu','Det er normalt før første tilmelding med PIN.']);
- const n=W.filter(w=>w[0]==='bad').length;
- let pill=$('hpill');if(!pill){pill=document.createElement('button');pill.type='button';pill.id='hpill';pill.addEventListener('click',()=>{const h=$('health');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})});document.body.appendChild(pill)}pill.hidden=!W.length;pill.className='hpill'+(n?' bad':'');pill.textContent='⚠ '+W.length+' ting at se på';
- el.hidden=false;el.className='health '+(W.length?(n?'bad':'warn'):'ok');
- el.innerHTML='<div class="hh"><b>'+(W.length?W.length+(W.length===1?' ting':' ting')+' at se på':'Alt ser fint ud')+'</b><span>Status for siden · kun arrangøren ser dette'+(ERRLOG.length?' · <button type="button" class="ghost" id="bErrClr">Ryd fejllog</button>':'')+'</span></div>'+(W.length?'<ul>'+W.map(w=>'<li class="'+w[0]+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></li>').join('')+'</ul>':'');
+ if(visits<100)W.push([visits<40?'crit':'warn','Siden nærmer sig Firebases gratis-loft','Hvert besøg henter ca. '+docs+' dokumenter, så loftet nås ved ca. '+visits+' besøg om dagen. Bed Claude om kun at hente den valgte måned.']);
+ {const p=per(today()),es=entries.filter(e=>e.period===p),up=es.filter(e=>!e.paid).length;if(es.length&&up&&today()>=(playins(p)[0]||'9999'))W.push(['info',up+' har ikke betalt indskud for '+monName(p).toLowerCase(),'Sæt flueben under Indskud og præmier, når de har betalt.'])}
+ if(!players.some(x=>x.hasPin)&&players.length)W.push(['info','Ingen spillere har PIN endnu','Det er normalt før første tilmelding med PIN.']);
+ const ORD={crit:0,warn:1,info:2},ICO={crit:'⛔',warn:'⚠',info:'ℹ'},LBL={crit:'Kritisk',warn:'Bør ses på',info:'Til info'};
+ W.sort((a,b)=>ORD[a[0]]-ORD[b[0]]);
+ const worst=W.length?W[0][0]:'ok';
+ const li=w=>'<li class="'+w[0]+'"><i aria-hidden="true">'+ICO[w[0]]+'</i><div><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></div><em>'+LBL[w[0]]+'</em></li>';
+ let pill=$('hpill'),pan=$('hpanel');
+ if(!pill){pill=document.createElement('button');pill.type='button';pill.id='hpill';pill.setAttribute('aria-expanded','false');document.body.appendChild(pill);
+  pan=document.createElement('div');pan.id='hpanel';pan.hidden=true;document.body.appendChild(pan);
+  pill.addEventListener('click',e=>{e.stopPropagation();const o=$('hpanel').hidden;$('hpanel').hidden=!o;pill.setAttribute('aria-expanded',String(o))});
+  document.addEventListener('click',e=>{const q=$('hpanel');if(q&&!q.hidden&&!e.target.closest('#hpanel')&&!e.target.closest('#hpill')){q.hidden=true;$('hpill').setAttribute('aria-expanded','false')}
+   if(e.target.closest('#hpanel [data-hgo]')){q.hidden=true;$('hpill').setAttribute('aria-expanded','false');const h=$('health');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}})}
+ pill.hidden=!W.length;pill.className='hpill '+worst;pill.textContent=(W.length?ICO[worst]+' ':'')+W.length+' ting at se på';
+ if(!W.length)pan.hidden=true;
+ pan.innerHTML='<div class="hph"><b>Ting at se på</b><button type="button" class="ghost" data-hgo="1">Gå til status</button></div><ul class="hlist">'+W.map(li).join('')+'</ul>';
+ el.hidden=false;el.className='health '+(W.length?worst:'ok');
+ el.innerHTML='<div class="hh"><b>'+(W.length?W.length+' ting at se på':'Alt ser fint ud')+'</b><span>Status for siden · kun arrangøren ser dette'+(ERRLOG.length?' · <button type="button" class="ghost" id="bErrClr">Ryd fejllog</button>':'')+'</span></div>'+(W.length?'<ul class="hlist">'+W.map(li).join('')+'</ul>':'');
 }
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).style.color=bad?'var(--red)':'var(--ok)'};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
