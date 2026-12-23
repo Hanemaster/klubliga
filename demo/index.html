@@ -287,6 +287,14 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
      <div class="actions"><button id="bIn">Jeg er her</button></div>
      <div class="msg" id="mIn" role="status"></div>
     </form>
+    <form class="kform" id="kDrop" autocomplete="off" hidden>
+     <h3 class="nyh">Skal du gå tidligt?</h3>
+     <p class="small" style="margin:0">Meld fra med din PIN. Den runde, du er parret i nu, tæller som tabt (din modstander indberetter sejren), og du bliver ikke parret i de næste runder.</p>
+     <label for="kDropP">Dig</label><select id="kDropP" required></select>
+     <label for="kDropPin">Din PIN</label><input id="kDropPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin" placeholder="••••" required>
+     <div class="actions"><button id="bDrop" class="ghost">Meld fra aftenen</button></div>
+     <div class="msg" id="mDrop" role="status"></div>
+    </form>
     <div class="kchk" id="kChk" hidden><h3 class="nyh">Tjekket ind <span id="kN"></span></h3><div id="kList"></div></div>
     <div class="kadm" id="kAdm" hidden><h3 class="nyh">Arrangør</h3><div class="actions"><button type="button" id="bStart" class="ghost">Start runde 1 nu</button></div><div class="msg" id="mAdm" role="status"></div></div>
    </aside>
@@ -630,6 +638,15 @@ button.pm[aria-pressed=true]{border-color:var(--g1);box-shadow:0 0 0 2px var(--g
 .pm i{font:500 14px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--g1)}
 .pm small{color:var(--mut);font-size:14px}
 </style>
+<section class="band" id="stats" hidden>
+ <div class="wrap">
+  <h2>Statistik</h2>
+  <div class="sub">Årsliste, heroes og spillerprofiler</div>
+  <div class="stabs" role="tablist"><button type="button" data-st="year" aria-pressed="true">Årsliste</button><button type="button" data-st="hero" aria-pressed="false">Heroes</button></div>
+  <div id="statBody"></div>
+ </div>
+</section>
+<div class="pmodal" id="pModal" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pTitle"><button type="button" class="pclose" id="pClose" aria-label="Luk">×</button><div id="pBody"></div></div></div>
 <section class="band" id="tidligere">
  <div class="wrap">
   <h2>Tidligere måneder</h2>
@@ -781,6 +798,24 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <div class="land"><select id="aPinP"></select><button type="button" id="bPinReset" class="ghost">Nulstil PIN</button></div>
    <div class="msg" id="mPin" role="status"></div>
   </details>
+  <details id="payBox">
+   <summary>Indskud og præmier</summary>
+   <p class="small">Sæt flueben, når en spiller har afleveret sit indskud, og når Top 8 har fået sin præmie. Kun du kan se det.</p>
+   <div class="land"><select id="payP"></select></div>
+   <div id="payList"></div>
+   <div class="msg" id="mPay" role="status"></div>
+  </details>
+  <details id="privBox">
+   <summary>Slet en spillers oplysninger</summary>
+   <p class="small">Beder en spiller om at blive slettet, så fjernes navn, land og PIN. Kampene bliver liggende som "Tidligere spiller", så de andres resultater og point ikke ændrer sig.</p>
+   <div class="land"><select id="privP"></select><button type="button" id="bPriv" class="ghost">Slet oplysninger</button></div>
+   <div class="msg" id="mPriv" role="status"></div>
+  </details>
+  <details id="logBox">
+   <summary>Log over arrangør-ændringer</summary>
+   <p class="small">De seneste 100 ændringer, som en arrangør har lavet.</p>
+   <ol class="alog" id="logList"></ol>
+  </details>
   <details id="bakBox">
    <summary>Backup</summary>
    <p class="small">Henter alle spillere, kampe, tilmeldinger, tjek ind, brackets, finaleresultater, indstillinger og PIN-koder (krypteret) som én fil. Gem filen et sikkert sted, fx efter hver finaleaften.</p>
@@ -864,11 +899,63 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .rclock b{font:600 30px/1 Oswald,sans-serif;color:var(--g1);font-variant-numeric:tabular-nums}
 .rclock b.over{font-size:17px;line-height:1.3;color:var(--ink)}
 .rclock small{flex-basis:100%;font-size:13px;color:var(--mut)}
+
+.paylist{display:grid;gap:6px;margin-top:8px}
+.payrow{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px;gap:6px 16px;align-items:center;padding:8px 10px;background:#0c1611;border:1px solid var(--line)}
+.payrow label{display:flex;align-items:center;gap:6px;font-size:14px;margin:0;white-space:nowrap}
+.payrow small{color:var(--g1);font-weight:400}
+@media(max-width:600px){.payrow{grid-template-columns:1fr}}
+.alog{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;max-height:420px;overflow:auto}
+.alog li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.alog li span,.alog li small{color:var(--mut)}
+@media(max-width:600px){.alog li{grid-template-columns:1fr}}
+
+.stabs,.syears{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.stabs button,.syears button{min-height:40px;padding:4px 16px;background:var(--bar);color:var(--ink);border:1px solid var(--line);font-size:15px}
+.stabs button[aria-pressed=true],.syears button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);border-color:var(--g2)}
+.syears{margin-top:0}
+.yhero{display:flex;align-items:center;gap:18px;margin:6px 0 18px;padding:16px 18px;border:1px solid var(--g2);background:linear-gradient(90deg,rgba(243,226,174,.14),rgba(0,0,0,.1))}
+.yhero span{display:block;font:500 13px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--g1)}
+.yhero b{display:block;font:600 30px/1.1 Oswald,sans-serif;text-transform:uppercase}
+.yhero i{font-style:normal;color:var(--mut)}
+.stbl{display:grid;gap:4px}
+.stbl .sth,.stbl .str{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 60px 70px 80px 60px;gap:8px;align-items:center;padding:8px 12px;text-align:left}
+.stbl.hero .sth,.stbl.hero .str{grid-template-columns:48px minmax(0,1fr) 70px 60px 80px 70px}
+.stbl .sth{font:500 12px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.stbl .str{background:var(--bar);border:1px solid var(--line);color:var(--ink);font:inherit;min-height:0;width:100%}
+.stbl button.str{cursor:pointer}.stbl button.str:hover{border-color:var(--g2)}
+.stbl .str b{font:600 17px Oswald,sans-serif;text-transform:uppercase}
+.stbl .str .pt{font:700 20px Oswald,sans-serif;color:var(--g1)}
+.stbl .str .dia{width:40px;height:40px}
+@media(max-width:640px){.stbl .sth,.stbl .str{grid-template-columns:26px minmax(0,1fr) 60px 50px}.stbl .sth>:nth-child(3),.stbl .str>:nth-child(3),.stbl .sth>:nth-child(4),.stbl .str>:nth-child(4),.stbl .sth>:nth-child(5),.stbl .str>:nth-child(5){display:none}
+ .stbl.hero .sth,.stbl.hero .str{grid-template-columns:44px minmax(0,1fr) 64px 50px}.stbl.hero .sth>:nth-child(4),.stbl.hero .str>:nth-child(4){display:none}.stbl.hero .sth>:nth-child(5),.stbl.hero .str>:nth-child(5){display:block}.stbl.hero .sth>:nth-child(3),.stbl.hero .str>:nth-child(3){display:none}}
+.pbtn{margin:4px 0 10px}.pbtn button{min-height:36px;padding:4px 14px;font-size:14px}
+.pmodal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto}
+.pmodal[hidden]{display:none}
+.pbox{position:relative;width:min(640px,100%);background:#0f1c16;border:1px solid var(--g2);padding:24px 22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pclose{position:absolute;top:8px;right:10px;min-height:40px;width:40px;padding:0;background:none;color:var(--g1);font-size:30px;border:0}
+.phead{display:flex;align-items:center;gap:16px}.phead .dia{width:72px;height:72px}
+.phead h3{margin:0;font:600 30px/1.1 Oswald,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.phead i{font-style:normal;color:var(--mut)}
+.pstats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 8px}
+.pstats div{background:var(--bar);border:1px solid var(--line);padding:10px 6px;text-align:center}
+.pstats b{display:block;font:700 22px Oswald,sans-serif;color:var(--g1)}.pstats span{font-size:12px;color:var(--mut)}
+@media(max-width:560px){.pstats{grid-template-columns:repeat(3,1fr)}}
+.pfav{margin:10px 0}
+.pbox h4{margin:18px 0 8px;font:600 16px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--g1)}
+.pmon,.ph2h{display:grid;gap:4px}
+.pmon div{display:grid;grid-template-columns:130px 80px minmax(0,1fr);gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);align-items:baseline}
+.pmon small{color:var(--mut)}
+@media(max-width:560px){.pmon div{grid-template-columns:1fr auto}.pmon small{grid-column:1/-1}}
+.ph2h{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.ph2h div{display:flex;justify-content:space-between;padding:6px 10px;background:var(--bar);border:1px solid var(--line)}
+.ph2h b.up{color:#8fd99a}.ph2h b.dn{color:var(--red)}
+body.noscroll{overflow:hidden}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
 <script>
-var DEMOSALT=String(Math.random()),DEMO=true,H=(()=>{let h=location.hash;try{if(!h)h=sessionStorage.getItem('demoMode')}catch(e){}return h||'#skift'})(),DEMOSKIFT=H==='#skift',DEMOFOER=H==='#foer',DEMOFINALE=H==='#finale',DEMOAFTEN=H!=='#december',DEMODATE=DEMOFINALE?'2027-01-05':DEMOAFTEN?'2026-12-29':'2027-01-06',DEMOHM=DEMOFINALE?'19:30:00':DEMOSKIFT?'18:59:30':DEMOFOER?'18:23:00':'19:05:00',DEMONOW=0;
+var DEMOSALT=String(Math.random()),DEMO=true,H=(()=>{let h=location.hash;try{if(!h)h=sessionStorage.getItem('demoMode')}catch(e){}return h||'#skift'})(),DEMOSKIFT=H==='#skift',DEMOFOER=H==='#foer',DEMOFINALE=H==='#finale',DEMOAFTEN=H!=='#december',DEMODATE=DEMOFINALE?'2027-01-05':DEMOAFTEN?'2026-12-29':'2027-01-06',DEMOHM=DEMOFINALE?'19:30:00':DEMOSKIFT?'18:59:30':DEMOFOER?'18:23:00':'19:05:00',DEMONOW=0,FEAT=true;
 document.addEventListener('click',e=>{const a=e.target.closest('#dbar a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');try{sessionStorage.setItem('demoMode',h)}catch(x){}try{history.replaceState(null,'',location.pathname+location.search+h)}catch(x){}location.reload()},true);
 {
 const $=id=>document.getElementById(id);
@@ -1037,12 +1124,12 @@ function render0(){try{renderHealth()}catch(e){}
   const items=[];let qi=0;
   const podN=0;
   const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
-  $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+matchList(x.id,p)+'</div>').join('')+'</div>':'';
+  $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+(FEAT?'<div class="pbtn"><button type="button" class="ghost" data-prof="'+esc(x.id)+'">Se profil for '+esc(x.name)+'</button></div>':'')+matchList(x.id,p)+'</div>').join('')+'</div>':'';
   st.forEach((x,i)=>{
    if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
    const q=x.att>=cfg.min,inT8=q&&qi<8;if(q)qi++;
    const op=openP.has(x.id);
-   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
+   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+(FEAT?'<div class="pbtn"><button type="button" class="ghost" data-prof="'+esc(x.id)+'">Se profil for '+esc(x.name)+'</button></div>':'')+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
   });
   $('tableWrap').innerHTML='<div class="list">'+items.join('')+'</div>';
  }
@@ -1128,16 +1215,19 @@ function render0(){try{renderHealth()}catch(e){}
   ['Gå tidligt','Sig det til arrangøren. Den runde, du er parret i, tæller som tabt (din modstander indberetter sejren), og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
   ['Opgive eller aftale uafgjort','Begge dele er tilladt, men du må ikke bede din modstander om at opgive. Når tiden er gået, kan du kun opgive, før I spiller videre. Et resultat må aldrig byttes for noget, fx præmier. I Top 8 kan man ikke aftale uafgjort.']
  ].map(([h,x])=>'<li><b>'+esc(h)+':</b> '+esc(x)+'</li>').join('')+'</ul></div>'+
- '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Turneringsregler som ved LSS’ Armory-events · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent, modstandernes tiebreaker og til sidst lodtrækning</p>';
+ '<div class="rnotes"><b>Privatliv</b><ul><li>Vi gemmer det navn, den hero og det land, du tilmelder dig med, og dine resultater. Det er synligt for alle på siden. Din PIN gemmes krypteret, og ingen kan se den.</li><li>Vil du slettes, så sig det til arrangøren. Så fjernes dit navn, dit land og din PIN, mens kampene bliver stående som "Tidligere spiller", så de andres point ikke ændrer sig.</li><li>Er du under 15 år, skal en forælder sige god for, at du er med.</li></ul></div>'+
+ '<p class="sfine">Regler sidst opdateret '+RULESV+' · '+esc(cfg.format)+' · Pointene starter forfra hver måned · Turneringsregler som ved LSS’ Armory-events · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent, modstandernes tiebreaker og til sidst lodtrækning</p>';
 
  renderArt();
+ try{renderAdminBoxes()}catch(e){logErr('admin',e&&e.message)}
+ try{renderStats()}catch(e){logErr('stats',e&&e.message)}
  $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;$('cAt').value=cfg.pairAt||'19:00';
 }
 
 $('tableWrap').addEventListener('click',async e=>{
  const de=e.target.closest('button[data-delent]');
  if(de){if(!ADMIN||!db)return;if(de.dataset.arm!=='1'){de.dataset.arm='1';de.textContent='Tryk igen for at slette';return}
-  de.disabled=true;try{await db.doc('entries/'+de.dataset.delent).delete()}catch(err){de.disabled=false;de.textContent='Kunne ikke slette'}return}
+  de.disabled=true;try{await db.doc('entries/'+de.dataset.delent).delete();alog('Slettede tilmelding '+de.dataset.delent)}catch(err){de.disabled=false;de.textContent='Kunne ikke slette'}return}
  const r=e.target.closest('.row[data-pid]');if(!r)return;togg(r)});
 $('tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.row[data-pid]');if(!r)return;e.preventDefault();togg(r)});
 function togg(r){const id=r.dataset.pid,pl=r.parentElement,op=!openP.has(id);op?openP.add(id):openP.delete(id);pl.classList.toggle('open',op);r.setAttribute('aria-expanded',op)}
@@ -1151,12 +1241,65 @@ $('t8sub').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('
 $('months').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;pick=b.dataset.p;render()});
 
 const APPV='2026-12-23';
-let FBERR={},ERRLOG=[],META={},errSub=null;const sentErr=new Set();
+let FBERR={},ERRLOG=[],META={},errSub=null,ALOG=[],logSub=null,ADMINNAME='';
+const RULESV='23. december 2026';
+function alog(what){if(!ADMIN||!db||DEMO)return;try{db.doc('log/'+uid()).set({what:String(what).slice(0,200),by:ADMINNAME||'arrangør',ts:sTs()}).catch(()=>{})}catch(e){}}const sentErr=new Set();
 const ECODE={'permission-denied':'Firebase afviser at vise data. Reglerne passer nok ikke til siden.','resource-exhausted':'Dagens gratis-loft i Firebase er nået. Siden virker igen i morgen.','unavailable':'Firebase kunne ikke nås.'};
 function logErr(where,msg){if(DEMO||!db)return;const k=where+'|'+msg;if(sentErr.has(k)||sentErr.size>5)return;sentErr.add(k);try{db.doc('errors/'+uid()).set({where:String(where).slice(0,40),msg:String(msg||'ukendt').slice(0,300),ts:sTs(),v:APPV}).catch(()=>{})}catch(e){}}
 const lerr=n=>e=>{const c=(e&&e.code)||'fejl';FBERR[n]=c;logErr('hent '+n,c+(e&&e.message?': '+e.message:''));render()};
 addEventListener('error',e=>logErr('js',(e.message||'')+' @'+(e.lineno||'')));
 addEventListener('unhandledrejection',e=>logErr('js',String((e.reason&&(e.reason.message||e.reason))||'')));
+let STAB='year',SYEAR=null,SHP='all';
+const heroOfM=(id,p)=>{const e=entries.find(e=>e.player===id&&e.period===p);return (e&&e.hero)||(P(id)&&P(id).hero)||''};
+const donePers=()=>periods().filter(x=>finalsOf(x)<=today()||winsOf(x).f||playins(x).some(d=>d<=today()));
+function finalRes(x,id){const w=winsOf(x),sd=seedsOf(x);if(!sd.includes(id)||!(finalsOf(x)<=today()||w.f))return '';
+ if(w.f===id)return 'Mester';if([w.s0,w.s1].includes(id))return 'Finale';if([w.q0,w.q1,w.q2,w.q3].includes(id))return 'Semifinale';return 'Kvartfinale'}
+function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;if(!FEAT)return;
+ document.querySelectorAll('#stats [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===STAB));
+ const ps=donePers();if(!ps.length){$('statBody').innerHTML='<div class="empty">Der er ingen spillede måneder endnu.</div>';return}
+ if(STAB==='year'){
+  const years=[...new Set(ps.map(x=>x.slice(0,4)))].sort();if(!SYEAR||!years.includes(SYEAR))SYEAR=years[years.length-1];
+  const T={};ps.filter(x=>x.slice(0,4)===SYEAR).forEach(x=>{const st=standings(x);st.forEach((r,i)=>{const t=T[r.id]||(T[r.id]={id:r.id,pts:0,w:0,d:0,l:0,mo:0,t8:0,ti:0});t.pts+=r.pts;t.w+=r.w;t.d+=r.d;t.l+=r.l;t.mo++;if(i<8&&r.pts>0)t.t8++;if(winsOf(x).f===r.id)t.ti++})});
+  const rows=Object.values(T).filter(t=>P(t.id)).sort((a,b)=>b.pts-a.pts||b.ti-a.ti||b.t8-a.t8||b.w-a.w||nameOf(a.id).localeCompare(nameOf(b.id),'da'));
+  $('statBody').innerHTML=(years.length>1?'<div class="syears">'+years.map(y=>'<button type="button" data-sy="'+y+'" aria-pressed="'+(y===SYEAR)+'">'+y+'</button>').join('')+'</div>':'')+
+   (rows[0]?'<div class="yhero">'+dia({hero:P(rows[0].id).hero})+'<div><span>Årets spiller '+SYEAR+(ps.some(x=>x.slice(0,4)===SYEAR&&!(finalsOf(x)<=today()))?' · indtil videre':'')+'</span><b>'+esc(nameOf(rows[0].id))+'</b><i>'+rows[0].pts+' point · '+rows[0].mo+' '+(rows[0].mo===1?'måned':'måneder')+'</i></div></div>':'')+
+   '<div class="stbl"><div class="sth"><span>#</span><span>Spiller</span><span>Måneder</span><span>Top 8</span><span>Mester</span><span>W-D-L</span><span>Point</span></div>'+
+   rows.map((t,i)=>'<button type="button" class="str" data-prof="'+esc(t.id)+'"><span>'+(i+1)+'</span><span><b>'+esc(nameOf(t.id))+'</b></span><span>'+t.mo+'</span><span>'+t.t8+'</span><span>'+(t.ti?'🏆'.repeat(t.ti):'–')+'</span><span>'+t.w+'-'+t.d+'-'+t.l+'</span><span class="pt">'+t.pts+'</span></button>').join('')+'</div>'+
+   '<p class="small">Point fra alle måneder i '+SYEAR+' lagt sammen. Ved lige point går flest mesterskaber, derefter flest Top 8-pladser, foran.</p>';
+ }else{
+  const sel2=SHP==='all'||ps.includes(SHP)?SHP:'all';
+  const H={};const add=(h,k,n)=>{if(!h)return;const o=H[h]||(H[h]={h,pl:new Set(),w:0,d:0,l:0});if(k)o[k]+=n||1;return o};
+  ps.filter(x=>sel2==='all'||x===sel2).forEach(x=>{const ds=new Set(playins(x));entries.filter(e=>e.period===x).forEach(e=>{const o=add(heroOfM(e.player,x));if(o)o.pl.add(e.player)});
+   matches.filter(m=>ds.has(m.date)&&(!m.status||m.status==='ok')).forEach(m=>{const ha=heroOfM(m.a,x),hb=heroOfM(m.b,x);if(m.r==='d'){add(ha,'d');add(hb,'d')}else{add(m.r==='a'?ha:hb,'w');add(m.r==='a'?hb:ha,'l')}})});
+  const rows=Object.values(H).map(o=>({...o,n:o.w+o.d+o.l,pc:o.w+o.d+o.l?o.w/(o.w+o.d+o.l):0})).sort((a,b)=>b.pl.size-a.pl.size||b.n-a.n||b.pc-a.pc);
+  $('statBody').innerHTML='<div class="syears"><button type="button" data-sh="all" aria-pressed="'+(sel2==='all')+'">Alle måneder</button>'+ps.slice().reverse().map(x=>'<button type="button" data-sh="'+x+'" aria-pressed="'+(x===sel2)+'">'+esc(monName(x))+'</button>').join('')+'</div>'+
+   (rows.length?'<div class="stbl hero"><div class="sth"><span></span><span>Hero</span><span>Spillere</span><span>Kampe</span><span>W-D-L</span><span>Vinder</span></div>'+
+   rows.map(o=>'<div class="str"><span>'+dia({hero:o.h})+'</span><span><b>'+esc(hs(o.h))+'</b></span><span>'+o.pl.size+'</span><span>'+o.n+'</span><span>'+o.w+'-'+o.d+'-'+o.l+'</span><span class="pt">'+(o.n?Math.round(o.pc*100)+'%':'–')+'</span></div>').join('')+'</div>':'<div class="empty">Ingen kampe endnu.</div>')+
+   '<p class="small">Vinder = andel af kampene, som heroen har vundet. Byes og kampe, der ikke blev indberettet, tæller ikke med. Hero er den, spilleren tilmeldte sig måneden med.</p>';
+ }
+}
+function openProfile(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0,d:0,l:0,pts:0},mos=[],h2h={},heroes={};
+ ps.forEach(per=>{const st=standings(per),i=st.findIndex(r=>r.id===id);if(i<0)return;const r=st[i];all.w+=r.w;all.d+=r.d;all.l+=r.l;all.pts+=r.pts;
+  const h=heroOfM(id,per);heroes[h]=(heroes[h]||0)+1;mos.push({per,rank:i+1,n:st.length,r,h,fin:finalRes(per,id)});
+  const ds=new Set(playins(per));matches.filter(m=>ds.has(m.date)&&(m.a===id||m.b===id)&&(!m.status||m.status==='ok')).forEach(m=>{const o=m.a===id?m.b:m.a,k=h2h[o]||(h2h[o]={w:0,d:0,l:0});if(m.r==='d')k.d++;else if((m.r==='a')===(m.a===id))k.w++;else k.l++})});
+ const fav=Object.entries(heroes).sort((a,b)=>b[1]-a[1])[0],best=mos.slice().sort((a,b)=>a.rank-b.rank)[0],titles=mos.filter(m=>m.fin==='Mester').length,t8=mos.filter(m=>m.fin).length;
+ const opp=Object.entries(h2h).sort((a,b)=>(b[1].w+b[1].d+b[1].l)-(a[1].w+a[1].d+a[1].l)||nameOf(a[0]).localeCompare(nameOf(b[0]),'da'));
+ $('pBody').innerHTML='<div class="phead">'+dia({hero:x.hero})+'<div><h3 id="pTitle">'+esc(x.name)+flag(x.country)+'</h3><i>'+esc(hs(x.hero))+'</i></div></div>'+
+  '<div class="pstats"><div><b>'+all.w+'-'+all.d+'-'+all.l+'</b><span>W-D-L i alt</span></div><div><b>'+mos.length+'</b><span>'+(mos.length===1?'måned':'måneder')+'</span></div><div><b>'+(best?best.rank+'.':'–')+'</b><span>bedste placering</span></div><div><b>'+t8+'</b><span>Top 8</span></div><div><b>'+(titles?'🏆 '+titles:'0')+'</b><span>mesterskaber</span></div></div>'+
+  (fav&&fav[0]?'<p class="pfav">Mest spillede hero: <b>'+esc(hs(fav[0]))+'</b> ('+fav[1]+' '+(fav[1]===1?'måned':'måneder')+')</p>':'')+
+  '<h4>Måned for måned</h4><div class="pmon">'+mos.slice().reverse().map(m=>'<div><span>'+esc(monName(m.per))+'</span><b>'+m.rank+'. af '+m.n+'</b><small>'+m.r.w+'-'+m.r.d+'-'+m.r.l+' · '+m.r.pts+' point · '+esc(hs(m.h))+(m.fin?' · '+m.fin:'')+'</small></div>').join('')+'</div>'+
+  (opp.length?'<h4>Indbyrdes opgør</h4><div class="ph2h">'+opp.map(([o,k])=>'<div><span>'+esc(nameOf(o))+'</span><b class="'+(k.w>k.l?'up':k.w<k.l?'dn':'')+'">'+k.w+'-'+k.d+'-'+k.l+'</b></div>').join('')+'</div>':'');
+ $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
+const closeProfile=()=>{$('pModal').hidden=true;document.body.classList.remove('noscroll')};
+function renderAdminBoxes(){if(!ADMIN)return;
+ const ps=periods(),pp=$('payP');if(pp){const v=pp.value||(ps.includes(sel)?sel:ps[ps.length-1]);pp.innerHTML=ps.slice().reverse().map(x=>'<option value="'+x+'">'+esc(monName(x))+'</option>').join('');pp.value=ps.includes(v)?v:ps[ps.length-1];
+  const p=pp.value,st=standings(p),fin=finalsOf(p)<=today()||winsOf(p).f,rank={};st.slice(0,8).forEach((x,i)=>rank[x.id]=i+1);
+  const es=entries.filter(e=>e.period===p).map(e=>({e,x:P(e.player),r:rank[e.player]})).filter(o=>o.x).sort((a,b)=>(a.r||99)-(b.r||99)||a.x.name.localeCompare(b.x.name,'da'));
+  const paid=es.filter(o=>o.e.paid).length;
+  $('payList').innerHTML=es.length?'<p class="small">'+paid+' af '+es.length+' har betalt.</p><div class="paylist">'+es.map(o=>'<div class="payrow"><b>'+esc(o.x.name)+(o.r?' <small>nr. '+o.r+'</small>':'')+'</b><label><input type="checkbox" data-pay="'+esc(o.e.id)+'"'+(o.e.paid?' checked':'')+'> Indskud betalt</label>'+(o.r&&fin?'<label><input type="checkbox" data-prize="'+esc(o.e.id)+'"'+(o.e.prized?' checked':'')+'> Præmie udleveret</label>':'<span></span>')+'</div>').join('')+'</div>':'<p class="small">Ingen tilmeldte i '+esc(monName(p).toLowerCase())+'.</p>'}
+ const pv=$('privP');if(pv){const v=pv.value;pv.innerHTML='<option value="">Vælg spiller</option>'+players.filter(x=>!x.anon).slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(players.some(x=>x.id===v))pv.value=v}
+ const ll=$('logList');if(ll)ll.innerHTML=ALOG.length?ALOG.slice(0,100).map(x=>'<li><span>'+(x.ts?new Date(x.ts).toLocaleString('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</span><b>'+esc(x.what)+'</b><small>'+esc(x.by||'')+'</small></li>').join(''):'<li><b>Ingen ændringer endnu.</b></li>';
+}
 function renderHealth(){const el=$('health');if(!el)return;if(!ADMIN){el.hidden=true;const p=$('hpill');if(p)p.hidden=true;return}
  const W=[],day=864e5,now=nowMs();
  Object.entries(FBERR).forEach(([n,c])=>W.push(['bad','Kan ikke hente '+n,ECODE[c]||('Fejlkode: '+c)]));
@@ -1271,6 +1414,7 @@ function renderKampe(){
  const ent=entered(p).map(e=>P(e.player)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'da'));
  const opt=(sel,list,ph)=>{const v=sel.value;sel.innerHTML='<option value="">'+ph+'</option>'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(list.some(x=>x.id===v))sel.value=v};
  opt($('kInP'),ent.filter(x=>!ck.some(c=>c.player===x.id)),'Vælg dig selv');
+ {const liveNow=nt.cur>0&&nt.cur<=nt.R;$('kDrop').hidden=!liveNow;if(liveNow)opt($('kDropP'),ck.filter(c=>!c.out).map(c=>P(c.player)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'da')),'Vælg dig selv')}
  // tjekket ind
  const cur=nt.rounds.find(r=>r.n===nt.cur);
  $('kN').textContent='('+ck.length+')';
@@ -1316,9 +1460,9 @@ setInterval(()=>{const c=$('kCd');if(c){c.innerHTML=cdHtml(+c.dataset.to);if(now
 $('kampe').addEventListener('click',async e=>{
  if(!db)return;
  const del=e.target.closest('button[data-del]'),outB=e.target.closest('button[data-out]'),rb=e.target.closest('button[data-r]'),sv=e.target.closest('button[data-save]');
- if(del&&ADMIN){if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='Bekræft slet';return}try{await db.batch([['matches/'+del.dataset.del,null],['proofs/r_'+del.dataset.del,null]])}catch(err){try{await db.doc('matches/'+del.dataset.del).delete()}catch(e2){}}return}
- if(outB&&ADMIN){const c=checkins.find(x=>x.id===outB.dataset.out);if(c){const {id,...r}=c;try{await db.doc('checkins/'+id).set({...r,out:nowMs()})}catch(err){}}return}
- if(e.target.id==='bStart'&&ADMIN){try{await db.doc('nights/'+today()).set({start:nowMs()});say('mAdm','Runde 1 er startet.')}catch(err){say('mAdm','Kunne ikke starte.',1)}return}
+ if(del&&ADMIN){if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='Bekræft slet';return}const dm=matches.find(x=>x.id===del.dataset.del);try{await db.batch([['matches/'+del.dataset.del,null],['proofs/r_'+del.dataset.del,null]]);alog('Slettede resultat: '+(dm?nameOf(dm.a)+' mod '+nameOf(dm.b)+' ('+dm.date+')':del.dataset.del))}catch(err){try{await db.doc('matches/'+del.dataset.del).delete()}catch(e2){}}return}
+ if(outB&&ADMIN){const c=checkins.find(x=>x.id===outB.dataset.out);if(c){const {id,...r}=c;try{await db.doc('checkins/'+id).set({...r,out:nowMs()});alog('Fjernede '+nameOf(c.player)+' fra aftenen '+c.date)}catch(err){}}return}
+ if(e.target.id==='bStart'&&ADMIN){try{await db.doc('nights/'+today()).set({start:nowMs()});alog('Startede runde 1 manuelt '+today());say('mAdm','Runde 1 er startet.')}catch(err){say('mAdm','Kunne ikke starte.',1)}return}
  const tb=e.target.closest('.tb');if(!tb)return;
  if(rb){const pr=tb.querySelector('.pinrow'),msg=tb.querySelector('.msg');if(msg)msg.textContent='';
   if(tb.dataset.pick===rb.dataset.r){rb.classList.remove('on');delete tb.dataset.pick;if(pr){pr.hidden=true;pr.querySelectorAll('input').forEach(x=>x.value='');const sb=pr.querySelector('button[data-save]');if(sb)sb.disabled=true}return}
@@ -1347,6 +1491,13 @@ $('kampe').addEventListener('keydown',e=>{
  if(e.key==='Backspace'&&!i.value&&k>0){ds[k-1].value='';ds[k-1].focus();e.preventDefault()}
  if(e.key==='Enter'){const sb=i.closest('.tb').querySelector('button[data-save]');if(sb&&!sb.disabled)sb.click()}
 });
+$('kDrop').addEventListener('submit',async e=>{e.preventDefault();
+ const pid=$('kDropP').value,pin=$('kDropPin').value.trim();if(!pid||!okPin(pin)||!db)return say('mDrop','Vælg dig selv og skriv din PIN.',1);
+ const c=checkins.find(x=>x.date===today()&&x.player===pid&&!x.out);if(!c)return say('mDrop','Du er ikke tjekket ind i aften.',1);
+ $('bDrop').disabled=true;
+ try{const h=await pinHash(pid,pin);await db.batch([['proofs/d_'+c.id,{player:pid,h,ts:Date.now()}],['checkins/'+c.id,{out:sTs()},1]]);e.target.reset();say('mDrop',nameOf(pid)+' er meldt fra. Tak for i aften!')}
+ catch(err){say('mDrop','Forkert PIN for '+nameOf(pid)+'.',1)}
+ $('bDrop').disabled=false});
 $('kIn').addEventListener('submit',async e=>{
  e.preventDefault();if(!db)return;
  const me=$('kInP').value,pin=$('kInPin').value.trim(),t=today();
@@ -1360,13 +1511,13 @@ $('kIn').addEventListener('submit',async e=>{
 });
 $('bPinReset').addEventListener('click',async()=>{
  const id=$('aPinP').value;if(!id||!ADMIN)return say('mPin','Vælg en spiller.',1);
- try{await db.doc('pins/'+id).delete();await db.doc('players/'+id).set({...strip(P(id)),hasPin:false});say('mPin','PIN for '+nameOf(id)+' er nulstillet.')}catch(err){say('mPin','Kunne ikke nulstille PIN.',1)}
+ try{await db.doc('pins/'+id).delete();await db.doc('players/'+id).set({...strip(P(id)),hasPin:false});alog('Nulstillede PIN for '+nameOf(id));say('mPin','PIN for '+nameOf(id)+' er nulstillet.')}catch(err){say('mPin','Kunne ikke nulstille PIN.',1)}
 });
 const strip=x=>{const {id,...r}=x||{};return r};
 
 // bracket-handlinger
 const saveBk=async(p,doc,okMsg)=>{
- try{await db.doc('brackets/'+p).set(doc);if(okMsg)say('mBr',okMsg)}
+ try{await db.doc('brackets/'+p).set(doc);alog('Ændrede bracket for '+monName(p)+(okMsg?': '+okMsg:''));if(okMsg)say('mBr',okMsg)}
  catch(err){say('mBr','Kunne ikke gemme. Kun arrangøren kan låse og udfylde bracketten.',1)}
 };
 $('bLock').addEventListener('click',async()=>{
@@ -1391,11 +1542,28 @@ $('top8').addEventListener('keydown',e=>{
  if(e.key==='Enter'){const sb=i.closest('.bpin').querySelector('button[data-bsave]');if(sb&&!sb.disabled)sb.click()}
 });
 $('admin').addEventListener('click',async e=>{if(e.target.id!=='bErrClr'||!ADMIN||!db)return;e.target.disabled=true;for(const x of ERRLOG){try{await db.doc('errors/'+x.id).delete()}catch(err){}}});
+$('admin').addEventListener('change',async e=>{
+ const c=e.target;if(!ADMIN||!db||!c.matches('input[data-pay],input[data-prize]'))return;
+ const eid=c.dataset.pay||c.dataset.prize,k=c.dataset.pay?'paid':'prized',en=entries.find(x=>x.id===eid);
+ c.disabled=true;try{await db.batch([['entries/'+eid,{[k]:c.checked},1]]);alog((k==='paid'?'Indskud ':'Præmie ')+(c.checked?'markeret':'fjernet')+' for '+nameOf(en&&en.player)+' ('+(en&&en.period)+')')}catch(err){c.checked=!c.checked;say('mPay','Kunne ikke gemme.',1)}c.disabled=false});
+$('payP').addEventListener('change',()=>render());
+document.addEventListener('click',e=>{const pb=e.target.closest('[data-prof]');if(pb&&FEAT){e.stopPropagation();openProfile(pb.dataset.prof);return}
+ if(e.target.id==='pClose'||e.target.id==='pModal'){closeProfile();return}
+ const st=e.target.closest('#stats [data-st]');if(st){STAB=st.dataset.st;render();return}
+ const sy=e.target.closest('#stats [data-sy]');if(sy){SYEAR=sy.dataset.sy;render();return}
+ const sh=e.target.closest('#stats [data-sh]');if(sh){SHP=sh.dataset.sh;render();return}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pModal').hidden)closeProfile()});
+$('bPriv').addEventListener('click',async e=>{
+ const id=$('privP').value,b=e.target;if(!id||!ADMIN||!db)return say('mPriv','Vælg en spiller.',1);
+ if(b.dataset.arm!==id){b.dataset.arm=id;b.textContent='Tryk igen for at slette '+nameOf(id);return}
+ b.dataset.arm='';b.textContent='Slet oplysninger';const old=nameOf(id),x=strip(P(id));
+ try{await db.batch([['pins/'+id,null],['players/'+id,{...x,name:'Tidligere spiller '+id.slice(-3),country:'',hasPin:false,anon:true}]]);alog('Slettede oplysninger for en spiller (tidligere '+old.slice(0,1)+'…)');say('mPriv','Oplysningerne er slettet.')}catch(err){say('mPriv','Kunne ikke slette.',1)}
+});
 $('bBak').addEventListener('click',async()=>{
  if(!ADMIN||!db)return say('mBak','Kun arrangøren kan hente backup.',1);
  const once=n=>new Promise(res=>{let u=null,done=false;const fin=v=>{if(done)return;done=true;try{u&&u()}catch(e){}res(v)};u=db.collection(n).onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());fin(o)},()=>fin(null));setTimeout(()=>fin(null),8000)});
  say('mBak','Henter …');
- const names=['players','matches','entries','checkins','nights','brackets','finals','config','heroart','pins'],out={app:'klubliga',made:new Date(nowMs()).toISOString()};
+ const names=['players','matches','entries','checkins','nights','brackets','finals','config','heroart','pins','log'],out={app:'klubliga',made:new Date(nowMs()).toISOString()};
  for(const n of names)out[n]=await once(n);
  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='klubliga-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
@@ -1408,7 +1576,7 @@ $('bReset').addEventListener('click',async()=>{
  if(!db)return;
  if(!resetArm){resetArm=true;$('bReset').textContent='Tryk igen for at nulstille';return}
  resetArm=false;$('bReset').textContent='Nulstil vindere';
- try{await db.doc('brackets/'+sel).delete();say('mBr','Vinderne er nulstillet. Top 8 er stadig sat efter point.')}catch(err){say('mBr','Kunne ikke nulstille. Kun arrangøren kan det.',1)}
+ try{await db.doc('brackets/'+sel).delete();alog('Nulstillede vindere for '+monName(sel));say('mBr','Vinderne er nulstillet. Top 8 er stadig sat efter point.')}catch(err){say('mBr','Kunne ikke nulstille. Kun arrangøren kan det.',1)}
 });
 $('top8').addEventListener('click',async e=>{
  const rk=e.target.closest('button[data-rk]');
@@ -1462,7 +1630,7 @@ $('bCfg').addEventListener('click',async()=>{
  const n={start:$('cStart').value,min:0,max:+$('cMax').value,fee:+$('cFee').value,format:$('cFmt').value,pairAt:/^\d\d:\d\d$/.test($('cAt').value)?$('cAt').value:'19:00',endAt:cfg.endAt||'21:30'};
  if(!n.start||parse(n.start).getDay()!==2)return say('mCfg','Ligaens første dag skal være en tirsdag.',1);
  if(n.max<1)return say('mCfg','Mindst 1 kamp skal tælle pr. aften.',1);
- try{await db.doc('config/league').set(n);say('mCfg','Gemt.')}catch(err){say('mCfg','Kunne ikke gemme. Kun arrangøren kan ændre indstillinger.',1)}
+ try{await db.doc('config/league').set(n);alog('Gemte indstillinger: start '+n.start+', runde 1 kl. '+n.pairAt+', indskud '+n.fee);say('mCfg','Gemt.')}catch(err){say('mCfg','Kunne ikke gemme. Kun arrangøren kan ændre indstillinger.',1)}
 });
 
 render();
@@ -1481,7 +1649,7 @@ async function loadFB(){
  const wrapQ=qs=>({docs:qs.docs.map(d=>({id:d.id,data:()=>dat(d)}))});
  return{
   db:{collection:n=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,n),q=>cb(wrapQ(q)),er)}),
-      batch:async ops=>{const b=F.writeBatch(fs);ops.forEach(([p,d])=>d===null?b.delete(F.doc(fs,p)):b.set(F.doc(fs,p),d));await b.commit()},
+      batch:async ops=>{const b=F.writeBatch(fs);ops.forEach(([p,d,m])=>d===null?b.delete(F.doc(fs,p)):m?b.set(F.doc(fs,p),d,{merge:true}):b.set(F.doc(fs,p),d));await b.commit()},
   doc:p=>{const r=F.doc(fs,p);return{set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r),onSnapshot:(cb,er)=>F.onSnapshot(r,x=>cb({exists:x.exists(),data:()=>dat(x)}),er),get:async()=>{const x=await F.getDoc(r);return{exists:x.exists(),data:()=>dat(x)}}}},
       serverTs:()=>F.serverTimestamp(),
       sync:async()=>{let id;try{id=localStorage.getItem('klubliga-clock')}catch(e){}if(!id){id=uid();try{localStorage.setItem('klubliga-clock',id)}catch(e){}}const r=F.doc(fs,'clock/'+id),t0=Date.now();await F.setDoc(r,{t:F.serverTimestamp()});const x=await F.getDocFromServer(r),t1=Date.now();return x.data().t.toMillis()-(t0+t1)/2}},
@@ -1519,7 +1687,8 @@ function renderLogin(fb){
   if(e.target.id==='bLogout'){await fb.logout()}
  });
  fb.onUser(async u=>{me=u;ADMIN=false;
-  if(u){try{const a=await db.doc('admins/'+u.uid).get();ADMIN=a.exists}catch(e){}}
+  if(u){try{const a=await db.doc('admins/'+u.uid).get();ADMIN=a.exists}catch(e){}ADMINNAME=u.displayName||u.email||''}
+  if(ADMIN&&!logSub)logSub=db.collection('log').onSnapshot(x=>{ALOG=x.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render()},()=>{});
   if(ADMIN&&!errSub)errSub=db.collection('errors').onSnapshot(x=>{ERRLOG=x.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render()},()=>{});
   renderLogin(fb);render()});
  renderLogin(fb);
@@ -1536,7 +1705,7 @@ const TEST={"players": [{"id": "p0", "name": "Mads", "hero": "Marlynn, Treasure 
  const emit=c=>{L[c].forEach(f=>f(snapC(c)));DL.filter(x=>x[0]===c).forEach(([c2,id,f])=>f(snapD(c2,id)))};
  db={collection:n=>({onSnapshot:f=>{L[n].push(f);f(snapC(n))}}),
   doc:path=>{const [c,id]=path.split('/');return{set:async v=>{store[c][id]=JSON.parse(JSON.stringify(v));emit(c)},delete:async()=>{delete store[c][id];emit(c)},onSnapshot:f=>{DL.push([c,id,f]);f(snapD(c,id))}}}};
- db.batch=async ops=>{const np={};for(const [p,d] of ops){const [c,id]=p.split('/');if(d&&!ADMIN&&['matches','finals','proofs','checkins','entries'].includes(c)&&store[c]&&store[c][id])throw new Error('exists');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d] of ops)await db.doc(p).set(d)};
+ db.batch=async ops=>{const np={};for(const [p,d,mg] of ops){const [c,id]=p.split('/');if(d&&!mg&&!ADMIN&&['matches','finals','proofs','checkins','entries'].includes(c)&&store[c]&&store[c][id])throw new Error('exists');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d,mg] of ops){const [c,id]=p.split('/');if(d===null){await db.doc(p).delete();continue}await db.doc(p).set(mg?{...(store[c]&&store[c][id]||{}),...d}:d)}};
  TEST.players.forEach(p=>p.hasPin=true);
  (async()=>{for(const p of TEST.players)store.pins[p.id]={h:await pinHash(p.id,'1234')}})();
  TEST.players.forEach(p=>store.players[p.id]=p);
