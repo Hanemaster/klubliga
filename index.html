@@ -767,7 +767,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <div class="cfg">
     <div><label for="cStart">Ligaens første tirsdag</label><input id="cStart" type="date"></div>
     <div><label for="cAt">Runde 1 starter kl.</label><input id="cAt" type="time" step="300"></div>
-    <div><label>Runder pr. aften</label><p class="small" style="margin:6px 0 0">Automatisk efter fremmøde som hos LSS: 2–4 spillere 2 runder, 5–8 spillere 3, 9–16 spillere 4, 17–32 spillere 5. 50 min pr. runde.</p><input id="cMax" type="hidden"></div>
+    <div><label>Runder pr. aften</label><p class="small" style="margin:6px 0 0">Automatisk efter fremmøde som hos LSS: 2–4 spillere 2 runder, 5–8 spillere 3, 9–16 spillere 4, 17–32 spillere 5. 50 min pr. runde og 2 min til at finde bordet mellem runderne.</p><input id="cMax" type="hidden"></div>
     <div><label for="cFee">Indskud (boosters)</label><input id="cFee" type="number" min="0" max="20"></div>
     <div><label for="cFmt">Format</label><select id="cFmt"><option>Classic Constructed</option><option>Blitz</option><option>Silver Age</option><option>Living Legend</option><option>Fri format</option></select></div>
    </div>
@@ -1117,6 +1117,7 @@ function render0(){try{renderHealth()}catch(e){}
   ['Finaleaften','Knockout uden tidsgrænse. Alle kampe er bedst af 1, også finalen. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
  '<div class="rnotes"><b>Under spilleaftenen</b><ul>'+[
+  ['Mellem runderne','Når alle borde er færdige, bliver næste runde parret med det samme. I har 2 minutter til at finde jeres bord, før de 50 minutter starter.'],
   ['Når tiden er gået','Efter 50 minutter spiller den, der har turen, sin tur færdig, og så spilles der én tur mere. Er der stadig ingen vinder, er kampen uafgjort. Vælg DRAW.'],
   ['Top 8','Har ingen tidsgrænse og kan ikke ende uafgjort.'],
   ['Tjek ind','Senest kl. '+(cfg.pairAt||'19:00')+', når runde 1 starter. Kommer du senere, kan du ikke være med den aften.'],
@@ -1218,7 +1219,7 @@ const rng=seed=>{let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=M
 const pairId=(d,n,a,b)=>d+'_r'+n+'_'+[a,b].sort().join('_');
 let nightCache=new Map();
 // Runder efter fremmøde som ved LSS' Armory-events, 50 min pr. runde + 10 min til at indberette
-const RMIN=50,RGRACE=10;
+const RMIN=50,RGRACE=10,RPREP=2;
 const roundsFor=n=>n<2?0:n<=2?1:n<=4?2:n<=8?3:n<=16?4:n<=32?5:n<=64?6:7;
 const nightEnd=d=>{const nt=pairNight(d);return nt.cur>nt.R&&nt.R?nt.doneAt:Infinity};
 const nightOpen=d=>{if(!isPlayin(d))return false;const nt=pairNight(d);if(!nt.rounds.length)return false;return nt.cur>0&&nt.cur<=nt.R};
@@ -1239,10 +1240,10 @@ function pairNight(d){
   const seen=(a,b)=>opp[a]&&opp[a].has(b);
   const solve=list=>{if(!list.length)return[];const a=list[0];for(let k=1;k<list.length;k++){const b=list[k];if(seen(a,b))continue;const rest=solve(list.slice(1,k).concat(list.slice(k+1)));if(rest)return[[a,b],...rest]}return null};
   const prs=solve(ord)||ord.reduce((acc,x,k)=>k%2?acc:acc.concat([[x,ord[k+1]]]),[]);
-  const dl=tStart+(RMIN+RGRACE)*60000,tEnd=tStart+RMIN*60000,late=nowMs()>=dl;
+  const t0=tStart+(n>1?RPREP*60000:0),tEnd=t0+RMIN*60000,dl=tEnd+RGRACE*60000,late=nowMs()>=dl;
   const tables=prs.map(([a,b],k)=>{const id=pairId(d,n,a,b);let m=matches.find(x=>x.id===id&&(!x.status||x.status==='ok')&&(x.ts||0)<=dl);if(!m&&late)m={id,a,b,r:'d',auto:1,ts:dl};return{no:k+1,a,b,id,m}});
   const snap={};roster.forEach(id=>{const x=rc(id);snap[id]={...x}});
-  out.rounds.push({n,start:tStart,end:tEnd,dl,tables,bye:by,rec:snap});
+  out.rounds.push({n,start:tStart,t0,end:tEnd,dl,tables,bye:by,rec:snap});
   if(by){pts[by]=(pts[by]||0)+1;bye[by]=1;rc(by).w++}
   tables.forEach(t=>{(opp[t.a]=opp[t.a]||new Set()).add(t.b);(opp[t.b]=opp[t.b]||new Set()).add(t.a);
    if(t.m){if(t.m.r==='a'){pts[t.m.a]=(pts[t.m.a]||0)+1;rc(t.m.a).w++;rc(t.m.b).l++}else if(t.m.r==='b'){pts[t.m.b]=(pts[t.m.b]||0)+1;rc(t.m.b).w++;rc(t.m.a).l++}else{rc(t.m.a).d++;rc(t.m.b).d++}}});
@@ -1294,20 +1295,20 @@ function renderKampe(){
  }else{
   const live=nt.rounds.find(r=>r.n===nt.cur),done=nt.rounds.filter(r=>r!==live);
   $('kStat').innerHTML='<span>'+(live?'Runde '+live.n+' af '+R:'Aftenens runder er færdige')+'</span>';
-  $('kRound').innerHTML=live?'<div class="rhead"><h3>Runde '+live.n+'</h3><span>'+live.tables.filter(t=>t.m).length+' af '+live.tables.length+' borde færdige</span></div><div class="rclock" id="kClock" data-end="'+live.end+'" data-dl="'+live.dl+'">'+clockHtml(live.end,live.dl)+'</div>'+live.tables.map(tb=>table(live,tb,true)).join('')+byeRow(live)
+  $('kRound').innerHTML=live?'<div class="rhead"><h3>Runde '+live.n+'</h3><span>'+live.tables.filter(t=>t.m).length+' af '+live.tables.length+' borde færdige</span></div><div class="rclock" id="kClock" data-t0="'+live.t0+'" data-end="'+live.end+'" data-dl="'+live.dl+'">'+clockHtml(live.t0,live.end,live.dl)+'</div>'+live.tables.map(tb=>table(live,tb,true)).join('')+byeRow(live)
    :'<div class="kwait">Godt spillet! Alle '+R+' runder er færdige, og aftenens resultater er nu med i stillingen.<a class="kgo" href="#stilling">Se stillingen ↓</a></div>';
   $('kPrev').innerHTML=done.slice().reverse().map(rd=>'<details class="prev"><summary>Runde '+rd.n+'</summary>'+rd.tables.map(tb=>table(rd,tb,false)).join('')+byeRow(rd)+'</details>').join('');
  }
  Object.entries(keep).forEach(([id,k])=>{const el=document.querySelector('#kRound .tb[data-id="'+CSS.escape(id)+'"]');if(!el)return;const ds=[...el.querySelectorAll('.digits input')];ds.forEach((x,i)=>x.value=k.d[i]||'');if(k.pick){el.dataset.pick=k.pick;el.querySelectorAll('button[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===k.pick));const pr=el.querySelector('.pinrow');if(pr)pr.hidden=false}const sb=el.querySelector('button[data-save]');if(sb)sb.disabled=k.d.join('').length<4;if(k.f>=0&&ds[k.f])ds[k.f].focus()});
  if(ADMIN){const sel=$('aPinP'),v=sel.value;sel.innerHTML='<option value="">Vælg spiller</option>'+players.slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+(x.hasPin?'':' (ingen PIN)')+'</option>').join('');sel.value=v}
 }
-const clockHtml=(end,dl)=>{const n=nowMs();if(n<end)return '<span>Tid tilbage</span><b>'+cdTxt(end)+'</b>';return '<span>Tiden er gået</span><b class="over">Spil turen færdig + én tur mere. Ingen vinder? Vælg DRAW.</b><small>Borde, der ikke er indberettet kl. '+hm(dl)+', tæller som uafgjort.</small>'};
+const clockHtml=(t0,end,dl)=>{const n=nowMs();if(n<t0)return '<span>Find dit bord · runden starter om</span><b>'+cdTxt(t0)+'</b>';if(n<end)return '<span>Tid tilbage</span><b>'+cdTxt(end)+'</b>';return '<span>Tiden er gået</span><b class="over">Spil turen færdig + én tur mere. Ingen vinder? Vælg DRAW.</b><small>Borde, der ikke er indberettet kl. '+hm(dl)+', tæller som uafgjort.</small>'};
 const cdParts=to=>{let d=Math.max(0,Math.floor((to-nowMs())/1000));return[Math.floor(d/3600),Math.floor(d%3600/60),d%60]};
 const cdHtml=to=>{const [h,m,x]=cdParts(to),p=v=>String(v).padStart(2,'0');return (h?h+'<span class="cs">:</span>':'')+p(m)+'<span class="cs">:</span>'+p(x)};
 const cdTxt=to=>{let d=Math.max(0,Math.floor((to-nowMs())/1000));const h=Math.floor(d/3600),m=Math.floor(d%3600/60),x=d%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 let lastWin=null;
 setInterval(()=>{const c=$('kCd');if(c){c.innerHTML=cdHtml(+c.dataset.to);if(nowMs()>=+c.dataset.to)render()}
- const kc=$('kClock');if(kc){if(nowMs()>=+kc.dataset.dl)render();else kc.innerHTML=clockHtml(+kc.dataset.end,+kc.dataset.dl)}
+ const kc=$('kClock');if(kc){if(nowMs()>=+kc.dataset.dl)render();else kc.innerHTML=clockHtml(+kc.dataset.t0,+kc.dataset.end,+kc.dataset.dl)}
  const t=today(),on=isPlayin(t);if(!on)return;const st=(nights[t]&&nights[t].start)||atMs(t,cfg.pairAt),w=nowMs()>=st-3600000&&nowMs()<atMs(t,'23:59');if(w!==lastWin){lastWin=w;render()}},1000);
 
 $('kampe').addEventListener('click',async e=>{
