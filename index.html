@@ -824,6 +824,13 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 #top8.nobr .brhint{display:none}
 }
 @keyframes brn{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+@media(max-width:600px){
+.past{display:flex!important;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:20px -20px 0;padding:4px 20px 10px;scroll-padding:0 20px}
+.past::-webkit-scrollbar{display:none}
+.past>*{flex:0 0 min(74vw,280px);scroll-snap-align:start}
+}
+@media(max-width:860px){html,body{overflow-x:clip}}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
