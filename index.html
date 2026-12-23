@@ -301,7 +301,7 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
   <div id="podium"></div>
   <p class="stnote" id="stNote" hidden></p>
   <div id="tableWrap"></div>
-  <p class="small" style="text-align:center;margin-top:14px">Tryk på en spiller for at se spillerens kampe. Tallene før pointene er sejre, tab og uafgjort.</p>
+  <p class="small" style="text-align:center;margin-top:14px">Tryk på en spiller for at se spillerens kampe. Tallene før pointene er wins, draws og losses.</p>
  </div>
 </section>
 
@@ -981,7 +981,7 @@ function matchList(pid,p){
   const r=m.r==='d'?'d':(m.r===me?'w':'l');
   cnt[m.date]=(cnt[m.date]||0)+1;
   const first=m.date!==last;last=m.date;
-  return '<li class="'+(first?'nf':'')+'"><span class="dt">'+(first?fmtD(m.date):'')+'</span><span class="rs '+r+'">'+({w:'Sejr',d:'Uafgjort',l:'Tab'}[r])+'</span><span class="op">'+(o?dia(o):dia(null))+'<span><b>'+(o?esc(o.name):'Slettet spiller')+'</b><i>'+(o?esc(hs(o.hero)):'')+'</i></span></span>'+('<span class="pt">'+({w:'+2',d:'0',l:'0'}[r])+'</span>')+'</li>'}).join('')+'</ol>';
+  return '<li class="'+(first?'nf':'')+'"><span class="dt">'+(first?fmtD(m.date):'')+'</span><span class="rs '+r+'">'+({w:'Win',d:'Draw',l:'Loss'}[r])+'</span><span class="op">'+(o?dia(o):dia(null))+'<span><b>'+(o?esc(o.name):'Slettet spiller')+'</b><i>'+(o?esc(hs(o.hero)):'')+'</i></span></span>'+('<span class="pt">'+({w:'+2',d:'0',l:'0'}[r])+'</span>')+'</li>'}).join('')+'</ol>';
 }
 function stat(x){const t=today(),pi=playins(x),f=finalsOf(x),b=brackets[x],won=winsOf(x).f;
  if(won||t>f)return 'done';if(t===f)return 'fin';if(pi.length&&t>=pi[0])return 'live';return 'soon'}
@@ -1034,13 +1034,13 @@ function render0(){try{renderHealth()}catch(e){}
  else{
   const items=[];let qi=0;
   const podN=0;
-  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.l+'-'+x.d+'</div></div>'};
+  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
   $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+matchList(x.id,p)+'</div>').join('')+'</div>':'';
   st.forEach((x,i)=>{
    if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
    const q=x.att>=cfg.min,inT8=q&&qi<8;if(q)qi++;
    const op=openP.has(x.id);
-   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.l+'-'+x.d+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
+   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
   });
   $('tableWrap').innerHTML='<div class="list">'+items.join('')+'</div>';
  }
@@ -1278,7 +1278,7 @@ function renderKampe(){
  const keep={};document.querySelectorAll('#kRound .tb[data-id]').forEach(el=>{const ds=[...el.querySelectorAll('.digits input')];keep[el.dataset.id]={d:ds.map(x=>x.value),pick:el.dataset.pick,f:ds.indexOf(document.activeElement)}});
  const R=pairNight(t).R;
  const aft=(r,m,side)=>{if(!r||!m)return r;const x={...r};if(m.r==='d')x.d++;else if(m.r===side)x.w++;else x.l++;return x};
- const recT=r=>r?r.w+'-'+r.l+(r.d?'-'+r.d:''):'';let rd_n=1;
+ const recT=r=>r?r.w+'-'+r.d+'-'+r.l:'';let rd_n=1;
  const pl=(id,side,res,rr)=>{const x=P(id),e=entries.find(e=>e.player===id&&e.period===p);const hero=(e&&e.hero)||(x&&x.hero)||'';return '<div class="pl'+(side==='b'?' r':'')+(res?' '+res:'')+'">'+dia({hero})+'<div><b>'+((rh=>side==='b'?rh+esc(nameOf(id)):esc(nameOf(id))+rh)(rr&&(rd_n>1||rr.w+rr.l+rr.d>0)?'<span class="rec">'+recT(rr)+'</span>':''))+'</b><small>'+((rh=>side==='b'?rh+esc(hs(hero)):esc(hs(hero))+rh)(rr&&(rd_n>1||rr.w+rr.l+rr.d>0)?'<span class="rec m">'+recT(rr)+'</span>':''))+'</small></div></div>'};
  const plB=(id,side)=>pl(id,side,'').replace('<div class="pl','<button type="button" data-r="'+side+'" aria-label="'+esc(nameOf(id))+' vandt" class="pl pick').replace(/<\/div><\/div>$/,'</div></button>');
  const table=(rd,tb,live)=>{const m=tb.m,ra=m?(m.r==='a'?'win':m.r==='b'?'lose':''):'',rb=m?(m.r==='b'?'win':m.r==='a'?'lose':''):'';
