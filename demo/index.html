@@ -302,7 +302,7 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
   <div id="podium"></div>
   <p class="stnote" id="stNote" hidden></p>
   <div id="tableWrap"></div>
-  <p class="small" style="text-align:center;margin-top:14px">Tryk på en spiller for at se hans kampe. Tallene før pointene er sejre, uafgjort og tab.</p>
+  <p class="small" style="text-align:center;margin-top:14px">Tryk på en spiller for at se spillerens kampe. Tallene før pointene er sejre, tab og uafgjort.</p>
  </div>
 </section>
 
@@ -764,7 +764,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
   <div id="health" hidden></div>
   <details>
    <summary>Indstillinger for arrangøren</summary>
-   <p class="small">Ændringer gælder for alle med det samme, også point fra kampe, der allerede er spillet.</p>
+   <p class="small">Ændringer gælder for alle med det samme.</p>
    <div class="cfg">
     <div><label for="cStart">Ligaens første tirsdag</label><input id="cStart" type="date"></div>
     <div><label for="cAt">Runde 1 starter kl.</label><input id="cAt" type="time" step="300"></div>
@@ -1036,13 +1036,13 @@ function render0(){try{renderHealth()}catch(e){}
  else{
   const items=[];let qi=0;
   const podN=0;
-  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
+  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.l+'-'+x.d+'</div></div>'};
   $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+matchList(x.id,p)+'</div>').join('')+'</div>':'';
   st.forEach((x,i)=>{
    if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
    const q=x.att>=cfg.min,inT8=q&&qi<8;if(q)qi++;
    const op=openP.has(x.id);
-   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
+   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.l+'-'+x.d+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
   });
   $('tableWrap').innerHTML='<div class="list">'+items.join('')+'</div>';
  }
@@ -1114,7 +1114,7 @@ function render0(){try{renderHealth()}catch(e){}
  // regler
  $('rules').innerHTML='<ol class="steps">'+[
   ['Tilmeld dig måneden','Indskud '+cfg.fee+' boosters, som går i præmiepuljen. Brug samme navn hver gang.'],
-  ['Spil play-in om tirsdagen','Aftenen spilles som Swiss-runder på 50 minutter, hvor du så vidt muligt møder spillere med samme record, og aldrig den samme modstander to gange. Antallet af runder afhænger af fremmødet, som hos LSS: 5–8 spillere 3 runder, 9–16 spillere 4 runder og 17–32 spillere 5 runder. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
+  ['Spil play-in om tirsdagen','Aftenen spilles som Swiss-runder på 50 minutter, hvor du så vidt muligt møder spillere med samme record, og aldrig den samme modstander to gange. Antallet af runder afhænger af fremmødet, som hos LSS: 2–4 spillere 2 runder, 5–8 spillere 3 runder, 9–16 spillere 4 runder og 17–32 spillere 5 runder. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
   ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
   ['Finaleaften','Knockout uden tidsgrænse. Alle kampe er bedst af 1, også finalen. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
@@ -1122,9 +1122,9 @@ function render0(){try{renderHealth()}catch(e){}
   ['Før hver runde','Runde 1 bliver parret kl. '+(cfg.pairAt||'19:00')+'. De næste runder bliver parret, så snart alle borde er færdige. I må gå i gang, så snart I kender jeres modstander. Uret på 50 minutter starter 2 minutter senere, så alle kan nå at finde deres bord.'],
   ['Når tiden er gået','Efter 50 minutter spiller den, der har turen, sin tur færdig, og så spilles der én tur mere. Er der stadig ingen vinder, er kampen uafgjort. Vælg DRAW.'],
   ['Top 8','Har ingen tidsgrænse og kan ikke ende uafgjort.'],
-  ['Tjek ind','Senest kl. '+(cfg.pairAt||'19:00')+', når runde 1 starter. Kommer du senere, kan du ikke være med den aften.'],
+  ['Tjek ind','Senest kl. '+(cfg.pairAt||'19:00')+', når runde 1 bliver parret. Kommer du senere, kan du ikke være med den aften.'],
   ['Ikke indberettet','Borde, der ikke er indberettet 10 minutter efter, at tiden er gået, tæller som uafgjort for begge, og næste runde starter.'],
-  ['For sent','Er du ikke ved bordet 10 minutter efter, at runden er startet, taber du kampen. Din modstander indberetter sejren.'],
+  ['For sent','Er du ikke ved bordet 10 minutter efter, at uret er startet, taber du kampen. Din modstander indberetter sejren.'],
   ['Gå tidligt','Sig det til arrangøren. Den runde, du er parret i, tæller som tabt, og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
   ['Opgive eller aftale uafgjort','Begge dele er tilladt, men du må ikke bede din modstander om at opgive. Når tiden er gået, kan du kun opgive, før I spiller videre. Et resultat må aldrig byttes for noget, fx præmier. I Top 8 kan man ikke aftale uafgjort.']
  ].map(([h,x])=>'<li><b>'+esc(h)+':</b> '+esc(x)+'</li>').join('')+'</ul></div>'+
