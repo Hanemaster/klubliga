@@ -976,15 +976,15 @@ function render(){
   $('fMon').value=want||(om.includes(fv)?fv:(om.find(x=>stat(x)==='soon'&&x>=currentPer())||om[0]||''));}
  // bracket
  const bk=brackets[p],w=(bk&&bk.w)||{};
- const lastPI=pis[pis.length-1],piDone=!!lastPI&&t>lastPI;
+ const lastPI=pis[pis.length-1],piDone=!!lastPI&&(t>lastPI||(t===lastPI&&nowMs()>=atMs(t,cfg.pairAt||'19:00')&&!nightOpen(t)));
  const seeds=(bk&&bk.seeds)?bk.seeds:(piDone?autoSeeds(p):[]),locked=seeds.length>0;
  $('t8note').hidden=locked;
- $('t8note').innerHTML=lastPI?'Bracketten bliver sat, når play-in er færdig. Sidste play-in er <b>'+esc(fmtL(lastPI))+'</b>, og de otte med flest point går videre til finaleaftenen <b>'+esc(fmtL(fin))+'</b>.':'';
+ $('t8note').innerHTML=lastPI?'Bracketten bliver sat, så snart sidste play-in er færdigspillet. Sidste play-in er <b>'+esc(fmtL(lastPI))+'</b>, og de otte med flest point går videre til finaleaftenen <b>'+esc(fmtL(fin))+'</b>.':'';
  const sd=i=>seeds[i]||null;
  const rank=id=>seeds.indexOf(id)+1;
  $('t8title').textContent='Finaleaften '+fmtD(fin);
  {const won=w.f&&P(w.f),k=won?'done':(locked||t===fin)?'fin':t>fin?'done':'soon';
-  const T=won?['✓','Afgjort','Månedens mester: '+won.name+' ('+hs(won.hero)+')']:locked?['●','Finalen er i gang','Finaleaften '+fmtL(fin)+' · følg kampene herunder']:t===fin?['●','Finaleaften i aften','Top 8 bliver låst, når aftenen starter · seedning efter play-in']:t>fin?['–','Ikke spillet','Der blev ikke spillet Top 8 i '+monName(p).toLowerCase()]:['…','Kommer','Finaleaften '+fmtL(fin)+' · seedning hvis play-in sluttede i dag'];
+  const T=won?['✓','Afgjort','Månedens mester: '+won.name+' ('+hs(won.hero)+')']:locked&&t<fin?['✓','Top 8 er klar','Bracketten er sat · finaleaften '+fmtL(fin)]:locked?['●','Finalen er i gang','Finaleaften '+fmtL(fin)+' · følg kampene herunder']:t===fin?['●','Finaleaften i aften','Top 8 bliver låst, når aftenen starter · seedning efter play-in']:t>fin?['–','Ikke spillet','Der blev ikke spillet Top 8 i '+monName(p).toLowerCase()]:['…','Kommer','Finaleaften '+fmtL(fin)+' · seedning hvis play-in sluttede i dag'];
   const cp=currentPer(),go=k==='done'?(ps.includes(nextPer(p))?nextPer(p):cp):(p!==cp?cp:null),ok=go&&go!==p,el=$('t8sub');
   el.className='stb '+k+(ok?' go':'');
   if(ok){el.dataset.go=go;el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Gå til '+monName(go))}else{delete el.dataset.go;el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-label')}
