@@ -1013,6 +1013,7 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 .row.mst .fl{background:linear-gradient(90deg,rgba(243,226,174,.06),rgba(243,226,174,.03)),var(--bar)}
 .row.mst .rcd{background:linear-gradient(90deg,rgba(243,226,174,.05),rgba(0,0,0,.1)),var(--bar2)}
 .pc.mst{outline:2px solid var(--g1);outline-offset:-1px;box-shadow:0 0 18px rgba(243,226,174,.35)}
+.plink{display:inline;min-height:0;padding:0;margin:0;background:none;border:0;border-bottom:1px dotted var(--g2);border-radius:0;color:var(--ink);font-family:inherit;font-size:inherit;font-weight:700;line-height:1.2;text-transform:none;cursor:pointer}.plink:hover{color:var(--g1);border-bottom-color:var(--g1)}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1368,7 +1369,7 @@ function openHero(h){const ps=donePers(),scope=SHP==='all'||!ps.includes(SHP)?ps
  $('pBody').innerHTML='<div class="phead">'+dia({hero:h})+'<div><h3 id="pTitle">'+esc(hs(h))+'</h3><i>'+esc(h)+' · '+(scope.length===1?esc(monName(scope[0])):'alle måneder')+'</i></div></div>'+
   '<div class="pstats"><div><b>'+us.length+'</b><span>'+(us.length===1?'spiller':'spillere')+'</span></div><div><b>'+n+'</b><span>kampe</span></div><div><b>'+tw+'-'+td+'-'+tl+'</b><span>W-D-L</span></div><div><b>'+(n?Math.round(tw/n*100)+'%':'–')+'</b><span>vinder</span></div></div>'+
   '<h4>Spillere</h4>'+(us.length?us.map(u=>'<details class="hpl"><summary><b>'+esc(nameOf(u.id))+'</b><span>'+[...u.mo].sort().map(x=>esc(monName(x).split(' ')[0])).join(', ')+'</span><em>'+u.w+'-'+u.d+'-'+u.l+'</em><strong>'+(u.n?Math.round(u.pc*100)+'%':'–')+'</strong></summary>'+
-   (u.ms.length?'<ol>'+u.ms.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.round-b.round).map(m=>'<li><span>'+esc(fmtD(m.date))+'</span><span class="rs '+m.r+'">'+RS[m.r]+'</span><span>mod <b>'+esc(nameOf(m.op))+'</b> <small>'+esc(hs(m.oh))+'</small></span></li>').join('')+'</ol>':'<p class="small">Ingen indberettede kampe.</p>')+'</details>').join(''):'<p class="small">Ingen har spillet '+esc(hs(h))+' endnu.</p>');
+   (u.ms.length?'<ol>'+u.ms.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.round-b.round).map(m=>'<li><span>'+esc(fmtD(m.date))+'</span><span class="rs '+m.r+'">'+RS[m.r]+'</span><span>mod <button type="button" class="plink" data-prof="'+esc(m.op)+'">'+esc(nameOf(m.op))+'</button> <small>'+esc(hs(m.oh))+'</small></span></li>').join('')+'</ol>':'<p class="small">Ingen indberettede kampe.</p>')+'</details>').join(''):'<p class="small">Ingen har spillet '+esc(hs(h))+' endnu.</p>');
  $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
 const closeProfile=()=>{$('pModal').hidden=true;document.body.classList.remove('noscroll')};
 function renderAdminBoxes(){if(!ADMIN)return;
