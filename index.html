@@ -736,7 +736,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <select id="fHero" required><option value="">Vælg hero</option></select>
    <label for="fPin">PIN (4 cifre)</label>
    <input id="fPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required placeholder="••••" class="pin">
-   <p class="small pinhelp">Ny spiller: vælg en PIN, du kan huske. Har du spillet før: skriv din PIN. Den bruges, når du indberetter dine kampe.</p>
+   <p class="small pinhelp">Ny spiller: vælg en PIN, du kan huske. Har du spillet før: skriv din PIN. Den bruges, når du tjekker ind, indberetter dine kampe og melder fra.</p>
    <label for="fLand">Land</label>
    <div class="land"><select id="fLand"></select><span id="fFlag" aria-hidden="true"></span></div>
    <div class="actions"><button id="bJoin">Tilmeld</button></div>
@@ -806,7 +806,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
   </details>
   <details id="renBox">
    <summary>Omdøb en spiller</summary>
-   <p class="small">Fx når der kommer en ny Thomas, og den første skal hedde "Thomas R". Point, kampe og PIN følger med. Spilleren skal bruge det nye navn, næste gang han tilmelder sig.</p>
+   <p class="small">Fx når der kommer en ny Thomas, og den første skal hedde "Thomas R". Point, kampe og PIN følger med. Spilleren skal bruge det nye navn ved næste tilmelding.</p>
    <div class="land"><select id="renP"></select><input id="renN" placeholder="Nyt navn" maxlength="40"><button type="button" id="bRen" class="ghost">Omdøb</button></div>
    <div class="msg" id="mRen" role="status"></div>
   </details>
@@ -1300,7 +1300,7 @@ function render0(){try{renderHealth()}catch(e){}
   ['Tjek ind','Senest kl. '+(cfg.pairAt||'19:00')+', når runde 1 bliver parret. Kommer du senere, kan du ikke være med den aften.'],
   ['Ikke indberettet','Borde, der ikke er indberettet 10 minutter efter, at tiden er gået, tæller som uafgjort for begge, og næste runde starter.'],
   ['For sent','Er du ikke ved bordet 10 minutter efter, at uret er startet, taber du kampen. Din modstander indberetter sejren.'],
-  ['Gå tidligt','Sig det til arrangøren. Den runde, du er parret i, tæller som tabt (din modstander indberetter sejren), og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
+  ['Gå tidligt','Meld fra under Aftenens kampe med din PIN, eller sig det til arrangøren. Den runde, du er parret i, tæller som tabt (din modstander indberetter sejren), og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
   ['Opgive eller aftale uafgjort','Begge dele er tilladt, men du må ikke bede din modstander om at opgive. Når tiden er gået, kan du kun opgive, før I spiller videre. Et resultat må aldrig byttes for noget, fx præmier. I Top 8 kan man ikke aftale uafgjort.']
  ].map(([h,x])=>'<li><b>'+esc(h)+':</b> '+esc(x)+'</li>').join('')+'</ul></div>'+
  '<div class="rnotes"><b>Privatliv</b><ul><li>Vi gemmer det navn, den hero og det land, du tilmelder dig med, og dine resultater. Det er synligt for alle på siden. Din PIN gemmes krypteret, og ingen kan se den.</li><li>Vil du slettes, så sig det til arrangøren. Så fjernes dit navn, dit land og din PIN, mens kampene bliver stående som "Tidligere spiller", så de andres point ikke ændrer sig.</li><li>Er du under 15 år, skal en forælder sige god for, at du er med.</li></ul></div>'+
