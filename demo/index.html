@@ -1114,7 +1114,7 @@ function render0(){try{renderHealth()}catch(e){}
  // regler
  $('rules').innerHTML='<ol class="steps">'+[
   ['Tilmeld dig måneden','Indskud '+cfg.fee+' boosters, som går i præmiepuljen. Brug samme navn hver gang.'],
-  ['Spil play-in om tirsdagen','Aftenen spilles som Swiss-runder på 50 minutter, hvor du møder spillere med samme record. Antallet af runder afhænger af fremmødet, som hos LSS: 5–8 spillere 3 runder, 9–16 spillere 4 runder og 17–32 spillere 5 runder. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
+  ['Spil play-in om tirsdagen','Aftenen spilles som Swiss-runder på 50 minutter, hvor du så vidt muligt møder spillere med samme record, og aldrig den samme modstander to gange. Antallet af runder afhænger af fremmødet, som hos LSS: 5–8 spillere 3 runder, 9–16 spillere 4 runder og 17–32 spillere 5 runder. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
   ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
   ['Finaleaften','Knockout uden tidsgrænse. Alle kampe er bedst af 1, også finalen. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
