@@ -761,6 +761,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 </div></div></div></section>
 <section class="band" id="admin" style="padding-top:0">
  <div class="wrap">
+  <div id="health" hidden></div>
   <details>
    <summary>Indstillinger for arrangøren</summary>
    <p class="small">Ændringer gælder for alle med det samme, også point fra kampe, der allerede er spillet.</p>
@@ -840,6 +841,18 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 
 .adel{margin:10px 0 4px;text-align:right}
 .adel button{min-height:38px;padding:4px 14px;font-size:14px;color:var(--red);border-color:rgba(220,90,80,.5)}
+
+.health{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--ok);background:#0c1611;border-radius:4px}
+.health.warn{border-left-color:var(--g1)}.health.bad{border-left-color:var(--red)}
+.health .hh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.health .hh b{font:600 18px Oswald,sans-serif;text-transform:uppercase;color:var(--ink)}
+.health .hh span{font-size:13px;color:var(--mut)}
+.health .hh button{min-height:30px;padding:2px 10px;font-size:13px}
+.health ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.health li{display:grid;gap:2px;padding-left:12px;border-left:2px solid var(--g1)}
+.health li.bad{border-left-color:var(--red)}
+.health li b{font-size:15px}.health li span{font-size:14px;color:var(--mut)}
+.hpill{border:0;min-height:0;cursor:pointer;position:fixed;right:14px;bottom:14px;z-index:50;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);font:600 15px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}.hpill.bad{background:#c0453a;color:#fff}.hpill[hidden]{display:none}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
@@ -968,7 +981,8 @@ const chip=(k,txt)=>'<span class="chs '+k+'">'+(k==='live'||k==='fin'?'<i></i>':
 let STC=null,RQ=0;
 // Samler mange opdateringer fra Firebase til én tegning pr. skærmbillede
 function render(){if(RQ)return;RQ=requestAnimationFrame(()=>{RQ=0;STC=new Map();try{render0()}finally{STC=null}})}
-function render0(){
+function render0(){try{renderHealth()}catch(e){}
+
  $('admin').hidden=!ADMIN;
  {const t=today(),el=$('stNote'),open=isPlayin(t)&&nightOpen(t);el.hidden=!open;if(open)el.innerHTML='Aftenens kampe er i gang. Resultaterne kommer i stillingen, <b>når alle runder er spillet</b> eller senest kl. '+esc(cfg.endAt||'21:30')+'.'}try{renderKampe()}catch(e){}
  const ps=periods();sel=(pick&&ps.includes(pick))?pick:currentPer();
@@ -1115,6 +1129,30 @@ $('t8sub').addEventListener('click',()=>{const g=$('t8sub').dataset.go;if(!g)ret
 $('t8sub').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('t8sub').dataset.go){e.preventDefault();$('t8sub').click()}});
 $('months').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;pick=b.dataset.p;render()});
 
+const APPV='2026-12-23';
+let FBERR={},ERRLOG=[],META={},errSub=null;const sentErr=new Set();
+const ECODE={'permission-denied':'Firebase afviser at vise data. Reglerne passer nok ikke til siden.','resource-exhausted':'Dagens gratis-loft i Firebase er nået. Siden virker igen i morgen.','unavailable':'Firebase kunne ikke nås.'};
+function logErr(where,msg){if(DEMO||!db)return;const k=where+'|'+msg;if(sentErr.has(k)||sentErr.size>5)return;sentErr.add(k);try{db.doc('errors/'+uid()).set({where:String(where).slice(0,40),msg:String(msg||'ukendt').slice(0,300),ts:sTs(),v:APPV}).catch(()=>{})}catch(e){}}
+const lerr=n=>e=>{const c=(e&&e.code)||'fejl';FBERR[n]=c;logErr('hent '+n,c+(e&&e.message?': '+e.message:''));render()};
+addEventListener('error',e=>logErr('js',(e.message||'')+' @'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>logErr('js',String((e.reason&&(e.reason.message||e.reason))||'')));
+function renderHealth(){const el=$('health');if(!el)return;if(!ADMIN){el.hidden=true;const p=$('hpill');if(p)p.hidden=true;return}
+ const W=[],day=864e5,now=nowMs();
+ Object.entries(FBERR).forEach(([n,c])=>W.push(['bad','Kan ikke hente '+n,ECODE[c]||('Fejlkode: '+c)]));
+ const recent=ERRLOG.filter(x=>now-(x.ts||0)<14*day);
+ if(recent.length)W.push(['bad',recent.length+' fejl hos spillere de sidste 14 dage','Seneste: '+recent.slice(0,3).map(x=>x.where+' – '+x.msg).join(' · ')+'. Send dem til Claude.']);
+ const lb=META.lastBackup||0,lastFin=periods().map(finalsOf).filter(f=>f<=today()).sort().pop();
+ if(!lb)W.push(['warn','Der er ikke taget backup endnu','Tryk på Hent backup nedenfor.']);
+ else if(lastFin&&atMs(lastFin,'23:59')>lb)W.push(['warn','Tag backup efter finaleaftenen','Seneste backup: '+fmtL(new Date(lb).toISOString().slice(0,10))+'.']);
+ else if(now-lb>40*day)W.push(['warn','Backup er over 40 dage gammel','Seneste backup: '+fmtL(new Date(lb).toISOString().slice(0,10))+'.']);
+ const docs=players.length+matches.length+entries.length+checkins.length+finals.length+Object.keys(nights).length+Object.keys(brackets).length,visits=Math.floor(50000/Math.max(1,docs));
+ if(visits<100)W.push([visits<40?'bad':'warn','Siden nærmer sig Firebases gratis-loft','Hvert besøg henter ca. '+docs+' dokumenter, så loftet nås ved ca. '+visits+' besøg om dagen. Bed Claude om kun at hente den valgte måned.']);
+ if(!players.some(x=>x.hasPin)&&players.length)W.push(['warn','Ingen spillere har PIN endnu','Det er normalt før første tilmelding med PIN.']);
+ const n=W.filter(w=>w[0]==='bad').length;
+ let pill=$('hpill');if(!pill){pill=document.createElement('button');pill.type='button';pill.id='hpill';pill.addEventListener('click',()=>{const h=$('health');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})});document.body.appendChild(pill)}pill.hidden=!W.length;pill.className='hpill'+(n?' bad':'');pill.textContent='⚠ '+W.length+' ting at se på';
+ el.hidden=false;el.className='health '+(W.length?(n?'bad':'warn'):'ok');
+ el.innerHTML='<div class="hh"><b>'+(W.length?W.length+(W.length===1?' ting':' ting')+' at se på':'Alt ser fint ud')+'</b><span>Status for siden · kun arrangøren ser dette'+(ERRLOG.length?' · <button type="button" class="ghost" id="bErrClr">Ryd fejllog</button>':'')+'</span></div>'+(W.length?'<ul>'+W.map(w=>'<li class="'+w[0]+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></li>').join('')+'</ul>':'');
+}
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).style.color=bad?'var(--red)':'var(--ok)'};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 
@@ -1322,6 +1360,7 @@ $('top8').addEventListener('keydown',e=>{
  if(e.key==='Backspace'&&!i.value&&k>0){ds[k-1].value='';ds[k-1].focus();BKP.d=ds.map(x=>x.value);BKP.f=k-1;e.preventDefault()}
  if(e.key==='Enter'){const sb=i.closest('.bpin').querySelector('button[data-bsave]');if(sb&&!sb.disabled)sb.click()}
 });
+$('admin').addEventListener('click',async e=>{if(e.target.id!=='bErrClr'||!ADMIN||!db)return;e.target.disabled=true;for(const x of ERRLOG){try{await db.doc('errors/'+x.id).delete()}catch(err){}}});
 $('bBak').addEventListener('click',async()=>{
  if(!ADMIN||!db)return say('mBak','Kun arrangøren kan hente backup.',1);
  const once=n=>new Promise(res=>{let u=null,done=false;const fin=v=>{if(done)return;done=true;try{u&&u()}catch(e){}res(v)};u=db.collection(n).onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());fin(o)},()=>fin(null));setTimeout(()=>fin(null),8000)});
@@ -1331,6 +1370,7 @@ $('bBak').addEventListener('click',async()=>{
  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='klubliga-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
  const n=k=>out[k]?Object.keys(out[k]).length:0;
+ try{await db.doc('config/meta').set({...META,lastBackup:nowMs()})}catch(e){}
  say('mBak','Backup hentet: '+n('players')+' spillere, '+n('matches')+' kampe, '+n('entries')+' tilmeldinger.');
 });
 let resetArm=false;
@@ -1434,21 +1474,23 @@ function renderLogin(fb){
  assets={upload:async()=>{throw new Error('Nye billeder lægges op via GitHub. Send dem til Claude.')},delete:async()=>{}};
  let got=0;const done=()=>{if(++got>=2){clearTimeout(timer);$('status').textContent=''}};
  const fail=()=>{clearTimeout(timer);$('status').textContent='Kunne ikke hente ligaen. Prøv at genindlæse siden.'};
- db.collection('players').onSnapshot(x=>{players=x.docs.map(d=>({id:d.id,...d.data()}));done();render()},fail);
- db.collection('matches').onSnapshot(x=>{matches=x.docs.map(d=>({id:d.id,...d.data()}));done();render()},fail);
- db.collection('entries').onSnapshot(x=>{entries=x.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
- db.collection('checkins').onSnapshot(x=>{checkins=x.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
- db.collection('nights').onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());nights=o;render()},()=>{});
- db.collection('brackets').onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());brackets=o;render()},()=>{});
- db.collection('finals').onSnapshot(x=>{finals=x.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
- db.collection('heroart').onSnapshot(x=>{const o={...BUILT};x.docs.forEach(d=>{const v=d.data()||{};o[d.id]={...(BUILT[d.id]||{}),...v}});art=o;render()},()=>{});
- db.doc('config/league').onSnapshot(x=>{const d=x.exists?x.data():{};cfg={...DEF,...d,min:0};if(parse(cfg.start).getDay()!==2)cfg.start=DEF.start;render()},()=>{});
+ db.collection('players').onSnapshot(x=>{players=x.docs.map(d=>({id:d.id,...d.data()}));done();render()},e=>{fail();lerr('players')(e)});
+ db.collection('matches').onSnapshot(x=>{matches=x.docs.map(d=>({id:d.id,...d.data()}));done();render()},e=>{fail();lerr('matches')(e)});
+ db.collection('entries').onSnapshot(x=>{entries=x.docs.map(d=>({id:d.id,...d.data()}));render()},lerr('entries'));
+ db.collection('checkins').onSnapshot(x=>{checkins=x.docs.map(d=>({id:d.id,...d.data()}));render()},lerr('checkins'));
+ db.collection('nights').onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());nights=o;render()},lerr('nights'));
+ db.collection('brackets').onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());brackets=o;render()},lerr('brackets'));
+ db.collection('finals').onSnapshot(x=>{finals=x.docs.map(d=>({id:d.id,...d.data()}));render()},lerr('finals'));
+ db.collection('heroart').onSnapshot(x=>{const o={...BUILT};x.docs.forEach(d=>{const v=d.data()||{};o[d.id]={...(BUILT[d.id]||{}),...v}});art=o;render()},lerr('heroart'));
+ db.doc('config/league').onSnapshot(x=>{const d=x.exists?x.data():{};cfg={...DEF,...d,min:0};if(parse(cfg.start).getDay()!==2)cfg.start=DEF.start;render()},lerr('config'));
+ db.doc('config/meta').onSnapshot(x=>{META=x.exists?x.data():{};render()},()=>{});
  $('login').addEventListener('click',async e=>{
   if(e.target.id==='bLogin'){try{await fb.login()}catch(err){}}
   if(e.target.id==='bLogout'){await fb.logout()}
  });
  fb.onUser(async u=>{me=u;ADMIN=false;
   if(u){try{const a=await db.doc('admins/'+u.uid).get();ADMIN=a.exists}catch(e){}}
+  if(ADMIN&&!errSub)errSub=db.collection('errors').onSnapshot(x=>{ERRLOG=x.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render()},()=>{});
   renderLogin(fb);render()});
  renderLogin(fb);
 })();
