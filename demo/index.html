@@ -868,7 +868,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 @keyframes brn{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 
 @media(max-width:600px){
-.past{display:flex!important;flex-direction:row-reverse;justify-content:flex-start;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:20px -20px 0;padding:4px 20px 10px;scroll-padding:0 20px}
+.past{display:flex!important;flex-direction:row;justify-content:flex-start;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:20px -20px 0;padding:4px 20px 10px;scroll-padding:0 20px}
 .past::-webkit-scrollbar{display:none}
 .past>*{flex:0 0 min(74vw,280px);scroll-snap-align:start}
 }
@@ -1257,8 +1257,9 @@ function render0(){try{renderHealth()}catch(e){}
  const who=(ids,n)=>ids.length?ids.map(id=>{const x=P(id);return x?'<b>'+flag(x.country)+esc(x.name)+'</b>':''}).join(''):'<em>'+(locked?'Afgøres finaleaften':'Afgøres '+esc(fmtL(fin)))+'</em>';
  const tiers=[[0,sup(1),1],[1,sup(2),1],[2,sup(3)+'–'+sup(4),2],[4,sup(5)+'–'+sup(8),4]];
  $('prizes').innerHTML=tiers.map(([i,pl,n],k)=>'<div class="pzrow pzr r'+(k+1)+'"><span class="pl"><i></i><span class="ot">'+pl+'</span></span><span class="pr2">'+share[i]+' '+(share[i]===1?'booster':'boosters')+(n>1?'<small>hver</small>':'')+'</span><span class="who">'+who(res[k],n)+'</span></div>').join('');
- const donePs=ps.filter(x=>finalsOf(x)<=t||winsOf(x).f).reverse();
+ const donePs=ps.filter(x=>finalsOf(x)<=t||winsOf(x).f);
  $('past').innerHTML=donePs.length?donePs.map(x=>{const b=brackets[x],c=winsOf(x).f&&P(winsOf(x).f);
+ {const pe=$('past');if(pe&&pe.scrollWidth>pe.clientWidth&&pe.dataset.n!==String(donePs.length)){pe.dataset.n=String(donePs.length);pe.scrollLeft=pe.scrollWidth}}
   return '<button type="button" class="pm" data-p="'+x+'" aria-pressed="'+(x===p)+'"><span class="tab">'+esc(monName(x))+'</span>'+(c?dia(c)+'<b>'+esc(c.name)+flag(c.country)+'</b><i>'+esc(hs(c.hero))+'</i>':dia(null)+'<b>Ingen vinder</b><i>Bracketten blev ikke udfyldt</i>')+'<small>Finaleaften '+fmtD(finalsOf(x))+'</small></button>'}).join(''):'<div class="empty">Den første mester kåres '+fmtL(finalsOf(ps[0]))+'.</div>';
 
  // regler
@@ -1338,7 +1339,7 @@ function renderStats(){const sec=$('stats');if(!sec)return;sec.hidden=!FEAT;{con
   ps.filter(x=>sel2==='all'||x===sel2).forEach(x=>{const ds=new Set(playins(x));entries.filter(e=>e.period===x).forEach(e=>{const o=add(heroOfM(e.player,x));if(o)o.pl.add(e.player)});
    matches.filter(m=>ds.has(m.date)&&(!m.status||m.status==='ok')).forEach(m=>{const ha=heroOfM(m.a,x),hb=heroOfM(m.b,x);if(m.r==='d'){add(ha,'d');add(hb,'d')}else{add(m.r==='a'?ha:hb,'w');add(m.r==='a'?hb:ha,'l')}})});
   const rows=Object.values(H).map(o=>({...o,n:o.w+o.d+o.l,pc:o.w+o.d+o.l?o.w/(o.w+o.d+o.l):0})).sort((a,b)=>b.pc-a.pc||b.n-a.n||b.pl.size-a.pl.size||hs(a.h).localeCompare(hs(b.h),'da'));
-  $('statBody').innerHTML='<div class="syears"><button type="button" data-sh="all" aria-pressed="'+(sel2==='all')+'">Alle måneder</button>'+ps.slice().reverse().map(x=>'<button type="button" data-sh="'+x+'" aria-pressed="'+(x===sel2)+'">'+esc(monName(x))+'</button>').join('')+'</div>'+
+  $('statBody').innerHTML='<div class="syears"><button type="button" data-sh="all" aria-pressed="'+(sel2==='all')+'">Alle måneder</button>'+ps.map(x=>'<button type="button" data-sh="'+x+'" aria-pressed="'+(x===sel2)+'">'+esc(monName(x))+'</button>').join('')+'</div>'+
    (rows.length?'<div class="stbl hero"><div class="sth"><span></span><span>Hero</span><span>Spillere</span><span>Kampe</span><span>W-D-L</span><span>Vinder</span></div>'+
    rows.map(o=>'<button type="button" class="str" data-hero="'+esc(o.h)+'"><span>'+dia({hero:o.h})+'</span><span><b>'+esc(hs(o.h))+'</b></span><span>'+o.pl.size+'</span><span>'+o.n+'</span><span>'+o.w+'-'+o.d+'-'+o.l+'</span><span class="pt">'+(o.n?Math.round(o.pc*100)+'%':'–')+'</span></button>').join('')+'</div>':'<div class="empty">Ingen kampe endnu.</div>')+
    '<p class="small">Tryk på en hero for at se, hvem der har spillet den. Vinder = andel af kampene, som heroen har vundet. Byes og kampe, der ikke blev indberettet, tæller ikke med. Hero er den, spilleren tilmeldte sig måneden med.</p>';
