@@ -767,7 +767,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <p class="small">Ændringer gælder for alle med det samme.</p>
    <div class="cfg">
     <div><label for="cStart">Ligaens første tirsdag</label><input id="cStart" type="date"></div>
-    <div><label for="cAt">Runde 1 starter kl.</label><input id="cAt" type="time" step="300"></div>
+    <div><label for="cAt">Runde 1 bliver parret kl.</label><input id="cAt" type="time" step="300"></div>
     <div><label>Runder pr. aften</label><p class="small" style="margin:6px 0 0">Automatisk efter fremmøde som hos LSS: 2–4 spillere 2 runder, 5–8 spillere 3, 9–16 spillere 4, 17–32 spillere 5. 50 min pr. runde. Uret starter 2 min efter, at runden er parret.</p><input id="cMax" type="hidden"></div>
     <div><label for="cFee">Indskud (boosters)</label><input id="cFee" type="number" min="0" max="20"></div>
     <div><label for="cFmt">Format</label><select id="cFmt"><option>Classic Constructed</option><option>Blitz</option><option>Silver Age</option><option>Living Legend</option><option>Fri format</option></select></div>
@@ -1114,7 +1114,7 @@ function render0(){try{renderHealth()}catch(e){}
  // regler
  $('rules').innerHTML='<ol class="steps">'+[
   ['Tilmeld dig måneden','Indskud '+cfg.fee+' boosters, som går i præmiepuljen. Brug samme navn hver gang.'],
-  ['Spil play-in om tirsdagen','Aftenen spilles som Swiss-runder på 50 minutter, hvor du så vidt muligt møder spillere med samme record, og aldrig den samme modstander to gange. Antallet af runder afhænger af fremmødet, som hos LSS: 2–4 spillere 2 runder, 5–8 spillere 3 runder, 9–16 spillere 4 runder og 17–32 spillere 5 runder. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
+  ['Spil play-in om tirsdagen','Aftenen spilles som Swiss-runder på 50 minutter, hvor du så vidt muligt møder spillere med samme record, og ikke den samme modstander to gange, så længe det kan lade sig gøre. Antallet af runder afhænger af fremmødet, som hos LSS: 2–4 spillere 2 runder, 5–8 spillere 3 runder, 9–16 spillere 4 runder og 17–32 spillere 5 runder. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
   ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
   ['Finaleaften','Knockout uden tidsgrænse. Alle kampe er bedst af 1, også finalen. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
@@ -1125,10 +1125,10 @@ function render0(){try{renderHealth()}catch(e){}
   ['Tjek ind','Senest kl. '+(cfg.pairAt||'19:00')+', når runde 1 bliver parret. Kommer du senere, kan du ikke være med den aften.'],
   ['Ikke indberettet','Borde, der ikke er indberettet 10 minutter efter, at tiden er gået, tæller som uafgjort for begge, og næste runde starter.'],
   ['For sent','Er du ikke ved bordet 10 minutter efter, at uret er startet, taber du kampen. Din modstander indberetter sejren.'],
-  ['Gå tidligt','Sig det til arrangøren. Den runde, du er parret i, tæller som tabt, og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
+  ['Gå tidligt','Sig det til arrangøren. Den runde, du er parret i, tæller som tabt (din modstander indberetter sejren), og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
   ['Opgive eller aftale uafgjort','Begge dele er tilladt, men du må ikke bede din modstander om at opgive. Når tiden er gået, kan du kun opgive, før I spiller videre. Et resultat må aldrig byttes for noget, fx præmier. I Top 8 kan man ikke aftale uafgjort.']
  ].map(([h,x])=>'<li><b>'+esc(h)+':</b> '+esc(x)+'</li>').join('')+'</ul></div>'+
- '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Turneringsregler som ved LSS’ Armory-events · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent og modstandernes tiebreaker</p>';
+ '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Turneringsregler som ved LSS’ Armory-events · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent, modstandernes tiebreaker og til sidst lodtrækning</p>';
 
  renderArt();
  $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;$('cAt').value=cfg.pairAt||'19:00';
@@ -1290,7 +1290,7 @@ function renderKampe(){
  const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bord<b>'+(rd.tables.length+1)+'</b></div><div class="bd"><div class="vs">'+(rd_n=rd.n,pl(rd.bye,'a','win',rd.rec[rd.bye]&&{...rd.rec[rd.bye],w:rd.rec[rd.bye].w+1}))+'<span class="mid">VS</span><div class="pl r byeb"><span class="byetag">BYE</span></div></div><div class="done">Sidder over denne runde og får en sejr.</div></div></div>':'';
  if(nowMs()<st){
   $('kStat').innerHTML='<span>Tjek ind inden kl. '+hm(st)+'</span>';
-  $('kRound').innerHTML='<div class="cdw"><span class="cdl">Runde 1 starter om</span><div class="cd" id="kCd" data-to="'+st+'">'+cdHtml(st)+'</div><span class="cdn"><i></i>'+ck.length+' tjekket ind</span></div>';$('kPrev').innerHTML='';
+  $('kRound').innerHTML='<div class="cdw"><span class="cdl">Runde 1 bliver parret om</span><div class="cd" id="kCd" data-to="'+st+'">'+cdHtml(st)+'</div><span class="cdn"><i></i>'+ck.length+' tjekket ind</span></div>';$('kPrev').innerHTML='';
  }else if(!nt.rounds.length){
   $('kStat').innerHTML='<span>Venter på spillere</span>';
   $('kRound').innerHTML='<div class="kwait">Der skal mindst to tjekket ind, før runde 1 kan starte.</div>';$('kPrev').innerHTML='';
