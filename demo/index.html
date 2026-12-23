@@ -179,7 +179,7 @@ header.h2 #intro,header.h2 .ctas:not(#hcta),header.h2 .stats{display:none!import
  .hnow{grid-template-columns:1fr 1fr;gap:8px;width:100%}
  .hn{padding:12px 10px;gap:10px}
  .hn.pl{grid-column:1/-1;order:3}
- .hn .hi{width:40px;height:40px}.hn .dia{width:38px;height:38px}.hn{gap:9px!important;padding:12px 8px 12px 10px!important}.hn.pl .pk svg{width:42px;height:42px}.hn b{font-size:17px}.hn small{font-size:11px;letter-spacing:.01em}
+ .hn .hi{width:40px;height:40px}.hn .dia{width:38px;height:38px}.hn{gap:9px!important;padding:12px 8px 12px 10px!important}.hn.pl .pk svg{width:42px;height:42px}.hn b{font-size:17px}.hn small{font-size:11px;letter-spacing:0;text-overflow:clip}
  .cta.big{width:100%;font-size:20px;padding:10px 20px}
  #intro2{font-size:16px}
  .snav{justify-content:flex-start}.snav a{padding:12px 12px 9px;font-size:14px}
@@ -1626,7 +1626,7 @@ function renderHdr2(){
  $('hnow').innerHTML=
   '<a class="hn ld" href="#stilling"><div class="hi">'+(ld?dia(ld)+'<em class="hrk">1</em>':'<div class="bx">–</div>')+'</div><div><small>Fører i '+mn+'</small><b>'+(ld?esc(ld.name):'Ingen endnu')+'</b><span>'+(ld?ld.pts+' point · '+ld.w+'-'+ld.d+'-'+ld.l:'Første play-in '+esc(fmtL(playins(cp)[0]||cfg.start)))+'</span></div></a>'+
   '<a class="hn pl" href="#top8"><div class="hi pk">'+pk+'</div><div><small>Puljen i '+mn+'</small><b><span class="pn">'+pool+'</span> boosters</b><span>'+nE+' tilmeldte × '+cfg.fee+'</span></div></a>'+
-  (ch?'<button type="button" class="hn ch"'+(FEAT?' data-prof="'+esc(ch.x.id)+'"':'')+'><div class="hi">'+dia(ch.x)+'<em class="htr">🏆</em></div><div><small>Mester · '+esc(monName(ch.p))+'</small><b>'+esc(ch.x.name)+'</b><span>'+esc(hs(ch.x.hero))+'</span></div></button>'
+  (ch?'<button type="button" class="hn ch"'+(FEAT?' data-prof="'+esc(ch.x.id)+'"':'')+'><div class="hi">'+dia(ch.x)+'<em class="htr">🏆</em></div><div><small>Mester · '+esc(monName(ch.p).split(' ')[0].toLowerCase())+'</small><b>'+esc(ch.x.name)+'</b><span>'+esc(hs(ch.x.hero))+'</span></div></button>'
      :'<a class="hn ch none" href="#top8"><div class="hi"><div class="bx">🏆</div></div><div><small>Månedens mester</small><b>Ingen endnu</b><span>Første finale '+esc(fmtL(finalsOf(cp)))+'</span></div></a>');
  const kOn=!$('kampe').hidden&&isPlayin(today());
  const L=[[kOn,'#kampe','Kampe',1],[1,'#stilling','Stilling'],[1,'#top8','Top 8'],[FEAT,'#stats','Statistik'],[1,'#ny','Regler']];
