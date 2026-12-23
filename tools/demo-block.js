@@ -9,7 +9,7 @@ const TEST={"players": [{"id": "p0", "name": "Mads", "hero": "Marlynn, Treasure 
  const emit=c=>{L[c].forEach(f=>f(snapC(c)));DL.filter(x=>x[0]===c).forEach(([c2,id,f])=>f(snapD(c2,id)))};
  db={collection:n=>({onSnapshot:f=>{L[n].push(f);f(snapC(n))}}),
   doc:path=>{const [c,id]=path.split('/');return{set:async v=>{store[c][id]=JSON.parse(JSON.stringify(v));emit(c)},delete:async()=>{delete store[c][id];emit(c)},onSnapshot:f=>{DL.push([c,id,f]);f(snapD(c,id))}}}};
- db.batch=async ops=>{const np={};for(const [p,d] of ops){const [c,id]=p.split('/');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d] of ops)await db.doc(p).set(d)};
+ db.batch=async ops=>{const np={};for(const [p,d] of ops){const [c,id]=p.split('/');if(d&&!ADMIN&&['matches','finals','proofs','checkins','entries'].includes(c)&&store[c]&&store[c][id])throw new Error('exists');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d] of ops)await db.doc(p).set(d)};
  TEST.players.forEach(p=>p.hasPin=true);
  (async()=>{for(const p of TEST.players)store.pins[p.id]={h:await pinHash(p.id,'1234')}})();
  TEST.players.forEach(p=>store.players[p.id]=p);

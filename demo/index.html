@@ -1316,7 +1316,7 @@ setInterval(()=>{const c=$('kCd');if(c){c.innerHTML=cdHtml(+c.dataset.to);if(now
 $('kampe').addEventListener('click',async e=>{
  if(!db)return;
  const del=e.target.closest('button[data-del]'),outB=e.target.closest('button[data-out]'),rb=e.target.closest('button[data-r]'),sv=e.target.closest('button[data-save]');
- if(del&&ADMIN){if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='Bekræft slet';return}try{await db.doc('matches/'+del.dataset.del).delete()}catch(err){}return}
+ if(del&&ADMIN){if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='Bekræft slet';return}try{await db.batch([['matches/'+del.dataset.del,null],['proofs/r_'+del.dataset.del,null]])}catch(err){try{await db.doc('matches/'+del.dataset.del).delete()}catch(e2){}}return}
  if(outB&&ADMIN){const c=checkins.find(x=>x.id===outB.dataset.out);if(c){const {id,...r}=c;try{await db.doc('checkins/'+id).set({...r,out:nowMs()})}catch(err){}}return}
  if(e.target.id==='bStart'&&ADMIN){try{await db.doc('nights/'+today()).set({start:nowMs()});say('mAdm','Runde 1 er startet.')}catch(err){say('mAdm','Kunne ikke starte.',1)}return}
  const tb=e.target.closest('.tb');if(!tb)return;
@@ -1330,6 +1330,8 @@ $('kampe').addEventListener('click',async e=>{
   sv.disabled=true;
   for(const by of [a,b]){const pp=P(by);if(!pp||!pp.hasPin)continue;
    try{const h=await pinHash(by,pin);await db.batch([['proofs/r_'+id,{player:by,h,ts:Date.now()}],['matches/'+id,{...base,by}]]);sv.disabled=false;return}catch(err){}}
+  let ex=matches.find(x=>x.id===id);if(!ex){try{const g=await db.doc('matches/'+id).get();if(g&&g.exists)ex=g.data?g.data():g}catch(err){}}
+  if(ex){sy('Bordet er allerede indberettet'+(ex.by?' af '+nameOf(ex.by):'')+': '+(ex.r==='d'?'Draw':nameOf(ex.r==='a'?ex.a:ex.b)+' vandt')+'. Er det forkert, så sig det til arrangøren.',1);render();return}
   sv.disabled=false;tb.querySelectorAll('.digits input').forEach(x=>x.value='');sv.disabled=true;const f0=tb.querySelector('.digits input');if(f0)f0.focus();sy('Forkert PIN. Den skal tilhøre '+nameOf(a)+' eller '+nameOf(b)+'.',1)}
 });
 $('kampe').addEventListener('input',e=>{
@@ -1534,7 +1536,7 @@ const TEST={"players": [{"id": "p0", "name": "Mads", "hero": "Marlynn, Treasure 
  const emit=c=>{L[c].forEach(f=>f(snapC(c)));DL.filter(x=>x[0]===c).forEach(([c2,id,f])=>f(snapD(c2,id)))};
  db={collection:n=>({onSnapshot:f=>{L[n].push(f);f(snapC(n))}}),
   doc:path=>{const [c,id]=path.split('/');return{set:async v=>{store[c][id]=JSON.parse(JSON.stringify(v));emit(c)},delete:async()=>{delete store[c][id];emit(c)},onSnapshot:f=>{DL.push([c,id,f]);f(snapD(c,id))}}}};
- db.batch=async ops=>{const np={};for(const [p,d] of ops){const [c,id]=p.split('/');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d] of ops)await db.doc(p).set(d)};
+ db.batch=async ops=>{const np={};for(const [p,d] of ops){const [c,id]=p.split('/');if(d&&!ADMIN&&['matches','finals','proofs','checkins','entries'].includes(c)&&store[c]&&store[c][id])throw new Error('exists');if(c==='pins')np[id]=d;if(c==='proofs'){const pn=np[d.player]||store.pins[d.player];if(!pn||pn.h!==d.h)throw new Error('pin')}}for(const [p,d] of ops)await db.doc(p).set(d)};
  TEST.players.forEach(p=>p.hasPin=true);
  (async()=>{for(const p of TEST.players)store.pins[p.id]={h:await pinHash(p.id,'1234')}})();
  TEST.players.forEach(p=>store.players[p.id]=p);
