@@ -13,5 +13,6 @@ js=re.findall(r'<script>(.*?)</script>',s,re.S)[-1];open('/tmp/_d.js','w').write
 e=subprocess.run(['node','--check','/tmp/_d.js'],capture_output=True,text=True).stderr
 if e:print(e);sys.exit(1)
 open(os.path.join(ROOT,'demo','index.html'),'w').write(s.replace('<head>','<head><base href="../">',1))
-for extra in sys.argv[1:]:open(extra,'w').write(s)
+for extra in (sys.argv[1:] or ['/home/claude/demo2/index.html']):
+    if os.path.isdir(os.path.dirname(extra)):open(extra,'w').write(s)
 print('demo ok')
