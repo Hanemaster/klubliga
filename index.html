@@ -947,7 +947,7 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .pmon small{color:var(--mut)}
 
 .ph2h{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.ph2h div{display:flex;justify-content:space-between;padding:6px 10px;background:var(--bar);border:1px solid var(--line)}
+.ph2h button{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;width:100%;min-height:0;padding:7px 10px;background:var(--bar);border:1px solid var(--line);color:var(--ink);font:inherit;text-transform:none;text-align:left;cursor:pointer}.ph2h button:hover{border-color:var(--g2)}.ph2h em{font:700 15px Oswald,sans-serif;font-style:normal;color:var(--g1);text-align:right}
 .ph2h b.hw{color:#8fd99a}.ph2h b.hl{color:var(--red)}
 body.noscroll{overflow:hidden}
 
@@ -1311,12 +1311,12 @@ function openProfile(id){const x=P(id);if(!x)return;const ps=donePers(),all={w:0
   const h=heroOfM(id,per);heroes[h]=(heroes[h]||0)+1;mos.push({per,rank:i+1,n:st.length,r,h,fin:finalRes(per,id)});
   const ds=new Set(playins(per));matches.filter(m=>ds.has(m.date)&&(m.a===id||m.b===id)&&(!m.status||m.status==='ok')).forEach(m=>{const o=m.a===id?m.b:m.a,k=h2h[o]||(h2h[o]={w:0,d:0,l:0});if(m.r==='d')k.d++;else if((m.r==='a')===(m.a===id))k.w++;else k.l++})});
  const fav=Object.entries(heroes).sort((a,b)=>b[1]-a[1])[0],best=mos.slice().sort((a,b)=>a.rank-b.rank||(a.per<b.per?1:-1))[0],titles=mos.filter(m=>m.fin==='Mester').length,t8=mos.filter(m=>m.fin).length;
- const opp=Object.entries(h2h).filter(([o,k])=>k.w+k.d+k.l>0&&P(o)).sort((a,b)=>(b[1].w+b[1].d+b[1].l)-(a[1].w+a[1].d+a[1].l)||nameOf(a[0]).localeCompare(nameOf(b[0]),'da'));
+ const pc=k=>k.w/(k.w+k.d+k.l),opp=Object.entries(h2h).filter(([o,k])=>k.w+k.d+k.l>0&&P(o)).sort((a,b)=>pc(b[1])-pc(a[1])||(b[1].w+b[1].d+b[1].l)-(a[1].w+a[1].d+a[1].l)||nameOf(a[0]).localeCompare(nameOf(b[0]),'da'));
  $('pBody').innerHTML='<div class="phead">'+dia({hero:x.hero})+'<div><h3 id="pTitle">'+esc(x.name)+flag(x.country)+'</h3><i>'+esc(hs(x.hero))+'</i></div></div>'+
   '<div class="pstats"><div><b>'+all.w+'-'+all.d+'-'+all.l+'</b><span>W-D-L i alt</span></div><div><b>'+mos.length+'</b><span>'+(mos.length===1?'måned':'måneder')+'</span></div>'+(best?'<button type="button" class="pgo" data-go="'+best.per+'" data-gid="'+esc(id)+'"><b>'+best.rank+'.</b><span>bedste placering</span><small>'+esc(monName(best.per))+' →</small></button>':'<div><b>–</b><span>bedste placering</span></div>')+'<div><b>'+t8+'</b><span>Top 8</span></div><div><b>'+(titles?'🏆 '+titles:'0')+'</b><span>mesterskaber</span></div></div>'+
   (fav&&fav[0]?'<p class="pfav">Mest spillede hero: <b>'+esc(hs(fav[0]))+'</b> ('+fav[1]+' '+(fav[1]===1?'måned':'måneder')+')</p>':'')+
   '<h4>Måned for måned</h4><div class="pmon">'+mos.slice().reverse().map(m=>'<button type="button" class="pmc'+(m.fin==='Mester'?' champ':'')+'" data-go="'+m.per+'" data-gid="'+esc(id)+'"><span class="pmr"><b>'+m.rank+'.</b><small>af '+m.n+'</small></span>'+dia({hero:m.h})+'<span class="pm1"><b>'+esc(monName(m.per))+'</b><small>'+esc(hs(m.h))+'</small></span><span class="pm2"><b>'+m.r.pts+' point</b><small>'+m.r.w+'-'+m.r.d+'-'+m.r.l+'</small></span><span class="pfin">'+(m.fin?(m.fin==='Mester'?'🏆 ':'')+m.fin:'Ikke i Top 8')+'</span></button>').join('')+'</div><p class="small">Tryk på en måned for at se stillingen.</p>'+
-  (opp.length?'<h4>Indbyrdes opgør</h4><div class="ph2h">'+opp.map(([o,k])=>'<div><span>'+esc(nameOf(o))+'</span><b class="'+(k.w>k.l?'hw':k.w<k.l?'hl':'')+'">'+k.w+'-'+k.d+'-'+k.l+'</b></div>').join('')+'</div>':'');
+  (opp.length?'<h4>Indbyrdes opgør</h4><p class="small" style="margin:-4px 0 8px">W-D-L og win % mod hver modstander. Tryk på et navn for at se profilen.</p><div class="ph2h">'+opp.map(([o,k])=>'<button type="button" data-prof="'+esc(o)+'"><span>'+esc(nameOf(o))+'</span><b class="'+(k.w>k.l?'hw':k.w<k.l?'hl':'')+'">'+k.w+'-'+k.d+'-'+k.l+'</b><em>'+Math.round(k.w/(k.w+k.d+k.l)*100)+'%</em></button>').join('')+'</div>':'');
  $('pModal').hidden=false;document.body.classList.add('noscroll');$('pClose').focus()}
 function openHero(h){const ps=donePers(),scope=SHP==='all'||!ps.includes(SHP)?ps:[SHP],U={};let tw=0,td=0,tl=0;
  scope.forEach(per=>{const ds=new Set(playins(per));
