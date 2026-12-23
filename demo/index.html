@@ -924,7 +924,8 @@ function periods(){const out=[];let p=per(cfg.start);const last=nextPer(per(toda
 function currentPer(){const t=today(),ps=periods();if(t<cfg.start)return ps[0];let p=per(t);if(t<=firstTue(p)&&p!==per(cfg.start))p=prevPer(p);return ps.includes(p)?p:ps[ps.length-1]}
 
 function autoSeeds(p){const s=standings(p).filter(x=>x.gp>0&&x.att>=cfg.min).slice(0,8).map(x=>x.id);while(s.length&&s.length<8)s.push(null);return s}
-function standings(p){
+function standings(p){if(STC&&STC.has(p))return STC.get(p);const r=standings0(p);if(STC)STC.set(p,r);return r}
+function standings0(p){
  const P={};players.forEach(x=>P[x.id]={...x,pts:0,w:0,d:0,l:0,gp:0,nt:{}});
  const EN=new Map(entries.filter(e=>e.period===p).map(e=>[e.player,e]));
  EN.forEach((e,id)=>{if(P[id]&&e.hero)P[id].hero=e.hero});
@@ -963,7 +964,10 @@ function stat(x){const t=today(),pi=playins(x),f=finalsOf(x),b=brackets[x],won=w
  if(won||t>f)return 'done';if(t===f)return 'fin';if(pi.length&&t>=pi[0])return 'live';return 'soon'}
 const SL={done:'Afsluttet',fin:'Finaleaften',live:'Igang',soon:'Kommer'};
 const chip=(k,txt)=>'<span class="chs '+k+'">'+(k==='live'||k==='fin'?'<i></i>':k==='done'?'<b>✓</b>':'')+esc(txt)+'</span>';
-function render(){
+let STC=null,RQ=0;
+// Samler mange opdateringer fra Firebase til én tegning pr. skærmbillede
+function render(){if(RQ)return;RQ=requestAnimationFrame(()=>{RQ=0;STC=new Map();try{render0()}finally{STC=null}})}
+function render0(){
  $('admin').hidden=!ADMIN;
  {const t=today(),el=$('stNote'),open=isPlayin(t)&&nightOpen(t);el.hidden=!open;if(open)el.innerHTML='Aftenens kampe er i gang. Resultaterne kommer i stillingen, <b>når alle runder er spillet</b> eller senest kl. '+esc(cfg.endAt||'21:30')+'.'}try{renderKampe()}catch(e){}$('dbar').hidden=!DEMO;if(DEMO)$('dPin').textContent=DEMOAFTEN?' · PIN for alle: 1234':'';
  const ps=periods();sel=(pick&&ps.includes(pick))?pick:currentPer();
