@@ -780,6 +780,12 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <div class="land"><select id="aPinP"></select><button type="button" id="bPinReset" class="ghost">Nulstil PIN</button></div>
    <div class="msg" id="mPin" role="status"></div>
   </details>
+  <details id="bakBox">
+   <summary>Backup</summary>
+   <p class="small">Henter alle spillere, kampe, tilmeldinger, tjek ind, brackets, finaleresultater, indstillinger og PIN-koder (krypteret) som én fil. Gem filen et sikkert sted, fx efter hver finaleaften.</p>
+   <div class="actions"><button type="button" id="bBak">Hent backup</button></div>
+   <div class="msg" id="mBak" role="status"></div>
+  </details>
   <details id="artBox" hidden>
    <summary>Hero-billeder <span id="artCount" style="font:500 14px 'Source Sans 3',sans-serif;text-transform:none;color:var(--mut);margin-left:8px"></span></summary>
    <p class="small">Hero-billederne ligger på GitHub sammen med siden. Nye eller udskiftede billeder: send dem til Claude, så lægges de op. Billedet vises i ruderne i stillingen og bracketten. Brug art, som den er hentet.</p>
@@ -831,6 +837,9 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .past>*{flex:0 0 min(74vw,280px);scroll-snap-align:start}
 }
 @media(max-width:860px){html,body{overflow-x:clip}}
+
+.adel{margin:10px 0 4px;text-align:right}
+.adel button{min-height:38px;padding:4px 14px;font-size:14px;color:var(--red);border-color:rgba(220,90,80,.5)}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
@@ -923,13 +932,17 @@ function standings(p){
  for(const m of ms)for(const side of ['a','b']){
   const x=P[m[side]];if(!x)continue;
   x.gp++;x.nt[m.date]=(x.nt[m.date]||0)+1;
-  const r=m.r==='d'?'d':(m.r===side?'w':'l');x[r]++;
+  const r=m.r==='d'?'d':(m.r===side?'w':'l');x[r]++;(x.ev=x.ev||[]).push({k:m.date+'|'+String(m.round||0).padStart(2,'0')+'|'+String(m.ts||0).padStart(15,'0'),r,o:m[side==='a'?'b':'a']});
   if(x.nt[m.date]<=cfg.max)x.pts+=r==='w'?2:r==='d'?1:0;
  }
  playins(p).forEach(d=>{if(nightOpen(d))return;const nt=pairNight(d),closed=nowMs()>=nightEnd(d);
-  nt.rounds.forEach(rd=>{const x=rd.bye&&P[rd.bye];if(x){x.gp++;x.w++;x.nt[d]=(x.nt[d]||0)+1;if(x.nt[d]<=cfg.max)x.pts+=2}
-   if(closed)rd.tables.filter(t=>!t.m).forEach(t=>[t.a,t.b].forEach(id=>{const y=P[id];if(!y)return;y.gp++;y.l++;y.nt[d]=(y.nt[d]||0)+1;(y.miss=y.miss||[]).push(d)}))})});
- return Object.values(P).filter(x=>x.gp>0||EN.has(x.id)).map(x=>({...x,att:Object.keys(x.nt).length})).sort((x,y)=>y.pts-x.pts||y.w-x.w||x.gp-y.gp||x.name.localeCompare(y.name,'da'));
+  nt.rounds.forEach(rd=>{const x=rd.bye&&P[rd.bye];if(x){(x.ev=x.ev||[]).push({k:d+'|'+String(rd.n).padStart(2,'0')+'|0',r:'w',o:null});x.gp++;x.w++;x.nt[d]=(x.nt[d]||0)+1;if(x.nt[d]<=cfg.max)x.pts+=2}
+   if(closed)rd.tables.filter(t=>!t.m).forEach(t=>[t.a,t.b].forEach(id=>{const y=P[id];if(!y)return;(y.ev=y.ev||[]).push({k:d+'|'+String(rd.n).padStart(2,'0')+'|0',r:'l',o:id===t.a?t.b:t.a});y.gp++;y.l++;y.nt[d]=(y.nt[d]||0)+1;(y.miss=y.miss||[]).push(d)}))})});
+ // Tiebreakere som LSS/GEM: point, CTB, egen tabsprocent, modstandernes tabsprocent, modstandernes CTB, lodtrækning
+ Object.values(P).forEach(x=>{const ev=(x.ev||[]).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);let c=0,num=0,den=0;ev.forEach((e,i)=>{c+=e.r==='w'?1:e.r==='d'?.5:0;num+=c;den+=i+1});x.ctb=den?num/den:0;x.pml=x.gp?x.l/x.gp:0});
+ Object.values(P).forEach(x=>{const os=(x.ev||[]).map(e=>e.o&&P[e.o]).filter(Boolean);x.oml=os.length?os.reduce((a,o)=>a+o.pml,0)/os.length:0;x.octb=os.length?os.reduce((a,o)=>a+o.ctb,0)/os.length:0;let h=2166136261;for(const ch of p+':'+x.id){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}x.rnd=h>>>0});
+ const E=1e-9;
+ return Object.values(P).filter(x=>x.gp>0||EN.has(x.id)).map(x=>({...x,att:Object.keys(x.nt).length})).sort((x,y)=>y.pts-x.pts||(Math.abs(y.ctb-x.ctb)>E?y.ctb-x.ctb:0)||(Math.abs(x.pml-y.pml)>E?x.pml-y.pml:0)||(Math.abs(x.oml-y.oml)>E?x.oml-y.oml:0)||(Math.abs(y.octb-x.octb)>E?y.octb-x.octb:0)||x.rnd-y.rnd);
 }
 const P=id=>players.find(x=>x.id===id);
 const entered=p=>entries.filter(e=>e.period===p);
@@ -999,7 +1012,7 @@ function render(){
    if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
    const q=x.att>=cfg.min,inT8=q&&qi<8;if(q)qi++;
    const op=openP.has(x.id);
-   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+'</div></div>');
+   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
   });
   $('tableWrap').innerHTML='<div class="list">'+items.join('')+'</div>';
  }
@@ -1075,13 +1088,17 @@ function render(){
   ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
   ['Finaleaften','Knockout, bedst af 1. Finalen er bedst af 3. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
- '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Ved pointlighed: flest sejre, derefter færrest kampe</p>';
+ '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent og modstandernes tiebreaker</p>';
 
  renderArt();
  $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;$('cAt').value=cfg.pairAt||'19:00';
 }
 
-$('tableWrap').addEventListener('click',e=>{const r=e.target.closest('.row[data-pid]');if(!r)return;togg(r)});
+$('tableWrap').addEventListener('click',async e=>{
+ const de=e.target.closest('button[data-delent]');
+ if(de){if(!ADMIN||!db)return;if(de.dataset.arm!=='1'){de.dataset.arm='1';de.textContent='Tryk igen for at slette';return}
+  de.disabled=true;try{await db.doc('entries/'+de.dataset.delent).delete()}catch(err){de.disabled=false;de.textContent='Kunne ikke slette'}return}
+ const r=e.target.closest('.row[data-pid]');if(!r)return;togg(r)});
 $('tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.row[data-pid]');if(!r)return;e.preventDefault();togg(r)});
 function togg(r){const id=r.dataset.pid,pl=r.parentElement,op=!openP.has(id);op?openP.add(id):openP.delete(id);pl.classList.toggle('open',op);r.setAttribute('aria-expanded',op)}
 $('podium').addEventListener('click',e=>{const c=e.target.closest('.pc[data-pid]');if(!c)return;const id=c.dataset.pid;openP.has(id)?openP.delete(id):openP.add(id);render()});
@@ -1299,6 +1316,17 @@ $('top8').addEventListener('keydown',e=>{
  const ds=[...i.parentNode.querySelectorAll('input')],k=ds.indexOf(i);
  if(e.key==='Backspace'&&!i.value&&k>0){ds[k-1].value='';ds[k-1].focus();BKP.d=ds.map(x=>x.value);BKP.f=k-1;e.preventDefault()}
  if(e.key==='Enter'){const sb=i.closest('.bpin').querySelector('button[data-bsave]');if(sb&&!sb.disabled)sb.click()}
+});
+$('bBak').addEventListener('click',async()=>{
+ if(!ADMIN||!db)return say('mBak','Kun arrangøren kan hente backup.',1);
+ const once=n=>new Promise(res=>{let u=null,done=false;const fin=v=>{if(done)return;done=true;try{u&&u()}catch(e){}res(v)};u=db.collection(n).onSnapshot(x=>{const o={};x.docs.forEach(d=>o[d.id]=d.data());fin(o)},()=>fin(null));setTimeout(()=>fin(null),8000)});
+ say('mBak','Henter …');
+ const names=['players','matches','entries','checkins','nights','brackets','finals','config','heroart','pins'],out={app:'klubliga',made:new Date(nowMs()).toISOString()};
+ for(const n of names)out[n]=await once(n);
+ const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='klubliga-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ const n=k=>out[k]?Object.keys(out[k]).length:0;
+ say('mBak','Backup hentet: '+n('players')+' spillere, '+n('matches')+' kampe, '+n('entries')+' tilmeldinger.');
 });
 let resetArm=false;
 $('bReset').addEventListener('click',async()=>{
