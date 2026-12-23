@@ -811,9 +811,9 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <div class="msg" id="mRen" role="status"></div>
   </details>
   <details id="privBox">
-   <summary>Slet en spillers oplysninger</summary>
-   <p class="small">Beder en spiller om at blive slettet, så fjernes navn, land og PIN. Kampene bliver liggende som "Tidligere spiller", så de andres resultater og point ikke ændrer sig.</p>
-   <div class="land"><select id="privP"></select><button type="button" id="bPriv" class="ghost">Slet oplysninger</button></div>
+   <summary>Slet en spiller</summary>
+   <p class="small">Har spilleren aldrig spillet en kamp, fx en testspiller, slettes spilleren helt sammen med PIN og tilmeldinger. Har spilleren spillet kampe, fjernes navn, land og PIN, og kampene bliver liggende som "Tidligere spiller", så de andres point ikke ændrer sig.</p>
+   <div class="land"><select id="privP"></select><button type="button" id="bPriv" class="ghost">Slet spiller</button></div>
    <div class="msg" id="mPriv" role="status"></div>
   </details>
   <details id="logBox">
@@ -1042,7 +1042,7 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
 <script>
-var DEMO=false,DEMOAFTEN=false,DEMODATE='',DEMOHM='',DEMONOW=0,DEMOSALT='',FEAT=false;/*DEMO-VARS*/
+var DEMO=false,DEMOAFTEN=false,DEMODATE='',DEMOHM='',DEMONOW=0,DEMOSALT='',FEAT=true;/*DEMO-VARS*/
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1698,8 +1698,9 @@ $('bRen').addEventListener('click',async()=>{
 $('bPriv').addEventListener('click',async e=>{
  const id=$('privP').value,b=e.target;if(!id||!ADMIN||!db)return say('mPriv','Vælg en spiller.',1);
  if(b.dataset.arm!==id){b.dataset.arm=id;b.textContent='Tryk igen for at slette '+nameOf(id);return}
- b.dataset.arm='';b.textContent='Slet oplysninger';const old=nameOf(id),x=strip(P(id));
- try{await db.batch([['pins/'+id,null],['players/'+id,{...x,name:'Tidligere spiller '+id.slice(-3),country:'',hasPin:false,anon:true}]]);alog('Slettede oplysninger for en spiller (tidligere '+old.slice(0,1)+'…)');say('mPriv','Oplysningerne er slettet.')}catch(err){say('mPriv','Kunne ikke slette.',1)}
+ b.dataset.arm='';b.textContent='Slet spiller';const old=nameOf(id),x=strip(P(id)),played=matches.some(m=>m.a===id||m.b===id)||finals.some(f=>f.a===id||f.b===id);
+ try{if(!played){await db.batch([['pins/'+id,null],['players/'+id,null],...entries.filter(e=>e.player===id).map(e=>['entries/'+e.id,null]),...checkins.filter(c=>c.player===id).map(c=>['checkins/'+c.id,null])]);alog('Slettede spilleren '+old+' helt (ingen kampe)');say('mPriv',old+' er slettet helt.')}
+  else{await db.batch([['pins/'+id,null],['players/'+id,{...x,name:'Tidligere spiller '+id.slice(-3),country:'',hasPin:false,anon:true}]]);alog('Slettede oplysninger for en spiller (tidligere '+old.slice(0,1)+'…)');say('mPriv','Navn, land og PIN er slettet. Kampene står som Tidligere spiller.')}}catch(err){say('mPriv','Kunne ikke slette.',1)}
 });
 $('bBak').addEventListener('click',async()=>{
  if(!ADMIN||!db)return say('mBak','Kun arrangøren kan hente backup.',1);

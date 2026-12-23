@@ -5,7 +5,7 @@ s=open(os.path.join(ROOT,'index.html')).read()
 def sub(a,b):
     global s
     assert s.count(a)==1,a;s=s.replace(a,b)
-sub("var DEMO=false,DEMOAFTEN=false,DEMODATE='',DEMOHM='',DEMONOW=0,DEMOSALT='',FEAT=false;/*DEMO-VARS*/",open(os.path.join(R,'demo-vars.js')).read())
+sub("var DEMO=false,DEMOAFTEN=false,DEMODATE='',DEMOHM='',DEMONOW=0,DEMOSALT='',FEAT=true;/*DEMO-VARS*/",open(os.path.join(R,'demo-vars.js')).read())
 sub('<!--DEMO-BAR-->',open(os.path.join(R,'demo-bar.html')).read().rstrip('\n'))
 sub('/*DEMO-BLOCK*/',open(os.path.join(R,'demo-block.js')).read().rstrip('\n'))
 sub("<title>Flesh and Blood klubliga</title>","<title>Klubliga demo – spilleaften</title>")
