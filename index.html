@@ -472,8 +472,23 @@ button.qr.lose,button.qr.lose:disabled{opacity:.4}
 .tb .pl.r{flex-direction:row-reverse;text-align:right}
 .tb .pl .dia{width:34px;height:34px;border-width:2px;flex:none}
 .tb .pl b{display:block;font:600 17px Oswald,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .pl b .rec{display:inline-block;margin:0 0 0 8px;padding:1px 7px;border:1px solid var(--g3);border-radius:4px;font:600 13px Oswald,sans-serif;letter-spacing:.06em;color:var(--g1);vertical-align:2px;font-variant-numeric:tabular-nums}
+.tb .pl.r b .rec{margin:0 8px 0 0}
+.tb .pl small .rec.m{display:none}
+@media(max-width:560px){.tb .pl b .rec{display:none}.tb .pl small .rec.m{display:inline-block;margin:0 0 0 6px;padding:0 5px;font-size:11px;vertical-align:0}.tb .pl.r small .rec.m{margin:0 6px 0 0}}
 .tb .pl small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase}
 .tb .pl.win b{color:var(--g1)}.tb .pl.lose{opacity:.5}
+.tb.fin .vs{gap:0;margin:-10px -14px 0;border-bottom:1px solid var(--line)}
+.tb.fin .vs .pl{padding:10px 14px;min-height:62px;align-self:stretch}
+.tb.fin .pl.win{background:linear-gradient(180deg,var(--g1),var(--g2));opacity:1}
+.tb.fin .pl.win b,.tb.fin .pl.win small{color:var(--gink)!important}
+.tb.fin .pl.win .rec{border-color:rgba(34,25,11,.45);color:var(--gink)}
+.tb.fin .pl.win .dia{box-shadow:0 0 0 2px rgba(34,25,11,.35)}
+.tb.fin .pl.lose{opacity:.55}
+.tb.fin.drw .pl{background:rgba(201,164,90,.12)}
+.score{align-self:center;padding:0 16px;font:700 26px Oswald,sans-serif;letter-spacing:.06em;color:var(--g1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb.fin .done{margin-top:8px}
+@media(max-width:560px){.score{padding:0 6px;font-size:19px}.tb.fin .vs .pl{padding:8px 8px;gap:6px}.tb.fin .vs .pl .dia{width:26px;height:26px}.tb.fin .pl b{font-size:14px}}
 .tb .mid{font:700 14px Oswald,sans-serif;color:var(--g3)}
 .tb button.pl{background:none!important;box-shadow:none!important;border:1px solid transparent!important;border-radius:8px;padding:6px 8px;margin:-6px -8px;min-height:0;cursor:pointer;color:inherit!important;font:inherit;text-transform:none;letter-spacing:0;transition:background .15s,border-color .15s,opacity .15s;text-align:left}
 .tb button.pl{justify-self:start;max-width:100%}.tb button.pl.r{text-align:right;justify-self:end}
@@ -1081,7 +1096,7 @@ function pairNight(d){
  const R=Math.max(1,cfg.max|0),out={rounds:[],start:(nights[d]&&nights[d].start)||atMs(d,cfg.pairAt),cur:0};
  const ck=checkins.filter(c=>c.date===d);
  if(!ck.length||nowMs()<out.start){nightCache.set(d,out);return out}
- const pts={},opp={},bye={};let tStart=out.start;
+ const pts={},opp={},bye={},rec={};let tStart=out.start;const rc=id=>rec[id]||(rec[id]={w:0,l:0,d:0});
  for(let n=1;n<=R;n++){
   const roster=ck.filter(c=>(c.ts||0)<=out.start&&!(c.out&&c.out<=tStart)).map(c=>c.player).filter(id=>P(id));
   if(roster.length<2)break;
@@ -1093,10 +1108,11 @@ function pairNight(d){
   const solve=list=>{if(!list.length)return[];const a=list[0];for(let k=1;k<list.length;k++){const b=list[k];if(seen(a,b))continue;const rest=solve(list.slice(1,k).concat(list.slice(k+1)));if(rest)return[[a,b],...rest]}return null};
   const prs=solve(ord)||ord.reduce((acc,x,k)=>k%2?acc:acc.concat([[x,ord[k+1]]]),[]);
   const tables=prs.map(([a,b],k)=>{const id=pairId(d,n,a,b),m=matches.find(x=>x.id===id&&(!x.status||x.status==='ok'));return{no:k+1,a,b,id,m}});
-  out.rounds.push({n,start:tStart,tables,bye:by});
-  if(by){pts[by]=(pts[by]||0)+1;bye[by]=1}
+  const snap={};roster.forEach(id=>{const x=rc(id);snap[id]={...x}});
+  out.rounds.push({n,start:tStart,tables,bye:by,rec:snap});
+  if(by){pts[by]=(pts[by]||0)+1;bye[by]=1;rc(by).w++}
   tables.forEach(t=>{(opp[t.a]=opp[t.a]||new Set()).add(t.b);(opp[t.b]=opp[t.b]||new Set()).add(t.a);
-   if(t.m){if(t.m.r==='a')pts[t.m.a]=(pts[t.m.a]||0)+1;else if(t.m.r==='b')pts[t.m.b]=(pts[t.m.b]||0)+1}});
+   if(t.m){if(t.m.r==='a'){pts[t.m.a]=(pts[t.m.a]||0)+1;rc(t.m.a).w++;rc(t.m.b).l++}else if(t.m.r==='b'){pts[t.m.b]=(pts[t.m.b]||0)+1;rc(t.m.b).w++;rc(t.m.a).l++}else{rc(t.m.a).d++;rc(t.m.b).d++}}});
   if(tables.some(t=>!t.m)){out.cur=n;break}
   tStart=Math.max(tStart,...tables.map(t=>t.m.ts||0));
   if(n===R)out.cur=R+1;
@@ -1127,13 +1143,14 @@ function renderKampe(){
  // status og runde
  const keep={};document.querySelectorAll('#kRound .tb[data-id]').forEach(el=>{const ds=[...el.querySelectorAll('.digits input')];keep[el.dataset.id]={d:ds.map(x=>x.value),pick:el.dataset.pick,f:ds.indexOf(document.activeElement)}});
  const R=Math.max(1,cfg.max|0);
- const pl=(id,side,res)=>{const x=P(id),e=entries.find(e=>e.player===id&&e.period===p);const hero=(e&&e.hero)||(x&&x.hero)||'';return '<div class="pl'+(side==='b'?' r':'')+(res?' '+res:'')+'">'+dia({hero})+'<div><b>'+esc(nameOf(id))+'</b><small>'+esc(hs(hero))+'</small></div></div>'};
+ const recT=r=>r?r.w+'-'+r.l+(r.d?'-'+r.d:''):'';let rd_n=1;
+ const pl=(id,side,res,rr)=>{const x=P(id),e=entries.find(e=>e.player===id&&e.period===p);const hero=(e&&e.hero)||(x&&x.hero)||'';return '<div class="pl'+(side==='b'?' r':'')+(res?' '+res:'')+'">'+dia({hero})+'<div><b>'+((rh=>side==='b'?rh+esc(nameOf(id)):esc(nameOf(id))+rh)(rr&&rd_n>1?'<span class="rec">'+recT(rr)+'</span>':''))+'</b><small>'+((rh=>side==='b'?rh+esc(hs(hero)):esc(hs(hero))+rh)(rr&&rd_n>1?'<span class="rec m">'+recT(rr)+'</span>':''))+'</small></div></div>'};
  const plB=(id,side)=>pl(id,side,'').replace('<div class="pl','<button type="button" data-r="'+side+'" aria-label="'+esc(nameOf(id))+' vandt" class="pl pick').replace(/<\/div><\/div>$/,'</div></button>');
  const table=(rd,tb,live)=>{const m=tb.m,ra=m?(m.r==='a'?'win':m.r==='b'?'lose':''):'',rb=m?(m.r==='b'?'win':m.r==='a'?'lose':''):'';
-  return '<div class="tb" data-id="'+esc(tb.id)+'" data-n="'+rd.n+'" data-a="'+esc(tb.a)+'" data-b="'+esc(tb.b)+'"><div class="no">Bord<b>'+tb.no+'</b></div><div class="bd"><div class="vs">'+pl(tb.a,'a',ra)+'<span class="mid">VS</span>'+pl(tb.b,'b',rb)+'</div>'+
+  return '<div class="tb'+(m?' fin'+(m.r==='d'?' drw':''):'')+'" data-id="'+esc(tb.id)+'" data-n="'+rd.n+'" data-a="'+esc(tb.a)+'" data-b="'+esc(tb.b)+'"><div class="no">Bord<b>'+tb.no+'</b></div><div class="bd"><div class="vs">'+(rd_n=rd.n,pl(tb.a,'a',ra,rd.rec[tb.a]))+(m?'<span class="score">'+(m.r==='a'?'1-0':m.r==='b'?'0-1':'1-1')+'</span>':'<span class="mid">VS</span>')+pl(tb.b,'b',rb,rd.rec[tb.b])+'</div>'+
   (m?'<div class="done">'+(m.r==='d'?'Draw':esc(nameOf(m.r==='a'?m.a:m.b))+' vandt')+(m.by?' · indberettet af '+esc(nameOf(m.by))+' kl. '+hm(m.ts):'')+(ADMIN?' · <button type="button" class="ghost" data-del="'+esc(m.id)+'" style="min-height:26px;padding:0 8px;font-size:12px">Slet</button>':'')+'</div>'
    :(nowMs()>=nightEnd(rd.tables[0]&&rd.tables[0].id.slice(0,10))?'<div class="done">Ikke spillet · tæller som tab for begge</div>':live?'<div class="res3" role="group" aria-label="Resultat"><button type="button" data-r="a"><b>'+esc(nameOf(tb.a))+'</b><small>vandt</small></button><button type="button" data-r="d"><b>Draw</b><small>1 point hver</small></button><button type="button" data-r="b"><b>'+esc(nameOf(tb.b))+'</b><small>vandt</small></button></div><div class="pinrow" hidden><span class="pl2">PIN</span><div class="digits" aria-label="PIN for en af spillerne">'+'<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN-ciffer">'.repeat(4)+'</div><button type="button" data-save="1" disabled>Gem resultat</button></div><div class="msg" role="status"></div>':''))+'</div></div>'};
- const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bord<b>'+(rd.tables.length+1)+'</b></div><div class="bd"><div class="vs">'+pl(rd.bye,'a','win')+'<span class="mid">VS</span><div class="pl r byeb"><span class="byetag">BYE</span></div></div><div class="done">Sidder over denne runde og får en sejr.</div></div></div>':'';
+ const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bord<b>'+(rd.tables.length+1)+'</b></div><div class="bd"><div class="vs">'+(rd_n=rd.n,pl(rd.bye,'a','win',rd.rec[rd.bye]))+'<span class="mid">VS</span><div class="pl r byeb"><span class="byetag">BYE</span></div></div><div class="done">Sidder over denne runde og får en sejr.</div></div></div>':'';
  if(nowMs()<st){
   $('kStat').innerHTML='<span>Tjek ind inden kl. '+hm(st)+'</span>';
   $('kRound').innerHTML='<div class="cdw"><span class="cdl">Runde 1 starter om</span><div class="cd" id="kCd" data-to="'+st+'">'+cdHtml(st)+'</div><span class="cdn"><i></i>'+ck.length+' tjekket ind</span></div>';$('kPrev').innerHTML='';
