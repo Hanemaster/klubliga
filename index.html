@@ -804,6 +804,12 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
    <div id="payList"></div>
    <div class="msg" id="mPay" role="status"></div>
   </details>
+  <details id="renBox">
+   <summary>Omdøb en spiller</summary>
+   <p class="small">Fx når der kommer en ny Thomas, og den første skal hedde "Thomas R". Point, kampe og PIN følger med. Spilleren skal bruge det nye navn, næste gang han tilmelder sig.</p>
+   <div class="land"><select id="renP"></select><input id="renN" placeholder="Nyt navn" maxlength="40"><button type="button" id="bRen" class="ghost">Omdøb</button></div>
+   <div class="msg" id="mRen" role="status"></div>
+  </details>
   <details id="privBox">
    <summary>Slet en spillers oplysninger</summary>
    <p class="small">Beder en spiller om at blive slettet, så fjernes navn, land og PIN. Kampene bliver liggende som "Tidligere spiller", så de andres resultater og point ikke ændrer sig.</p>
@@ -1386,6 +1392,7 @@ function renderAdminBoxes(){if(!ADMIN)return;
   const es=entries.filter(e=>e.period===p).map(e=>({e,x:P(e.player),r:rank[e.player]})).filter(o=>o.x).sort((a,b)=>(a.r||99)-(b.r||99)||a.x.name.localeCompare(b.x.name,'da'));
   const paid=es.filter(o=>o.e.paid).length;
   $('payList').innerHTML=es.length?'<p class="small">'+paid+' af '+es.length+' har betalt.</p><div class="paylist">'+es.map(o=>'<div class="payrow"><b>'+esc(o.x.name)+(o.r?' <small>nr. '+o.r+'</small>':'')+'</b><label><input type="checkbox" data-pay="'+esc(o.e.id)+'"'+(o.e.paid?' checked':'')+'> Indskud betalt</label>'+(o.r&&fin?'<label><input type="checkbox" data-prize="'+esc(o.e.id)+'"'+(o.e.prized?' checked':'')+'> Præmie udleveret</label>':'<span></span>')+'</div>').join('')+'</div>':'<p class="small">Ingen tilmeldte i '+esc(monName(p).toLowerCase())+'.</p>'}
+ const rp=$('renP');if(rp){const v=rp.value;rp.innerHTML='<option value="">Vælg spiller</option>'+players.filter(x=>!x.anon).slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(players.some(x=>x.id===v))rp.value=v}
  const pv=$('privP');if(pv){const v=pv.value;pv.innerHTML='<option value="">Vælg spiller</option>'+players.filter(x=>!x.anon).slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(players.some(x=>x.id===v))pv.value=v}
  const ll=$('logList');if(ll)ll.innerHTML=ALOG.length?ALOG.slice(0,100).map(x=>'<li><span>'+(x.ts?new Date(x.ts).toLocaleString('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</span><b>'+esc(x.what)+'</b><small>'+esc(x.by||'')+'</small></li>').join(''):'<li><b>Ingen ændringer endnu.</b></li>';
 }
@@ -1428,7 +1435,7 @@ $('tilmeld').addEventListener('submit',async e=>{
   ops.push(['entries/'+eid,{player:id,period:mon,hero,ts:Date.now()}]);
   await db.batch(ops);
   e.target.reset();$('fMon').value=mon;say('mJoin',(old?old.name:name)+' er tilmeldt '+monName(mon).toLowerCase()+'. Husk de '+cfg.fee+' boosters.')}
- catch(err){say('mJoin',old&&old.hasPin?'Forkert PIN for '+old.name+'. Har du glemt den, så spørg arrangøren.':'Det lykkedes ikke at gemme. Prøv igen.',1)}
+ catch(err){say('mJoin',old&&old.hasPin?'Navnet '+old.name+' er allerede i brug, og PIN passer ikke. Er det dig, så prøv igen, eller bed arrangøren om at nulstille din PIN. Er du ny, så vælg et andet navn, fx '+old.name+' '+'med forbogstavet i dit efternavn.':'Det lykkedes ikke at gemme. Prøv igen.',1)}
  $('bJoin').disabled=false;
 });
 
@@ -1646,6 +1653,13 @@ document.addEventListener('click',e=>{const pb=e.target.closest('[data-prof]');i
  const sy=e.target.closest('#stats [data-sy]');if(sy){SYEAR=sy.dataset.sy;render();return}
  const sh=e.target.closest('#stats [data-sh]');if(sh){SHP=sh.dataset.sh;render();return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pModal').hidden)modalBack()});
+$('bRen').addEventListener('click',async()=>{
+ const id=$('renP').value,nn=$('renN').value.trim().replace(/\s+/g,' ');if(!ADMIN||!db)return;
+ if(!id)return say('mRen','Vælg en spiller.',1);if(!nn)return say('mRen','Skriv det nye navn.',1);
+ const nk2=x=>String(x).toLowerCase().replace(/\s+/g,' ').trim();
+ if(players.some(x=>x.id!==id&&nk2(x.name)===nk2(nn)))return say('mRen','Navnet '+nn+' er allerede i brug.',1);
+ const old=nameOf(id);try{await db.doc('players/'+id).set({...strip(P(id)),name:nn});alog('Omdøbte '+old+' til '+nn);$('renN').value='';say('mRen',old+' hedder nu '+nn+'.')}catch(err){say('mRen','Kunne ikke omdøbe.',1)}
+});
 $('bPriv').addEventListener('click',async e=>{
  const id=$('privP').value,b=e.target;if(!id||!ADMIN||!db)return say('mPriv','Vælg en spiller.',1);
  if(b.dataset.arm!==id){b.dataset.arm=id;b.textContent='Tryk igen for at slette '+nameOf(id);return}
