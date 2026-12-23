@@ -307,7 +307,6 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
   <div class="months" id="months"></div>
   <div class="sub" id="round">Før første spilleaften</div>
   <div id="status" class="small" style="text-align:center;margin-top:8px">Henter ligaen…</div>
-  <div id="stChamp"></div>
   <div id="podium"></div>
   <p class="stnote" id="stNote" hidden></p>
   <div id="tableWrap"></div>
@@ -1009,6 +1008,8 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 .stchamp .sc2{text-align:right}.stchamp .sc2 b{display:block;font:600 18px Oswald,sans-serif;text-transform:uppercase}.stchamp .sc2 small{color:var(--mut);letter-spacing:0;text-transform:none;font:400 13px 'Source Sans 3',sans-serif}
 .stchamp .scb{font:600 14px Oswald,sans-serif;text-transform:uppercase;padding:6px 12px;border:1px solid var(--g2);color:var(--g1);white-space:nowrap}
 @media(max-width:640px){.stchamp{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:12px}.stchamp .scr{display:none}.stchamp .dia{width:42px;height:42px}.stchamp .sc1 b{font-size:20px}.stchamp .sc2{display:none}.stchamp .scb{font-size:12px;padding:4px 8px}}
+.row.mst{outline:2px solid var(--g1);outline-offset:-1px;box-shadow:0 0 14px rgba(243,226,174,.35);position:relative;z-index:1}
+.pc.mst{outline:2px solid var(--g1);outline-offset:-1px;box-shadow:0 0 18px rgba(243,226,174,.35)}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1181,15 +1182,14 @@ function render0(){try{renderHealth()}catch(e){}
  else{
   const items=[];let qi=0;
   const podN=0;
-  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
-  {const wf=winsOf(p).f,c=wf&&P(wf),cs=c&&st.find(r=>r.id===wf),ci=c?st.findIndex(r=>r.id===wf):-1,ru=c&&[winsOf(p).s0,winsOf(p).s1].find(v=>v&&v!==wf);
-   $('stChamp').innerHTML=c?'<'+(FEAT?'button type="button" data-prof="'+esc(c.id)+'"':'div')+' class="stchamp"><span class="scr">🏆</span>'+dia({hero:heroOfM(c.id,p)})+'<span class="sc1"><small>Månedens mester · '+esc(monName(p))+'</small><b>'+esc(c.name)+flag(c.country)+'</b><i>'+esc(hs(heroOfM(c.id,p)))+(ru?' · vandt finalen mod '+esc(nameOf(ru)):'')+'</i></span><span class="sc2">'+(cs?'<b>'+(ci+1)+'. i play-in</b><small>'+cs.pts+' point · '+cs.w+'-'+cs.d+'-'+cs.l+'</small>':'')+'</span><span class="scb">🏆 Mester</span></'+(FEAT?'button':'div')+'>':''}
+  const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+(x.id===champId?' mst':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
+  const champId=winsOf(p).f||null;
   $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+(FEAT?'<div class="pbtn"><button type="button" class="ghost" data-prof="'+esc(x.id)+'">Se profil for '+esc(x.name)+'</button></div>':'')+matchList(x.id,p)+'</div>').join('')+'</div>':'';
   st.forEach((x,i)=>{
    if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
    const q=x.att>=cfg.min,inT8=q&&qi<8;if(q)qi++;
    const op=openP.has(x.id);
-   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+(FEAT?'<div class="pbtn"><button type="button" class="ghost" data-prof="'+esc(x.id)+'">Se profil for '+esc(x.name)+'</button></div>':'')+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
+   items.push('<div class="pl'+(op?' open':'')+'"><div class="row'+(inT8?'':' out')+(x.id===champId?' mst':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-label="Vis kampe for '+esc(x.name)+'"><div class="rk gold">'+(i+1)+'</div>'+dia(x)+'<div class="nm"><b>'+esc(x.name)+'<span class="fm">'+flag(x.country)+'</span><span class="chev" aria-hidden="true">▾</span></b><i>'+esc(hs(x.hero))+'</i></div><div class="fl">'+flag(x.country)+'</div><div class="rcd"><b>'+x.w+'-'+x.d+'-'+x.l+'</b></div><div class="sc gold"><b>'+x.pts+'</b><span>Point</span></div></div><div class="drop">'+(FEAT?'<div class="pbtn"><button type="button" class="ghost" data-prof="'+esc(x.id)+'">Se profil for '+esc(x.name)+'</button></div>':'')+matchList(x.id,p)+(ADMIN&&entries.some(e=>e.period===p&&e.player===x.id)?'<div class="adel"><button type="button" class="ghost" data-delent="'+esc(p+'_'+x.id)+'">Slet '+esc(x.name)+'s tilmelding til '+esc(monName(p).toLowerCase())+'</button></div>':'')+'</div></div>');
   });
   $('tableWrap').innerHTML='<div class="list">'+items.join('')+'</div>';
  }
