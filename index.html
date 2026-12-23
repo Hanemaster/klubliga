@@ -1189,7 +1189,7 @@ $('tilmeld').addEventListener('submit',async e=>{
   const h=await pinHash(id,pin),eid=mon+'_'+id,ops=[];
   if(old){const {id:_i,...rest}=old;
    if(old.hasPin)ops.push(['proofs/e_'+eid,{player:id,h,ts:Date.now()}]);else ops.push(['pins/'+id,{h}]);
-   ops.push(['players/'+id,{...rest,hero,country:cc,hasPin:true}])}
+   ops.push(['players/'+id,{...rest,hero,country:cc,hasPin:true,...(old.hasPin?{pv:'e_'+eid}:{})}])}
   else{ops.push(['players/'+id,{name,hero,country:cc,joined:today(),ts:Date.now(),hasPin:true}]);ops.push(['pins/'+id,{h}])}
   ops.push(['entries/'+eid,{player:id,period:mon,hero,ts:Date.now()}]);
   await db.batch(ops);
