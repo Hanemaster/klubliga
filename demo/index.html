@@ -49,7 +49,7 @@ label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 </head>
 <body>
 <style>.dbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;text-align:center}.dbar a{color:#22190b}</style>
-<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="#foer">Kl. 18:23</a> · <a href="#skift">Kl. 18:59</a> · <a href="#aften">Kl. 19:05</a> · <a href="#finale">Finaleaften</a> · <a href="#december">Afsluttet december</a> · <a href="#arrangor">Som arrangør</a> · <button type="button" id="hdrTog" style="all:unset;cursor:pointer;text-decoration:underline">Vis gammel top</button></div>
+<div class="dbar" id="dbar" hidden>Demo · opdigtede spillere og kampe · intet gemmes<span id="dPin"></span> · <a href="#foer">Kl. 18:23</a> · <a href="#skift">Kl. 18:59</a> · <a href="#aften">Kl. 19:05</a> · <a href="#finale">Finaleaften</a> · <a href="#december">Afsluttet december</a> · <a href="#arrangor">Som arrangør</a></div>
 <style>
 .tbar{background:linear-gradient(180deg,#f3e2ae,#c9a45a);color:#22190b;padding:10px 16px;font:600 15px Oswald,sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px}
 .tbar a{color:#22190b;text-decoration:none;padding:6px 12px;border:1px solid rgba(34,25,11,.5);min-height:36px;display:inline-flex;align-items:center}
@@ -1099,9 +1099,7 @@ button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
 <script>
-var DEMOSALT=String(Math.random()),DEMO=true,H=(()=>{let h=location.hash;try{if(!h)h=sessionStorage.getItem('demoMode')}catch(e){}return h||'#skift'})(),DEMOSKIFT=H==='#skift',DEMOFOER=H==='#foer',DEMOFINALE=H==='#finale',DEMOADMIN=H==='#arrangor',DEMOAFTEN=H!=='#december'&&H!=='#arrangor',DEMODATE=DEMOFINALE?'2027-01-05':DEMOAFTEN?'2026-12-29':'2027-01-06',DEMOHM=DEMOFINALE?'19:30:00':DEMOSKIFT?'18:59:30':DEMOFOER?'18:23:00':'19:05:00',DEMONOW=0,FEAT=true,HDR2=(()=>{try{return sessionStorage.getItem('oldHdr')!=='1'}catch(e){return true}})();
-document.addEventListener('click',e=>{const a=e.target.closest('#dbar a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');try{sessionStorage.setItem('demoMode',h)}catch(x){}try{history.replaceState(null,'',location.pathname+location.search+h)}catch(x){}location.reload()},true);document.addEventListener('click',e=>{if(!e.target.closest('#hdrTog'))return;try{sessionStorage.setItem('oldHdr',HDR2?'1':'0')}catch(x){}location.reload()},true);
-document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('hdrTog');if(b)b.textContent=HDR2?'Vis gammel top':'Vis ny top'});
+var DEMOSALT=String(Math.random()),DEMO=true,H=(()=>{let h=location.hash;try{if(!h)h=sessionStorage.getItem('demoMode')}catch(e){}return h||'#skift'})(),DEMOSKIFT=H==='#skift',DEMOFOER=H==='#foer',DEMOFINALE=H==='#finale',DEMOADMIN=H==='#arrangor',DEMOAFTEN=H!=='#december'&&H!=='#arrangor',DEMODATE=DEMOFINALE?'2027-01-05':DEMOAFTEN?'2026-12-29':'2027-01-06',DEMOHM=DEMOFINALE?'19:30:00':DEMOSKIFT?'18:59:30':DEMOFOER?'18:23:00':'19:05:00',DEMONOW=0,FEAT=true,HDR2=true;
 
 {
 const $=id=>document.getElementById(id);
