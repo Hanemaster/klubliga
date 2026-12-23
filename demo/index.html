@@ -793,6 +793,14 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .lgn button{min-height:36px;padding:4px 14px;font-size:14px}
 .lgn code{background:var(--bar);padding:3px 8px;color:var(--ink);user-select:all;word-break:break-all}
 .up{display:none!important}
+
+.mscroll{display:contents}
+@media(max-width:600px){
+.months .mscroll{display:flex;flex-basis:100%;flex-wrap:nowrap;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:2px 20px 6px;margin:0 -20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.months .mscroll::-webkit-scrollbar{display:none}
+.months .mscroll button.ms{flex:none;scroll-snap-align:center}
+#top8.nobr .br{display:none}
+}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
@@ -919,7 +927,8 @@ function render(){
  const p=sel,t=today(),st=standings(p),pis=playins(p),fin=finalsOf(p);
  const nEnt=Math.max(entered(p).length,st.length),pool=nEnt*cfg.fee;
  $('bMon').textContent=monShort(p);
- $('months').innerHTML=ps.length>1?ps.map(x=>'<button type="button" class="ms '+stat(x)+'" data-p="'+x+'" aria-pressed="'+(x===p)+'" title="'+SL[stat(x)]+'" aria-label="'+monName(x)+', '+SL[stat(x)]+'">'+monName(x)+'</button>').join('')+'<div class="mleg"><span><i style="--c:#9fd38a"></i>Igang</span><span><i style="--c:#f3e2ae"></i>Finaleaften</span><span><i style="--c:#9aa39b"></i>Afsluttet</span><span><i style="--c:#8fb3c9"></i>Kommer</span></div>':'';
+ $('months').innerHTML=ps.length>1?'<div class="mscroll">'+ps.map(x=>'<button type="button" class="ms '+stat(x)+'" data-p="'+x+'" aria-pressed="'+(x===p)+'" title="'+SL[stat(x)]+'" aria-label="'+monName(x)+', '+SL[stat(x)]+'">'+monName(x)+'</button>').join('')+'</div><div class="mleg"><span><i style="--c:#9fd38a"></i>Igang</span><span><i style="--c:#f3e2ae"></i>Finaleaften</span><span><i style="--c:#9aa39b"></i>Afsluttet</span><span><i style="--c:#8fb3c9"></i>Kommer</span></div>':'';
+ {const sc=document.querySelector('#months .mscroll'),on=sc&&sc.querySelector('[aria-pressed=true]');if(on&&sc.scrollWidth>sc.clientWidth&&sc.dataset.p!==p){sc.dataset.p=p;sc.scrollLeft=on.offsetLeft-(sc.clientWidth-on.offsetWidth)/2}}
  const done=pis.filter(n=>n<=t).length;
  {const k=stat(p),bk=brackets[p],wn=bk&&bk.w&&bk.w.f&&P(bk.w.f);
   const T={done:['✓','Afsluttet','Slutstilling for '+monName(p).toLowerCase()+(wn?' · Månedens mester: '+wn.name+' ('+hs(wn.hero)+')':'')],
@@ -979,7 +988,7 @@ function render(){
  const bk=brackets[p],w=(bk&&bk.w)||{};
  const lastPI=pis[pis.length-1],piDone=!!lastPI&&(t>lastPI||(t===lastPI&&nowMs()>=atMs(t,cfg.pairAt||'19:00')&&!nightOpen(t)));
  const seeds=(bk&&bk.seeds)?bk.seeds:(piDone?autoSeeds(p):[]),locked=seeds.length>0;
- $('t8note').hidden=locked;
+ $('t8note').hidden=locked;$('top8').classList.toggle('nobr',!locked);
  $('t8note').innerHTML=lastPI?'Bracketten bliver sat, så snart sidste play-in er færdigspillet. Sidste play-in er <b>'+esc(fmtL(lastPI))+'</b>, og de otte med flest point går videre til finaleaftenen <b>'+esc(fmtL(fin))+'</b>.':'';
  const sd=i=>seeds[i]||null;
  const rank=id=>seeds.indexOf(id)+1;
@@ -1028,7 +1037,7 @@ function render(){
  // regler
  $('rules').innerHTML='<ol class="steps">'+[
   ['Tilmeld dig måneden','Indskud '+cfg.fee+' boosters, som går i præmiepuljen. Brug samme navn hver gang.'],
-  ['Spil play-in om tirsdagen','Sejr giver 2 point, uafgjort 1 og tab 0. Dine første '+cfg.max+' kampe hver aften tæller.'],
+  ['Spil play-in om tirsdagen','Aftenen spilles som '+cfg.max+' Swiss-runder, hvor du møder spillere med samme record. Sejr giver 2 point, uafgjort 1 og tab 0.'],
   ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
   ['Finaleaften','Knockout, bedst af 1. Finalen er bedst af 3. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
