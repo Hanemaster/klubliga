@@ -1601,7 +1601,7 @@ function renderHdr2(){
  const S=hdrState(),pl=S.pill;
  $('live').className='live'+(S.fin?' fin':'');
  $('live').innerHTML='<i></i>'+esc(pl[0])+(pl[1]?'<span class="hcd" data-to="'+pl[1]+'">'+cdHtml(pl[1])+'</span>'+esc(pl[2]||''):'');
- $('hcta').innerHTML='<a class="cta big'+(S.hot?' pulse':'')+'" href="'+S.cta[1]+'"><span>'+esc(S.cta[0])+'</span>'+(S.cta[2]?'<small>'+esc(S.cta[2])+'</small>':'')+'</a><a class="lnk" href="#ny">Ny i ligaen? Regler og tilmelding →</a>';
+ $('hcta').innerHTML='<a class="cta big'+(S.hot?' pulse':'')+'" href="'+S.cta[1]+'"><span>'+esc(S.cta[0])+'</span>'+(S.cta[2]?'<small>'+esc(S.cta[2])+'</small>':'')+'</a>';
  const cp=currentPer(),st=standings(cp).filter(x=>x.gp),ld=st[0],nE=Math.max(entered(cp).length,standings(cp).length),pool=nE*cfg.fee;
  const ch=periods().slice().reverse().map(x=>winsOf(x).f&&{p:x,x:P(winsOf(x).f)}).find(Boolean);
  const mn=monName(cp).split(' ')[0].toLowerCase();
