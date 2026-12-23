@@ -57,7 +57,8 @@ $('run').onclick=async()=>{
   await batch([['players/'+id,{name,hero:'Bravo, Showstopper',country:'DK',joined:'2099-01-01',ts:Date.now(),hasPin:true}],['pins/'+id,{h}],['entries/2099-01_'+id,{player:id,period:'2099-01',hero:'Bravo, Showstopper',ts:Date.now()}]]);
   track('players/'+id);track('pins/'+id);track('entries/2099-01_'+id)}));
  res.push(await test('2. Samme spiller tilmelder sig næste måned med rigtig PIN og skifter hero',true,async()=>{
-  await batch([['proofs/e_2099-02_'+id,{player:id,h,ts:Date.now()}],['players/'+id,{name,hero:'Dorinthea Ironsong',country:'DK',joined:'2099-01-01',ts:0,hasPin:true,pv:'e_2099-02_'+id}],['entries/2099-02_'+id,{player:id,period:'2099-02',hero:'Dorinthea Ironsong',ts:Date.now()}]]);
+  const c0=(await F.getDoc(F.doc(fs,'players/'+id))).data();
+  await batch([['proofs/e_2099-02_'+id,{player:id,h,ts:Date.now()}],['players/'+id,{...c0,hero:'Dorinthea Ironsong',hasPin:true,pv:'e_2099-02_'+id}],['entries/2099-02_'+id,{player:id,period:'2099-02',hero:'Dorinthea Ironsong',ts:Date.now()}]]);
   track('proofs/e_2099-02_'+id);track('entries/2099-02_'+id)}));
  const cur=async()=>{const x=await F.getDoc(F.doc(fs,'players/'+id));return x.data()};
  res.push(await test('3. Skifte hero uden PIN',false,async()=>{const c=await cur();await batch([['players/'+id,{...c,hero:'Kano, Dracai of Aether'}]])}));
