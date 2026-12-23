@@ -79,14 +79,27 @@ $('run').onclick=async()=>{
  $('run').disabled=false;
 };
 $('clean').onclick=async()=>{
- try{if(!auth.currentUser)await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){alert('Login lykkedes ikke.');return}
- let list=[];try{list=JSON.parse(localStorage.getItem('regeltest-docs')||'[]')}catch(e){}
- const q=await F.getDocs(F.collection(fs,'players'));q.forEach(d=>{if(d.id.startsWith('regeltest_')){list.push('players/'+d.id,'pins/'+d.id)}});
- const qe=await F.getDocs(F.collection(fs,'entries'));qe.forEach(d=>{if(d.id.includes('_regeltest_'))list.push('entries/'+d.id)});
- let del=0,fail=0;for(const p of [...new Set(list)]){try{await F.deleteDoc(F.doc(fs,p));del++}catch(e){fail++}}
- for(const p of [...new Set(list)].filter(p=>p.startsWith('players/'))){const id=p.split('/')[1];for(const m of ['01','02','03','04','05','06','07']){try{await F.deleteDoc(F.doc(fs,'proofs/e_2099-'+m+'_'+id))}catch(e){}}}
- try{localStorage.removeItem('regeltest-docs')}catch(e){}
- $('sum').hidden=false;$('sum').className='sum '+(fail?'bad':'ok');$('sum').textContent=fail?'Ryddet op i '+del+' dokumenter, '+fail+' kunne ikke slettes. Er du logget ind som arrangør?':'Ryddet op: '+del+' testdokumenter er slettet.';
+ const say=(t,bad)=>{$('sum').hidden=false;$('sum').className='sum'+(bad===true?' bad':bad===false?' ok':'');$('sum').textContent=t};
+ const btn=$('clean');btn.disabled=true;
+ try{
+  say('Tjekker login …');
+  try{await auth.authStateReady()}catch(e){}
+  if(!auth.currentUser){say('Logger ind med Google … (tillad pop-up-vinduet, hvis browseren spørger)');await A.signInWithPopup(auth,new A.GoogleAuthProvider())}
+  const adm=await F.getDoc(F.doc(fs,'admins/'+auth.currentUser.uid)).catch(()=>null);
+  if(!adm||!adm.exists()){say('Du er logget ind som '+(auth.currentUser.email||'ukendt')+', men den konto er ikke arrangør.',true);return}
+  say('Finder testdata …');
+  let list=[];try{list=JSON.parse(localStorage.getItem('regeltest-docs')||'[]')}catch(e){}
+  const ids=new Set();
+  (await F.getDocs(F.collection(fs,'players'))).forEach(d=>{if(d.id.startsWith('regeltest_'))ids.add(d.id)});
+  (await F.getDocs(F.collection(fs,'entries'))).forEach(d=>{if(d.id.includes('_regeltest_')){list.push('entries/'+d.id);ids.add(d.id.slice(d.id.indexOf('regeltest_')))}});
+  list.forEach(p=>{const m=p.match(/regeltest_[a-z0-9]+/);if(m)ids.add(m[0])});
+  ids.forEach(id=>{list.push('players/'+id,'pins/'+id);for(let m=1;m<=7;m++){const mm='0'+m;list.push('proofs/e_2099-'+mm+'_'+id,'entries/2099-'+mm+'_'+id)}});
+  const all=[...new Set(list)];say('Sletter '+all.length+' mulige testdokumenter …');
+  let fail=0;for(const p of all){try{await F.deleteDoc(F.doc(fs,p))}catch(e){fail++}}
+  try{localStorage.removeItem('regeltest-docs')}catch(e){}
+  say(fail?'Færdig, men '+fail+' dokumenter kunne ikke slettes. Send et skærmbillede til Claude.':'Ryddet op. '+ids.size+' testspiller'+(ids.size===1?'':'e')+' og alt, de oprettede, er slettet.',fail>0);
+ }catch(e){say('Oprydningen stoppede: '+(e.code||e.message||e)+'. Send et skærmbillede til Claude.',true)}
+ finally{btn.disabled=false}
 };
 </script>
 </body>
