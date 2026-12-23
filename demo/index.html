@@ -1119,7 +1119,7 @@ function render0(){try{renderHealth()}catch(e){}
   ['Finaleaften','Knockout uden tidsgrænse. Alle kampe er bedst af 1, også finalen. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
  '<div class="rnotes"><b>Under spilleaftenen</b><ul>'+[
-  ['Før hver runde','Runde 1 bliver parret kl. '+(cfg.pairAt||'19:00')+', og de næste runder, så snart alle borde er færdige. I må gå i gang med det samme. Uret på 50 minutter starter først efter 2 minutter, så alle kan nå at finde deres bord.'],
+  ['Før hver runde','Runde 1 bliver parret kl. '+(cfg.pairAt||'19:00')+'. De næste runder bliver parret, så snart alle borde er færdige. I må gå i gang, så snart I kender jeres modstander. Uret på 50 minutter starter 2 minutter senere, så alle kan nå at finde deres bord.'],
   ['Når tiden er gået','Efter 50 minutter spiller den, der har turen, sin tur færdig, og så spilles der én tur mere. Er der stadig ingen vinder, er kampen uafgjort. Vælg DRAW.'],
   ['Top 8','Har ingen tidsgrænse og kan ikke ende uafgjort.'],
   ['Tjek ind','Senest kl. '+(cfg.pairAt||'19:00')+', når runde 1 starter. Kommer du senere, kan du ikke være med den aften.'],
