@@ -116,7 +116,7 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
   <div>
    <div class="live" id="live"></div>
    <h1><small>Flesh and Blood · tirsdage i klubben</small>Klubliga</h1>
-   <p id="intro">Hver tirsdag spiller vi i klubben. Finaleaften er den første tirsdag hver måned, hvor de otte bedste spiller Top 8 om præmiepuljen. De andre tirsdage er play-in, hvor du samler point: sejr giver 2 og uafgjort 1.</p>
+   <p id="intro">Hver tirsdag spiller vi i klubben. Finaleaften er den første tirsdag hver måned, hvor de otte bedste spiller Top 8 om præmiepuljen. De andre tirsdage er play-in, hvor du samler point: sejr giver 2, uafgjort og tab giver 0.</p>
    <div class="ctas"><a class="cta" href="#stilling">Se stillingen</a><a class="cta alt" href="#top8">Se Top 8</a><a class="lnk" href="#ny">Ny i ligaen? Regler og tilmelding →</a></div>
   </div>
   <div class="stats">
@@ -852,6 +852,11 @@ footer{background:var(--bar);color:var(--mut);border-top:4px solid var(--g3);pad
 .health li.bad{border-left-color:var(--red)}
 .health li b{font-size:15px}.health li span{font-size:14px;color:var(--mut)}
 .hpill{border:0;min-height:0;cursor:pointer;position:fixed;right:14px;bottom:14px;z-index:50;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gink);font:600 15px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}.hpill.bad{background:#c0453a;color:#fff}.hpill[hidden]{display:none}
+
+.rnotes{margin:22px 0 0;padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--g2);background:rgba(0,0,0,.18)}
+.rnotes>b{display:block;font:600 18px Oswald,sans-serif;text-transform:uppercase;color:var(--g1);margin-bottom:8px}
+.rnotes ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.rnotes li{font-size:15px;line-height:1.5}.rnotes li b{color:var(--ink)}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood er et varemærke tilhørende Legend Story Studios.<span id="artCr" hidden> Hero-artwork © Legend Story Studios.</span> Topbillede © Legend Story Studios.</footer>
 
@@ -946,13 +951,13 @@ function standings0(p){
   const x=P[m[side]];if(!x)continue;
   x.gp++;x.nt[m.date]=(x.nt[m.date]||0)+1;
   const r=m.r==='d'?'d':(m.r===side?'w':'l');x[r]++;(x.ev=x.ev||[]).push({k:m.date+'|'+String(m.round||0).padStart(2,'0')+'|'+String(m.ts||0).padStart(15,'0'),r,o:m[side==='a'?'b':'a']});
-  if(x.nt[m.date]<=cfg.max)x.pts+=r==='w'?2:r==='d'?1:0;
+  if(x.nt[m.date]<=cfg.max)x.pts+=r==='w'?2:0;
  }
  playins(p).forEach(d=>{if(nightOpen(d))return;const nt=pairNight(d),closed=nowMs()>=nightEnd(d);
   nt.rounds.forEach(rd=>{const x=rd.bye&&P[rd.bye];if(x){(x.ev=x.ev||[]).push({k:d+'|'+String(rd.n).padStart(2,'0')+'|0',r:'w',o:null});x.gp++;x.w++;x.nt[d]=(x.nt[d]||0)+1;if(x.nt[d]<=cfg.max)x.pts+=2}
-   if(closed)rd.tables.filter(t=>!t.m).forEach(t=>[t.a,t.b].forEach(id=>{const y=P[id];if(!y)return;(y.ev=y.ev||[]).push({k:d+'|'+String(rd.n).padStart(2,'0')+'|0',r:'l',o:id===t.a?t.b:t.a});y.gp++;y.l++;y.nt[d]=(y.nt[d]||0)+1;(y.miss=y.miss||[]).push(d)}))})});
+   if(closed)rd.tables.filter(t=>!t.m).forEach(t=>[t.a,t.b].forEach(id=>{const y=P[id];if(!y)return;(y.ev=y.ev||[]).push({k:d+'|'+String(rd.n).padStart(2,'0')+'|0',r:'d',o:id===t.a?t.b:t.a});y.gp++;y.d++;y.nt[d]=(y.nt[d]||0)+1;(y.miss=y.miss||[]).push(d)}))})});
  // Tiebreakere som LSS/GEM: point, CTB, egen tabsprocent, modstandernes tabsprocent, modstandernes CTB, lodtrækning
- Object.values(P).forEach(x=>{const ev=(x.ev||[]).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);let c=0,num=0,den=0;ev.forEach((e,i)=>{c+=e.r==='w'?1:e.r==='d'?.5:0;num+=c;den+=i+1});x.ctb=den?num/den:0;x.pml=x.gp?x.l/x.gp:0});
+ Object.values(P).forEach(x=>{const ev=(x.ev||[]).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);let c=0,num=0,den=0;ev.forEach((e,i)=>{c+=e.r==='w'?1:0;num+=c;den+=i+1});x.ctb=den?num/den:0;x.pml=x.gp?x.l/x.gp:0});
  Object.values(P).forEach(x=>{const os=(x.ev||[]).map(e=>e.o&&P[e.o]).filter(Boolean);x.oml=os.length?os.reduce((a,o)=>a+o.pml,0)/os.length:0;x.octb=os.length?os.reduce((a,o)=>a+o.ctb,0)/os.length:0;let h=2166136261;for(const ch of p+':'+x.id){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}x.rnd=h>>>0});
  const E=1e-9;
  return Object.values(P).filter(x=>x.gp>0||EN.has(x.id)).map(x=>({...x,att:Object.keys(x.nt).length})).sort((x,y)=>y.pts-x.pts||(Math.abs(y.ctb-x.ctb)>E?y.ctb-x.ctb:0)||(Math.abs(x.pml-y.pml)>E?x.pml-y.pml:0)||(Math.abs(x.oml-y.oml)>E?x.oml-y.oml:0)||(Math.abs(y.octb-x.octb)>E?y.octb-x.octb:0)||x.rnd-y.rnd);
@@ -1101,11 +1106,18 @@ function render0(){try{renderHealth()}catch(e){}
  // regler
  $('rules').innerHTML='<ol class="steps">'+[
   ['Tilmeld dig måneden','Indskud '+cfg.fee+' boosters, som går i præmiepuljen. Brug samme navn hver gang.'],
-  ['Spil play-in om tirsdagen','Aftenen spilles som '+cfg.max+' Swiss-runder, hvor du møder spillere med samme record. Sejr giver 2 point, uafgjort 1 og tab 0.'],
+  ['Spil play-in om tirsdagen','Aftenen spilles som '+cfg.max+' Swiss-runder, hvor du møder spillere med samme record. Sejr giver 2 point. Uafgjort og tab giver 0, men uafgjort tæller bedre end tab ved pointlighed.'],
   ['Top 8 går videre','De otte med flest point i måneden spiller finaleaften den første tirsdag i næste måned.'],
   ['Finaleaften','Knockout, bedst af 1. Finalen er bedst af 3. Puljen deles mellem Top 8.']
  ].map(([h,x],n)=>'<li><span class="sn"><i>'+(n+1)+'</i></span><div><b>'+esc(h)+'</b><p>'+esc(x)+'</p></div></li>').join('')+'</ol>'+
- '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent og modstandernes tiebreaker</p>';
+ '<div class="rnotes"><b>Under spilleaftenen</b><ul>'+[
+  ['Når tiden er gået','Spiller den, der har turen, sin tur færdig, og så spilles der én tur mere. Er der stadig ingen vinder, er kampen uafgjort. Vælg DRAW.'],
+  ['Ikke indberettet','Borde, der ikke er indberettet senest kl. '+(cfg.endAt||'21:30')+', tæller som uafgjort for begge.'],
+  ['For sent','Er du ikke ved bordet 10 minutter efter, at runden er startet, taber du kampen. Din modstander indberetter sejren.'],
+  ['Gå tidligt','Sig det til arrangøren. Den runde, du er parret i, tæller som tabt, og du bliver ikke parret i de næste runder. Dine point fra aftenen beholder du.'],
+  ['Opgive eller aftale uafgjort','Begge dele er tilladt, men det må aldrig byttes for noget, fx en del af præmien.']
+ ].map(([h,x])=>'<li><b>'+esc(h)+':</b> '+esc(x)+'</li>').join('')+'</ul></div>'+
+ '<p class="sfine">'+esc(cfg.format)+' · Pointene starter forfra hver måned · Turneringsregler som ved LSS’ Armory-events · Ved pointlighed afgøres placeringen som hos LSS: cumulative tiebreaker, egen tabsprocent, modstandernes tabsprocent og modstandernes tiebreaker</p>';
 
  renderArt();
  $('cStart').value=cfg.start;$('cMax').value=cfg.max;$('cFee').value=cfg.fee;$('cFmt').value=cfg.format;$('cAt').value=cfg.pairAt||'19:00';
@@ -1258,7 +1270,7 @@ function renderKampe(){
  const table=(rd,tb,live)=>{const m=tb.m,ra=m?(m.r==='a'?'win':m.r==='b'?'lose':''):'',rb=m?(m.r==='b'?'win':m.r==='a'?'lose':''):'';
   return '<div class="tb'+(m?' fin'+(m.r==='d'?' drw':''):'')+'" data-id="'+esc(tb.id)+'" data-n="'+rd.n+'" data-a="'+esc(tb.a)+'" data-b="'+esc(tb.b)+'"><div class="no">Bord<b>'+tb.no+'</b></div><div class="bd"><div class="vs">'+(rd_n=rd.n,pl(tb.a,'a',ra,aft(rd.rec[tb.a],m,'a')))+(m?'<span class="score">'+(m.r==='a'?'1-0':m.r==='b'?'0-1':'1-1')+'</span>':'<span class="mid">VS</span>')+pl(tb.b,'b',rb,aft(rd.rec[tb.b],m,'b'))+'</div>'+
   (m?'<div class="done">'+(m.r==='d'?'Draw':esc(nameOf(m.r==='a'?m.a:m.b))+' vandt')+(m.by?' · indberettet af '+esc(nameOf(m.by))+' kl. '+hm(m.ts):'')+(ADMIN?' · <button type="button" class="ghost" data-del="'+esc(m.id)+'" style="min-height:26px;padding:0 8px;font-size:12px">Slet</button>':'')+'</div>'
-   :(nowMs()>=nightEnd(rd.tables[0]&&rd.tables[0].id.slice(0,10))?'<div class="done">Ikke spillet · tæller som tab for begge</div>':live?'<div class="res3" role="group" aria-label="Resultat"><button type="button" data-r="a"><b>'+esc(nameOf(tb.a))+'</b><small>vandt</small></button><button type="button" data-r="d"><b>Draw</b><small>1 point hver</small></button><button type="button" data-r="b"><b>'+esc(nameOf(tb.b))+'</b><small>vandt</small></button></div><div class="pinrow" hidden><span class="pl2">PIN</span><div class="digits" aria-label="PIN for en af spillerne">'+'<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN-ciffer">'.repeat(4)+'</div><button type="button" data-save="1" disabled>Gem resultat</button></div><div class="msg" role="status"></div>':''))+'</div></div>'};
+   :(nowMs()>=nightEnd(rd.tables[0]&&rd.tables[0].id.slice(0,10))?'<div class="done">Ikke indberettet · tæller som uafgjort</div>':live?'<div class="res3" role="group" aria-label="Resultat"><button type="button" data-r="a"><b>'+esc(nameOf(tb.a))+'</b><small>vandt</small></button><button type="button" data-r="d"><b>Draw</b><small>0 point hver</small></button><button type="button" data-r="b"><b>'+esc(nameOf(tb.b))+'</b><small>vandt</small></button></div><div class="pinrow" hidden><span class="pl2">PIN</span><div class="digits" aria-label="PIN for en af spillerne">'+'<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN-ciffer">'.repeat(4)+'</div><button type="button" data-save="1" disabled>Gem resultat</button></div><div class="msg" role="status"></div>':''))+'</div></div>'};
  const byeRow=rd=>rd.bye?'<div class="tb bye"><div class="no">Bord<b>'+(rd.tables.length+1)+'</b></div><div class="bd"><div class="vs">'+(rd_n=rd.n,pl(rd.bye,'a','win',rd.rec[rd.bye]&&{...rd.rec[rd.bye],w:rd.rec[rd.bye].w+1}))+'<span class="mid">VS</span><div class="pl r byeb"><span class="byetag">BYE</span></div></div><div class="done">Sidder over denne runde og får en sejr.</div></div></div>':'';
  if(nowMs()<st){
   $('kStat').innerHTML='<span>Tjek ind inden kl. '+hm(st)+'</span>';
