@@ -306,6 +306,7 @@ header .badge b{font-size:17px}header .badge div{font-size:10px}
   <div class="months" id="months"></div>
   <div class="sub" id="round">Før første spilleaften</div>
   <div id="status" class="small" style="text-align:center;margin-top:8px">Henter ligaen…</div>
+  <div id="stChamp"></div>
   <div id="podium"></div>
   <p class="stnote" id="stNote" hidden></p>
   <div id="tableWrap"></div>
@@ -996,6 +997,17 @@ button.chc:hover{border-color:var(--g2)}
 .chc b{font:700 20px/1.1 Oswald,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .chc i{font:500 13px Oswald,sans-serif;font-style:normal;text-transform:uppercase;color:var(--mut)}
 .chc small{font-size:13px;color:var(--mut)}
+
+.stchamp{display:grid;grid-template-columns:40px 64px minmax(0,1fr) auto auto;gap:16px;align-items:center;width:100%;margin:0 0 18px;padding:14px 18px;background:linear-gradient(90deg,rgba(243,226,174,.18),rgba(0,0,0,.12));border:1px solid var(--g2);color:var(--ink);font:inherit;text-transform:none;text-align:left;min-height:0}
+button.stchamp{cursor:pointer}button.stchamp:hover{background:linear-gradient(90deg,rgba(243,226,174,.26),rgba(0,0,0,.12))}
+.stchamp .scr{font-size:30px;text-align:center}
+.stchamp .dia{width:54px;height:54px;margin:0 5px}
+.stchamp small{display:block;font:500 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--g1)}
+.stchamp .sc1 b{display:flex;align-items:center;gap:8px;font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase}
+.stchamp .sc1 i{font-style:normal;font-size:14px;color:var(--mut)}
+.stchamp .sc2{text-align:right}.stchamp .sc2 b{display:block;font:600 18px Oswald,sans-serif;text-transform:uppercase}.stchamp .sc2 small{color:var(--mut);letter-spacing:0;text-transform:none;font:400 13px 'Source Sans 3',sans-serif}
+.stchamp .scb{font:600 14px Oswald,sans-serif;text-transform:uppercase;padding:6px 12px;border:1px solid var(--g2);color:var(--g1);white-space:nowrap}
+@media(max-width:640px){.stchamp{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:12px}.stchamp .scr{display:none}.stchamp .dia{width:42px;height:42px}.stchamp .sc1 b{font-size:20px}.stchamp .sc2{display:none}.stchamp .scb{font-size:12px;padding:4px 8px}}
 </style>
 <footer><div class="lgn" id="login"></div>Flesh and Blood klubliga is in no way affiliated with Legend Story Studios. Flesh and Blood is a trademark of Legend Story Studios.<span id="artCr" hidden> Hero artwork © Legend Story Studios.</span> Header image © Legend Story Studios.</footer>
 
@@ -1168,6 +1180,8 @@ function render0(){try{renderHealth()}catch(e){}
   const items=[];let qi=0;
   const podN=0;
   const pc=i=>{const x=st[i],r=i+1;return '<div class="pc p'+r+(openP.has(x.id)?' on':'')+'" data-pid="'+esc(x.id)+'" role="button" tabindex="0" aria-label="Vis kampe for '+esc(x.name)+'"><div class="pr">'+r+'<small>'+ord(r)+'</small></div>'+dia(x)+'<b>'+esc(x.name)+flag(x.country)+'</b><i>'+esc(hs(x.hero))+'</i><div class="ps"><span>'+x.pts+' point</span>'+x.w+'-'+x.d+'-'+x.l+'</div></div>'};
+  {const wf=winsOf(p).f,c=wf&&P(wf),cs=c&&st.find(r=>r.id===wf),ci=c?st.findIndex(r=>r.id===wf):-1,ru=c&&[winsOf(p).s0,winsOf(p).s1].find(v=>v&&v!==wf);
+   $('stChamp').innerHTML=c?'<'+(FEAT?'button type="button" data-prof="'+esc(c.id)+'"':'div')+' class="stchamp"><span class="scr">🏆</span>'+dia({hero:heroOfM(c.id,p)})+'<span class="sc1"><small>Månedens mester · '+esc(monName(p))+'</small><b>'+esc(c.name)+flag(c.country)+'</b><i>'+esc(hs(heroOfM(c.id,p)))+(ru?' · vandt finalen mod '+esc(nameOf(ru)):'')+'</i></span><span class="sc2">'+(cs?'<b>'+(ci+1)+'. i play-in</b><small>'+cs.pts+' point · '+cs.w+'-'+cs.d+'-'+cs.l+'</small>':'')+'</span><span class="scb">🏆 Mester</span></'+(FEAT?'button':'div')+'>':''}
   $('podium').innerHTML=podN?'<div class="pod">'+pc(1)+pc(0)+pc(2)+'</div><div class="podrop">'+st.slice(0,3).filter(x=>openP.has(x.id)).map(x=>'<h4>'+esc(x.name)+'s kampe</h4><div class="drop">'+(FEAT?'<div class="pbtn"><button type="button" class="ghost" data-prof="'+esc(x.id)+'">Se profil for '+esc(x.name)+'</button></div>':'')+matchList(x.id,p)+'</div>').join('')+'</div>':'';
   st.forEach((x,i)=>{
    if(i<podN){const q=x.att>=cfg.min;if(q&&qi<8)qi++;return}
